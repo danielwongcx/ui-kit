@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readability · ui-kit</title>
+<meta name="description" content="Five readability rules for body text: 45–75 characters, cap the text not the page, line-height 1.6 on long lines, align left, and 16px side padding.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+
+  function pick(re, allow, store) {
+    var asked = (q.match(re) || [])[1];
+    if (asked && allow.indexOf(asked) !== -1) return asked;
+    try {
+      var saved = localStorage.getItem(store);
+      if (saved && allow.indexOf(saved) !== -1) return saved;
+    } catch (e2) {}
+    return allow[0];
+  }
+
+  document.documentElement.setAttribute("data-view", pick(
+    /(?:^|[?&])view=(wrong|fixed|split)(?:&|$)/,
+    ["split", "wrong", "fixed"],
+    "typography-readability-view"
+  ));
+  document.documentElement.setAttribute("data-rule", pick(
+    /(?:^|[?&])rule=(all|measure|layout|air|align|mobile)(?:&|$)/,
+    ["all", "measure", "layout", "air", "align", "mobile"],
+    "typography-readability-rule"
+  ));
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=9">
+<style>
+  /* Page chrome is off-white. #fff is not a page background.
+     --brand is the mark only. --primary is the selected chip, the focus ring, and Copied.
+     Specimen rules stay in the units they teach: 65ch, 75ch, 142ch, 1.4, 1.6, 16px, 390px. */
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --fail: #8c2f2a;
+    --pass: #1e3a32;
+    --wrong: #f6e7df;
+    --fixed: #e4efe8;
+    --desk: #ddd6c8;
+    --paper: #f6f1e8;
+    --card: #efe6d8;
+    --screen: #f4f0e6;
+    --code: #241f1c;
+    --shell-pad: 1rem;
+    --zone-pad: 1rem;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "DejaVu Sans Mono", "Cascadia Mono", ui-monospace, "Segoe UI Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  h1, h2, h3, p { margin: 0; }
+  code { font-family: var(--mono); font-size: 0.875em; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 1.5rem var(--shell-pad) 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-block: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills [role="radiogroup"] {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+
+  .pills [role="radiogroup"] + [role="radiogroup"] {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .pills button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.75rem/1.3 var(--sans);
+    scroll-margin-inline: 0.5rem;
+  }
+
+  html[data-motion="on"] .pills button {
+    transition: background 150ms linear, color 150ms linear, border-color 150ms linear;
+  }
+
+  .pills button:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .pills button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .pills button[aria-checked="true"]:hover { background: var(--primary); }
+
+  .stage {
+    margin-top: 1.5rem;
+    min-width: 0;
+  }
+
+  html[data-motion="on"] .stage.is-swap {
+    animation: plate-in 180ms var(--ease);
+  }
+
+  @keyframes plate-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  html[data-view="wrong"] .zone-fixed,
+  html[data-view="fixed"] .zone-wrong { display: none; }
+
+  html[data-rule="measure"] .plate:not([data-rule="measure"]),
+  html[data-rule="layout"] .plate:not([data-rule="layout"]),
+  html[data-rule="air"] .plate:not([data-rule="air"]),
+  html[data-rule="align"] .plate:not([data-rule="align"]),
+  html[data-rule="mobile"] .plate:not([data-rule="mobile"]) { display: none; }
+
+  .plate { margin-top: 2.5rem; min-width: 0; }
+  .plate:first-child { margin-top: 0; }
+
+  .rule-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    color: var(--muted);
+  }
+
+  .plate h2 {
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  .lesson {
+    margin-top: 0.5rem;
+    max-width: 65ch;
+    line-height: 1.5;
+  }
+
+  .lesson code {
+    background: rgba(28, 25, 22, 0.06);
+    padding: 0 0.2em;
+    border-radius: 2px;
+  }
+
+  .zones {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1100px) {
+    html[data-view="split"] .plate[data-rule="align"] .zones,
+    html[data-view="split"] .plate[data-rule="mobile"] .zones {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .zone {
+    min-width: 0;
+    padding: var(--zone-pad);
+    border-radius: 8px;
+  }
+
+  .zone-wrong {
+    background: var(--wrong);
+    box-shadow: inset 0 2px 0 var(--fail);
+  }
+
+  .zone-fixed {
+    background: var(--fixed);
+    box-shadow: inset 0 2px 0 var(--pass);
+  }
+
+  .zone-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+  }
+
+  .zone-wrong .zone-kicker,
+  .zone-wrong .audit { color: var(--fail); }
+
+  .zone-fixed .zone-kicker,
+  .zone-fixed .audit { color: var(--pass); }
+
+  .gap { padding-top: 0.5em; }
+
+  .fact {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .fact { font-size: 3rem; }
+  }
+
+  .gloss {
+    max-width: 36rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .audit {
+    max-width: 36rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-variant-ligatures: none;
+    font-kerning: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    letter-spacing: 0;
+  }
+
+  .scroll {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scroll.is-overflow {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+
+  .specimen {
+    margin: 0;
+    text-align: left;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .is-142,
+  .is-65,
+  .is-75 { white-space: normal; }
+
+  .is-tight,
+  .is-loose { background-repeat: repeat-y; }
+
+  .is-tight {
+    line-height: 1.4;
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(28, 25, 22, 0.35) calc(100% - 1px));
+    background-size: 100% 1.4em;
+  }
+
+  .is-loose {
+    line-height: 1.6;
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(30, 58, 50, 0.4) calc(100% - 1px));
+    background-size: 100% 1.6em;
+  }
+
+  .is-65 { line-height: 1.4; }
+  .is-142 { line-height: 1.4; }
+
+  .fit-slot,
+  .phone-slot {
+    padding-top: 0;
+    margin-top: 0.5em;
+  }
+
+  .fit-slot {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .fit-board {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76rem;
+    background: var(--desk);
+    transform-origin: top left;
+    font-size: 1rem;
+  }
+
+  .mock-page {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 1rem;
+  }
+
+  .mock-page.is-narrow { max-width: 65ch; }
+
+  .mock-page.is-wide { width: 100%; }
+
+  .mock-page.is-wide .mock-copy { max-width: 65ch; }
+
+  .mock-bar {
+    height: 4px;
+    margin: -1rem -1rem 1rem;
+    background: var(--ink);
+  }
+
+  .mock-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mock-title {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.02rem;
+    font-weight: 700;
+  }
+
+  .mock-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .mock-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.75rem;
+  }
+
+  .mock-card span {
+    display: block;
+  }
+
+  .mock-k {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mock-v {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .mock-copy {
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
+
+  .river-wrap {
+    position: relative;
+    max-width: 16rem;
+  }
+
+  .river-wrap p {
+    font-size: 1rem;
+    line-height: 1.5;
+    hyphens: none;
+  }
+
+  .is-justify { text-align: justify; }
+  .is-left { text-align: left; }
+
+  .river-marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .river-mark {
+    position: absolute;
+    background: rgba(140, 47, 42, 0.28);
+  }
+
+  .phone-slot {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 390px;
+    box-sizing: content-box;
+    border: 8px solid #1c1916;
+    border-radius: 8px;
+    background: var(--screen);
+    transform-origin: top left;
+  }
+
+  .content.is-flush {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .content.is-pad {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .screen .specimen {
+    line-height: 1.4;
+  }
+
+  .measure-lab {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (max-width: 600px) {
+    .phone-slot {
+      width: calc(100% + (2 * var(--zone-pad)) + (2 * var(--shell-pad)));
+      margin-left: calc(-1 * (var(--zone-pad) + var(--shell-pad)));
+      margin-right: calc(-1 * (var(--zone-pad) + var(--shell-pad)));
+    }
+  }
+
+  .source {
+    margin-top: 3rem;
+    min-width: 0;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .code-bar h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  .copy {
+    appearance: none;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .copy:hover { border-color: var(--ink); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: var(--fail);
+    border-color: var(--fail);
+    color: var(--primary-ink);
+  }
+
+  pre.code {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--code);
+    color: #f3efe6;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+
+  @media (min-width: 1024px) {
+    pre.code { font-size: 1rem; }
+  }
+
+  pre.code code {
+    font-size: inherit;
+    background: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .tok-prop { color: #d7c4f8; }
+  .tok-num { color: #f2d48a; }
+  .tok-unit { color: #f3b4c8; }
+
+  .source .lesson { margin-top: 0.75rem; }
+</style>
+</head>
+<body data-page="typography-readability">
+<main class="shell">
+  <header class="hero">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Typography</p>
+    <h1>Readability</h1>
+    <p class="lede">Five rules for body text. The plate counts characters, not pixels.</p>
+  </header>
+
+  <div class="pills">
+    <div role="radiogroup" aria-label="View" data-attr="data-view" data-store="typography-readability-view">
+      <button type="button" role="radio" data-value="wrong" aria-checked="false">Wrong</button>
+      <button type="button" role="radio" data-value="fixed" aria-checked="false">Fixed</button>
+      <button type="button" role="radio" data-value="split" aria-checked="false">Split</button>
+    </div>
+    <div role="radiogroup" aria-label="Rule" data-attr="data-rule" data-store="typography-readability-rule">
+      <button type="button" role="radio" data-value="all" aria-checked="false">All</button>
+      <button type="button" role="radio" data-value="measure" aria-checked="false" aria-controls="measure">Measure</button>
+      <button type="button" role="radio" data-value="layout" aria-checked="false" aria-controls="layout">Layout</button>
+      <button type="button" role="radio" data-value="air" aria-checked="false" aria-controls="air">Air</button>
+      <button type="button" role="radio" data-value="align" aria-checked="false" aria-controls="align">Align</button>
+      <button type="button" role="radio" data-value="mobile" aria-checked="false" aria-controls="mobile">Mobile</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <section class="plate" id="measure" data-rule="measure" aria-labelledby="measure-title">
+      <p class="rule-kicker">01</p>
+      <h2 id="measure-title">45–75 characters</h2>
+      <p class="lesson">Keep body lines between 45 and 75 characters. The sweet spot is 65. A line of 142 characters means the eye cannot find the next line. About 65 lets the eye jump back without getting lost. If the average is over 75, this rule fails. Measure characters, not pixels.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Wrong</p>
+          <p class="fact gap" id="fact-142">142</p>
+          <p class="gloss gap">characters per line</p>
+          <div class="scroll gap" tabindex="0" aria-label="Wide line. Scroll sideways if the line is wider than the page.">
+            <p class="specimen mono is-142" data-target="142" data-out="fact-142" data-audit="audit-142">A line this long runs so far across this page that the eye cannot find the start of its next row and has to hunt across the full width, again. When a body line runs this far across this page, the eye loses the start of the next row and has to search the full width before it continues. A body line of this length runs so far that the eye cannot find where the next row starts and has to search the full width of this page again.</p>
+          </div>
+          <p class="audit gap" id="audit-142">Average 142. Over 75, so this rule fails.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Fixed</p>
+          <p class="fact gap" id="fact-65">65</p>
+          <p class="gloss gap">characters per line</p>
+          <div class="scroll gap" tabindex="0" aria-label="65 character line. Scroll sideways on a narrow screen.">
+            <p class="specimen mono is-65" data-target="65" data-out="fact-65" data-audit="audit-65">Body lines stay near sixty five characters so the eye can return. Near sixty five characters, the eye finds the next lines at once. A line near sixty five characters brings the eye back every time. Readers find their next line when the body stays near sixty five.</p>
+          </div>
+          <p class="audit gap" id="audit-65">Average 65. Inside 45–75.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="layout" data-rule="layout" aria-labelledby="layout-title">
+      <p class="rule-kicker">02</p>
+      <h2 id="layout-title">Limit the text</h2>
+      <p class="lesson">Limit the text, not the page. <code>body { max-width: 65ch }</code> narrows the entire layout. Put the cap on the text itself, such as <code>p</code>, <code>li</code>, or <code>article</code>. The layout stays wide. Paragraphs stay readable.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Wrong</p>
+          <p class="fact gap">65ch</p>
+          <p class="gloss gap">On the page. The layout goes narrow.</p>
+          <div class="fit-slot gap" data-fit="narrow">
+            <div class="fit-board" data-board="narrow">
+              <div class="mock-page is-narrow">
+                <div class="mock-bar"></div>
+                <p class="mock-kicker">Harbour</p>
+                <h3 class="mock-title">Evening route</h3>
+                <div class="mock-cards" data-cols>
+                  <p class="mock-card"><span class="mock-k">Status</span><span class="mock-v">On time</span></p>
+                  <p class="mock-card"><span class="mock-k">Board</span><span class="mock-v">Boarding</span></p>
+                  <p class="mock-card"><span class="mock-k">Gate</span><span class="mock-v">Gate B</span></p>
+                </div>
+                <p class="mock-copy">The evening route stays on the board. Only the paragraph needs a measure. The header and the cards belong to the page.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Fixed</p>
+          <p class="fact gap">65ch</p>
+          <p class="gloss gap">On the paragraph. The layout stays wide.</p>
+          <div class="fit-slot gap" data-fit="wide">
+            <div class="fit-board" data-board="wide">
+              <div class="mock-page is-wide">
+                <div class="mock-bar"></div>
+                <p class="mock-kicker">Harbour</p>
+                <h3 class="mock-title">Evening route</h3>
+                <div class="mock-cards" data-cols>
+                  <p class="mock-card"><span class="mock-k">Status</span><span class="mock-v">On time</span></p>
+                  <p class="mock-card"><span class="mock-k">Board</span><span class="mock-v">Boarding</span></p>
+                  <p class="mock-card"><span class="mock-k">Gate</span><span class="mock-v">Gate B</span></p>
+                </div>
+                <p class="mock-copy">The evening route stays on the board. Only the paragraph needs a measure. The header and the cards belong to the page.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="air" data-rule="air" aria-labelledby="air-title">
+      <p class="rule-kicker">03</p>
+      <h2 id="air-title">Long lines need air</h2>
+      <p class="lesson">The longer the line, the higher the line-height. The eye needs space to find the next line. At 45–65 characters, use <code>line-height: 1.4</code>. At about 75 characters, raise it from 1.4 to 1.6.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Wrong</p>
+          <p class="fact gap" id="fact-75-tight">75</p>
+          <p class="gloss gap">characters</p>
+          <p class="fact gap">1.4</p>
+          <p class="gloss gap">line-height</p>
+          <div class="scroll gap" tabindex="0" aria-label="75 character line at line-height 1.4">
+            <p class="specimen mono is-75 is-tight" data-target="75" data-leading="1.4" data-out="fact-75-tight" data-audit="audit-tight">At seventy five characters the eye needs room, and the line-height goes up. A longer line needs more air between rows so the eye can find the next one. Near seventy five characters, more leading lets the eye find that next row. Longer lines need more air between rows so the eye can find their next one.</p>
+          </div>
+          <p class="audit gap" id="audit-tight">75 characters. Line-height 1.4.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Fixed</p>
+          <p class="fact gap" id="fact-75-loose">75</p>
+          <p class="gloss gap">characters</p>
+          <p class="fact gap">1.6</p>
+          <p class="gloss gap">line-height</p>
+          <div class="scroll gap" tabindex="0" aria-label="75 character line at line-height 1.6">
+            <p class="specimen mono is-75 is-loose" data-target="75" data-leading="1.6" data-out="fact-75-loose" data-audit="audit-loose">At seventy five characters the eye needs room, and the line-height goes up. A longer line needs more air between rows so the eye can find the next one. Near seventy five characters, more leading lets the eye find that next row. Longer lines need more air between rows so the eye can find their next one.</p>
+          </div>
+          <p class="audit gap" id="audit-loose">75 characters. Line-height 1.6.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="align" data-rule="align" aria-labelledby="align-title">
+      <p class="rule-kicker">04</p>
+      <h2 id="align-title">Align left</h2>
+      <p class="lesson">Never justify body text on the web. <code>text-align: justify</code> stretches spaces and creates rivers of white. <code>text-align: left</code> keeps the gaps even. WCAG 1.4.8 also requires text not to be justified.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Wrong</p>
+          <p class="fact gap">Justify</p>
+          <p class="gloss gap">Rivers of white.</p>
+          <div class="river-wrap gap">
+            <p class="is-justify" id="justify-text">Never justify body copy. Stretched spaces stack into rivers of white. Pale gaps line up down the page. The eye falls into the white. Left alignment keeps every space even and the ragged edge stays honest.</p>
+            <div class="river-marks" id="river-marks" aria-hidden="true"></div>
+          </div>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Fixed</p>
+          <p class="fact gap">Left</p>
+          <p class="gloss gap">Even gaps.</p>
+          <div class="river-wrap gap">
+            <p class="is-left" id="left-text">Never justify body copy. Stretched spaces stack into rivers of white. Pale gaps line up down the page. The eye falls into the white. Left alignment keeps every space even and the ragged edge stays honest.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="mobile" data-rule="mobile" aria-labelledby="mobile-title">
+      <p class="rule-kicker">05</p>
+      <h2 id="mobile-title">16px sides</h2>
+      <p class="lesson"><code>padding: 0</code> lets text touch the screen edge. Even a 43-character line is then unreadable. Keep 16px of padding on each side at a <code>max-width: 600px</code> breakpoint, on a content wrapper. The line is about 40 characters, and the text never touches the edge.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Wrong</p>
+          <p class="fact gap" id="fact-43">43</p>
+          <p class="gloss gap">characters, on the edge</p>
+          <div class="phone-slot gap">
+            <div class="screen" data-screen="wrong">
+              <div class="content is-flush">
+                <p class="specimen mono" data-target="43" data-out="fact-43" data-audit="audit-43">Text that touches the edge is hard to read. A line that meets the edge is hard to read. Touching the screen edge makes type harder. Words that hit the edge are harder to read.</p>
+              </div>
+            </div>
+          </div>
+          <p class="audit gap" id="audit-43">43 characters. The text touches the edge.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Fixed</p>
+          <p class="fact gap">16px</p>
+          <p class="gloss gap">each side</p>
+          <p class="fact gap" id="fact-40">40</p>
+          <p class="gloss gap">characters</p>
+          <div class="phone-slot gap">
+            <div class="screen" data-screen="fixed">
+              <div class="content is-pad">
+                <p class="specimen mono" data-target="40" data-out="fact-40" data-audit="audit-40">Text never meets the edge of the screen. Side air keeps type off the screen edge. Keep it clear of the edge of the screen. Side air keeps this line off the screen.</p>
+              </div>
+            </div>
+          </div>
+          <p class="audit gap" id="audit-40">40 characters. 16px keeps the text off the edge.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <section class="source" id="css" aria-labelledby="css-title">
+    <div class="code-bar">
+      <h2 id="css-title">The CSS</h2>
+      <button type="button" class="copy" id="copy" aria-label="Copy the CSS">Copy</button>
+    </div>
+    <pre class="code"><code id="css-src">
+p {
+  max-width: 65ch;
+  line-height: 1.4;
+  text-align: left;
+}
+
+p.long {
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+</code></pre>
+    <p class="lesson"><code>p.long</code> is the longer line. At about 75 characters, the line-height is 1.6.</p>
+    <p class="sr" id="copy-status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<div class="measure-lab" aria-hidden="true">
+  <div class="screen" data-lab="43">
+    <div class="content is-flush"><p class="mono" id="lab-43"></p></div>
+  </div>
+  <div class="screen" data-lab="40">
+    <div class="content is-pad"><p class="mono" id="lab-40"></p></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var stage = document.getElementById("stage");
+  var mobileSize = null;
+
+  function visible(el) {
+    return !!(el && el.getClientRects().length);
+  }
+
+  function textNode(el) {
+    var node = el && el.firstChild;
+    return node && node.nodeType === 3 ? node : null;
+  }
+
+  function probeWidth(family, sizePx, text) {
+    var probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font-weight:400;font-variant-ligatures:none;font-kerning:none;font-size:" + sizePx + "px;font-family:" + family;
+    probe.textContent = text;
+    document.body.appendChild(probe);
+    var w = probe.getBoundingClientRect().width;
+    probe.remove();
+    return w;
+  }
+
+  function familyOf(el) {
+    return getComputedStyle(el).fontFamily;
+  }
+
+  function chEm(el) {
+    return probeWidth(familyOf(el), 100, "0") / 100;
+  }
+
+  function measureLines(el) {
+    var node = textNode(el);
+    if (!node) return null;
+    var text = node.nodeValue;
+    var range = document.createRange();
+    var starts = [];
+    var prev = null;
+    for (var i = 0; i < text.length; i++) {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      var rects = range.getClientRects();
+      if (!rects.length || rects[0].width === 0) continue;
+      var top = rects[0].top;
+      if (prev === null) {
+        prev = top;
+        starts.push(i);
+        continue;
+      }
+      if (top > prev + 1) {
+        starts.push(i);
+        prev = top;
+      }
+    }
+    if (!starts.length) return { lens: [], avg: 0, rounded: 0 };
+    var lens = [];
+    for (var s = 0; s < starts.length; s++) {
+      var a = starts[s];
+      var b = s + 1 < starts.length ? starts[s + 1] : text.length;
+      var slice = text.slice(a, b).replace(/^\s+|\s+$/g, "");
+      if (slice.length) lens.push(slice.length);
+    }
+    var sum = 0;
+    lens.forEach(function (n) { sum += n; });
+    var avg = lens.length ? sum / lens.length : 0;
+    return { lens: lens, avg: avg, rounded: Math.round(avg) };
+  }
+
+  function exact(el, chars) {
+    var m = measureLines(el);
+    return !!(m && m.lens.length && m.lens.every(function (n) { return n === chars; }));
+  }
+
+  function settleWidth(el, chars) {
+    el.style.maxWidth = "none";
+    el.style.width = chars + "ch";
+    if (exact(el, chars)) return measureLines(el);
+    for (var px = 1; px <= 6; px++) {
+      el.style.width = "calc(" + chars + "ch + " + px + "px)";
+      if (exact(el, chars)) return measureLines(el);
+    }
+    return measureLines(el);
+  }
+
+  function publishCount(el, result, leading) {
+    if (!result) return;
+    el.dataset.avg = String(result.rounded);
+    el.dataset.lines = result.lens.join(",");
+    var out = document.getElementById(el.getAttribute("data-out"));
+    if (out) out.textContent = String(result.rounded);
+    var audit = document.getElementById(el.getAttribute("data-audit"));
+    if (!audit) return;
+    var n = result.rounded;
+    var kind = el.getAttribute("data-target");
+    if (kind === "142") audit.textContent = "Average " + n + ". Over 75, so this rule fails.";
+    else if (kind === "65") audit.textContent = "Average " + n + ". Inside 45–75.";
+    else if (leading) audit.textContent = n + " characters. Line-height " + leading + ".";
+    else if (kind === "43") audit.textContent = n + " characters. The text touches the edge.";
+    else if (kind === "40") audit.textContent = n + " characters. 16px keeps the text off the edge.";
+  }
+
+  function placeSpecimen(el, chars, size) {
+    var scroller = el.parentElement;
+    el.style.transform = "none";
+    el.style.fontSize = size + "px";
+    scroller.style.height = "";
+    scroller.style.overflowX = "auto";
+    var result = settleWidth(el, chars);
+    var overflow = el.offsetWidth > scroller.clientWidth + 8;
+    scroller.classList.toggle("is-overflow", overflow);
+    if (!overflow) scroller.style.overflowX = "hidden";
+    return result;
+  }
+
+  function layoutMeasure() {
+    var wide = document.querySelector(".is-142");
+    var narrow = document.querySelector(".is-65");
+    if (!wide || !narrow) return;
+    var anchor = visible(wide) ? wide : (visible(narrow) ? narrow : null);
+    if (!anchor) return;
+    var avail = anchor.parentElement.clientWidth;
+    if (avail < 20) return;
+    var ratio = chEm(wide);
+    var size = avail / (142 * ratio);
+    if (size > 18) size = 18;
+    if (size < 13) size = 13;
+    if (visible(wide)) publishCount(wide, placeSpecimen(wide, 142, size));
+    if (visible(narrow)) publishCount(narrow, placeSpecimen(narrow, 65, size));
+  }
+
+  function layoutAir() {
+    var specs = Array.prototype.slice.call(document.querySelectorAll(".is-75"));
+    var shown = specs.filter(visible)[0];
+    if (!shown) return;
+    var avail = shown.parentElement.clientWidth;
+    if (avail < 20) return;
+    var ratio = chEm(shown);
+    var size = Math.min(16, avail / (75 * ratio));
+    if (size < 13) size = 13;
+    specs.forEach(function (el) {
+      if (!visible(el)) {
+        el.style.fontSize = size + "px";
+        return;
+      }
+      var leading = el.getAttribute("data-leading");
+      publishCount(el, placeSpecimen(el, 75, size), leading);
+      var cs = getComputedStyle(el);
+      el.dataset.leadingRatio = (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(3);
+    });
+  }
+
+  function fitFrame(slot) {
+    var screen = slot.querySelector(".screen");
+    if (!screen || !visible(slot)) return;
+    var avail = slot.clientWidth;
+    var full = screen.offsetWidth;
+    if (!full || avail < 8) return;
+    var scale = Math.min(1, avail / full);
+    screen.style.transform = "scale(" + scale + ")";
+    slot.style.height = Math.ceil(screen.offsetHeight * scale) + "px";
+    slot.dataset.scale = String(scale);
+  }
+
+  function lineBounds(el) {
+    var node = textNode(el);
+    if (!node) return null;
+    var text = node.nodeValue;
+    var range = document.createRange();
+    var top0 = null;
+    var left = null;
+    var right = null;
+    for (var i = 0; i < text.length; i++) {
+      if (/\s/.test(text.charAt(i))) continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      var rect = range.getClientRects()[0];
+      if (!rect || rect.width === 0) continue;
+      if (top0 === null) top0 = rect.top;
+      if (rect.top > top0 + 1) break;
+      if (left === null || rect.left < left) left = rect.left;
+      if (right === null || rect.right > right) right = rect.right;
+    }
+    return { left: left, right: right };
+  }
+
+  function publishEdge(el) {
+    var screen = el.closest(".screen");
+    var content = el.closest(".content");
+    var slot = screen.closest(".phone-slot");
+    var bounds = lineBounds(el);
+    if (!screen || !content || !bounds) return;
+    var scale = slot && parseFloat(slot.dataset.scale || "1");
+    if (!scale) scale = 1;
+    var screenRect = screen.getBoundingClientRect();
+    var border = parseFloat(getComputedStyle(screen).borderLeftWidth) || 0;
+    var borderR = parseFloat(getComputedStyle(screen).borderRightWidth) || 0;
+    var leftGap = (bounds.left - screenRect.left) / scale - border;
+    var rightGap = (screenRect.right - bounds.right) / scale - borderR;
+    var pad = parseFloat(getComputedStyle(content).paddingLeft) || 0;
+    el.dataset.screenGap = leftGap.toFixed(2);
+    el.dataset.screenGapRight = rightGap.toFixed(2);
+    el.dataset.pad = String(pad);
+  }
+
+  function ensureMobileSize() {
+    if (mobileSize) return mobileSize;
+    var lab43 = document.getElementById("lab-43");
+    var lab40 = document.getElementById("lab-40");
+    var wrong = document.querySelector('.zone [data-target="43"]');
+    var fixed = document.querySelector('.zone [data-target="40"]');
+    lab43.textContent = wrong.textContent;
+    lab40.textContent = fixed.textContent;
+    var ratio = chEm(lab43);
+    var found = null;
+    var w;
+    for (w = 8.86; w <= 8.96; w += 0.004) {
+      var size = w / ratio;
+      lab43.style.fontSize = size + "px";
+      lab40.style.fontSize = size + "px";
+      if (exact(lab43, 43) && exact(lab40, 40)) {
+        found = size;
+        break;
+      }
+    }
+    if (!found) found = 8.9 / ratio;
+    mobileSize = found;
+    return found;
+  }
+
+  function layoutPhones() {
+    var wrong = document.querySelector('.zone [data-target="43"]');
+    var fixed = document.querySelector('.zone [data-target="40"]');
+    var size = ensureMobileSize();
+    wrong.style.fontSize = size + "px";
+    fixed.style.fontSize = size + "px";
+    document.querySelectorAll(".phone-slot").forEach(fitFrame);
+    if (visible(wrong)) {
+      publishCount(wrong, measureLines(wrong));
+      publishEdge(wrong);
+    }
+    if (visible(fixed)) {
+      publishCount(fixed, measureLines(fixed));
+      publishEdge(fixed);
+    }
+  }
+
+  function columnCount(grid) {
+    var cards = Array.prototype.slice.call(grid.children);
+    if (!cards.length) return 0;
+    var first = cards[0].offsetTop;
+    return cards.filter(function (card) { return Math.abs(card.offsetTop - first) < 2; }).length;
+  }
+
+  function layoutBoards() {
+    document.querySelectorAll(".fit-slot").forEach(function (slot) {
+      var board = slot.querySelector(".fit-board");
+      if (!board || !visible(slot)) return;
+      var avail = slot.clientWidth;
+      var full = board.offsetWidth;
+      if (!full || avail < 8) return;
+      var scale = Math.min(1, avail / full);
+      board.style.transform = "scale(" + scale + ")";
+      slot.style.height = Math.ceil(board.offsetHeight * scale) + "px";
+      var page = board.querySelector(".mock-page");
+      var para = board.querySelector(".mock-copy");
+      var grid = board.querySelector(".mock-cards");
+      board.dataset.boardW = String(board.offsetWidth);
+      if (page) board.dataset.pageW = String(page.offsetWidth);
+      if (para) board.dataset.paraW = String(para.offsetWidth);
+      if (grid) grid.dataset.cols = String(columnCount(grid));
+    });
+  }
+
+  function spaceWidth(el) {
+    var family = familyOf(el);
+    var size = parseFloat(getComputedStyle(el).fontSize) || 16;
+    return probeWidth(family, size, "n n") - probeWidth(family, size, "nn");
+  }
+
+  function paintRivers() {
+    var text = document.getElementById("justify-text");
+    var marks = document.getElementById("river-marks");
+    var left = document.getElementById("left-text");
+    if (!text || !marks || !visible(text)) {
+      if (marks) marks.dataset.rivers = "0";
+      return;
+    }
+    marks.replaceChildren();
+    var node = textNode(text);
+    if (!node) return;
+    var normal = spaceWidth(text);
+    var wrap = text.parentElement.getBoundingClientRect();
+    var range = document.createRange();
+    var value = node.nodeValue;
+    var count = 0;
+    for (var i = 0; i < value.length; i++) {
+      if (value.charAt(i) !== " ") continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      var rect = range.getClientRects()[0];
+      if (!rect || rect.width < normal * 1.45) continue;
+      var mark = document.createElement("span");
+      mark.className = "river-mark";
+      mark.style.left = (rect.left - wrap.left) + "px";
+      mark.style.top = (rect.top - wrap.top) + "px";
+      mark.style.width = rect.width + "px";
+      mark.style.height = rect.height + "px";
+      marks.appendChild(mark);
+      count += 1;
+    }
+    marks.dataset.rivers = String(count);
+    if (left) left.dataset.rivers = "0";
+  }
+
+  function monoCheck() {
+    var el = document.querySelector(".mono");
+    var family = familyOf(el);
+    var zero = probeWidth(family, 100, "0");
+    var en = probeWidth(family, 100, "n");
+    var sp = probeWidth(family, 100, "n n") - probeWidth(family, 100, "nn");
+    var mono = Math.abs(zero - en) < 0.6 && Math.abs(zero - sp) < 0.6;
+    root.dataset.mono = mono ? "1" : "0";
+    root.dataset.ch = String(zero / 100);
+  }
+
+  function layoutAll() {
+    monoCheck();
+    layoutMeasure();
+    layoutAir();
+    layoutBoards();
+    layoutPhones();
+    paintRivers();
+    root.dataset.ready = "1";
+  }
+
+  function pulse() {
+    if (root.getAttribute("data-motion") !== "on") return;
+    stage.classList.remove("is-swap");
+    void stage.offsetWidth;
+    stage.classList.add("is-swap");
+  }
+
+  stage.addEventListener("animationend", function () {
+    stage.classList.remove("is-swap");
+  });
+
+  function reveal(btn) {
+    var scroller = btn.closest(".pills");
+    if (!scroller) return;
+    var left = btn.offsetLeft - scroller.offsetLeft;
+    var right = left + btn.offsetWidth;
+    if (left < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, left - 8);
+    else if (right > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollLeft = right - scroller.clientWidth + 8;
+    }
+  }
+
+  function bind(group) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[role='radio']"));
+    var attr = group.getAttribute("data-attr");
+    function select(btn, opts) {
+      buttons.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      root.setAttribute(attr, btn.getAttribute("data-value"));
+      if (!(opts && opts.init)) {
+        try { localStorage.setItem(group.getAttribute("data-store"), btn.getAttribute("data-value")); } catch (e) {}
+        var params = new URLSearchParams(location.search);
+        params.set(attr === "data-view" ? "view" : "rule", btn.getAttribute("data-value"));
+        history.replaceState(null, "", "?" + params.toString());
+        if (opts && opts.focus) btn.focus();
+        reveal(btn);
+        if (attr === "data-view" || attr === "data-rule") pulse();
+        layoutAll();
+        if (attr === "data-rule" && btn.getAttribute("data-value") !== "all") {
+          var plate = document.getElementById(btn.getAttribute("data-value"));
+          if (plate) plate.scrollIntoView({ block: "start" });
+        }
+      }
+    }
+    buttons.forEach(function (btn, index) {
+      btn.addEventListener("click", function () { select(btn, { scroll: true }); });
+      btn.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = buttons[(index + 1) % buttons.length];
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = buttons[(index - 1 + buttons.length) % buttons.length];
+        else if (event.key === "Home") next = buttons[0];
+        else if (event.key === "End") next = buttons[buttons.length - 1];
+        if (!next || next === btn) return;
+        event.preventDefault();
+        select(next, { focus: true, scroll: true });
+      });
+    });
+    var current = root.getAttribute(attr);
+    var match = buttons.filter(function (b) { return b.getAttribute("data-value") === current; })[0] || buttons[0];
+    select(match, { init: true });
+  }
+
+  function escapeHtml(value) {
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function canonicalFrom(el) {
+    var raw = el.textContent.replace(/\r\n/g, "\n").replace(/^\n/, "").replace(/\s+$/, "");
+    var lines = raw.split("\n");
+    var indents = lines.filter(function (line) { return line.trim() !== ""; }).map(function (line) {
+      return line.match(/^ */)[0].length;
+    });
+    var min = indents.length ? Math.min.apply(null, indents) : 0;
+    return lines.map(function (line) { return line.slice(min); }).join("\n");
+  }
+
+  function highlight(src) {
+    var re = /(@media|\b(?:max-width|line-height|text-align|padding-left|padding-right)\b|\d*\.?\d+|ch\b|px\b)/g;
+    var out = "";
+    var i = 0;
+    var match;
+    while ((match = re.exec(src))) {
+      out += escapeHtml(src.slice(i, match.index));
+      var token = match[0];
+      var cls = "tok-num";
+      if (token === "ch" || token === "px") cls = "tok-unit";
+      else if (/[a-z@-]/.test(token)) cls = "tok-prop";
+      out += '<span class="' + cls + '">' + escapeHtml(token) + "</span>";
+      i = match.index + token.length;
+    }
+    out += escapeHtml(src.slice(i));
+    return out;
+  }
+
+  function setupCopy() {
+    var code = document.getElementById("css-src");
+    var canon = canonicalFrom(code);
+    code.innerHTML = highlight(canon);
+    if (code.textContent !== canon) code.textContent = canon;
+    code.dataset.canonOk = code.textContent === canon ? "1" : "0";
+    var button = document.getElementById("copy");
+    var status = document.getElementById("copy-status");
+    var timer = 0;
+    function copyText(text) {
+      function legacy() {
+        return new Promise(function (resolve, reject) {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.setAttribute("aria-hidden", "true");
+          area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0;";
+          document.body.appendChild(area);
+          area.focus();
+          area.select();
+          try { area.setSelectionRange(0, area.value.length); } catch (err) {}
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+          document.body.removeChild(area);
+          if (ok) resolve();
+          else reject(new Error("copy failed"));
+        });
+      }
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(legacy);
+      }
+      return legacy();
+    }
+    function reset() {
+      button.textContent = "Copy";
+      button.classList.remove("is-done", "is-fail");
+      button.setAttribute("aria-label", "Copy the CSS");
+    }
+    button.addEventListener("click", function () {
+      var text = code.textContent;
+      button.dataset.copied = text;
+      copyText(text).then(function () {
+        button.textContent = "Copied";
+        button.classList.add("is-done");
+        button.classList.remove("is-fail");
+        button.setAttribute("aria-label", "Copied the CSS");
+        status.textContent = "";
+        status.textContent = "Copied the CSS";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(reset, 1600);
+      }).catch(function () {
+        button.textContent = "Failed";
+        button.classList.add("is-fail");
+        button.classList.remove("is-done");
+        button.setAttribute("aria-label", "Could not copy the CSS");
+        status.textContent = "";
+        status.textContent = "Could not copy the CSS";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(reset, 1600);
+      });
+    });
+  }
+
+  document.querySelectorAll(".pills [role='radiogroup']").forEach(bind);
+  setupCopy();
+  layoutAll();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      mobileSize = null;
+      layoutAll();
+      root.dataset.fontReady = "1";
+    });
+  } else {
+    root.dataset.fontReady = "1";
+  }
+
+  window.addEventListener("resize", function () { layoutAll(); });
+  window.addEventListener("load", function () {
+    mobileSize = null;
+    layoutAll();
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=48" defer></script>
+</body>
+</html>
