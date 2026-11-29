@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>60-30-10 · ui-kit</title>
+<meta name="description" content="60% main, 30% second, 10% loud. Three product plates, a rule check when loud runs over 15%, and the canonical CSS.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+
+  function pick(re, allow, store) {
+    var asked = (q.match(re) || [])[1];
+    if (asked && allow.indexOf(asked) !== -1) return asked;
+    try {
+      var saved = localStorage.getItem(store);
+      if (saved && allow.indexOf(saved) !== -1) return saved;
+    } catch (e2) {}
+    return allow[0];
+  }
+
+  document.documentElement.setAttribute("data-view", pick(
+    /(?:^|[?&])view=(examples|boring|loud|fixed|split)(?:&|$)/,
+    ["examples", "boring", "loud", "fixed", "split"],
+    "color-60-30-10-view"
+  ));
+  document.documentElement.setAttribute("data-example", pick(
+    /(?:^|[?&])example=(all|camera|keyboard|case)(?:&|$)/,
+    ["all", "camera", "keyboard", "case"],
+    "color-60-30-10-example"
+  ));
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=9">
+<style>
+  /* Handbook chrome stays off-white. --brand is the mark only.
+     --primary is the selected chip, the focus ring, and Copied.
+     Specimen hexes live inside the plates. Do not retune them.
+     Raven Teal is painted #162828. Its label keeps RGB 22 41 42. */
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --fail: #8c2f2a;
+    --pass: #1e3a32;
+    --wrong: #f6e7df;
+    --fixed: #e4efe8;
+    --code: #241f1c;
+    --label: #ffffff;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "DejaVu Sans Mono", "Cascadia Mono", ui-monospace, "Segoe UI Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  h1, h2, p, blockquote, ul, ol, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4rem; }
+
+  .kicker,
+  .rule-kicker,
+  .zone-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    letter-spacing: 0.08rem;
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  .lede,
+  .lesson,
+  .formula,
+  .note {
+    max-width: 65ch;
+    line-height: 1.5;
+  }
+
+  .lede { margin-top: 0.75rem; }
+
+  blockquote {
+    margin-top: 1.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--line);
+    max-width: 65ch;
+  }
+
+  .roles {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .roles h2 { margin-top: 0.25rem; }
+
+  .roles p { margin-top: 0.5rem; }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-block: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills [role="radiogroup"] {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+
+  .pills [role="radiogroup"] + [role="radiogroup"] {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .pills button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.75rem/1.3 var(--sans);
+    scroll-margin-inline: 0.5rem;
+  }
+
+  html[data-motion="on"] .pills button {
+    transition: background 150ms linear, color 150ms linear, border-color 150ms linear;
+  }
+
+  .pills button:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .pills button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .pills button[aria-checked="true"]:hover { background: var(--primary); }
+
+  .stage {
+    margin-top: 1.5rem;
+    min-width: 0;
+  }
+
+  html[data-motion="on"] .stage.is-swap {
+    animation: plate-in 180ms var(--ease);
+  }
+
+  @keyframes plate-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  html[data-view="boring"] .view-examples,
+  html[data-view="loud"] .view-examples,
+  html[data-view="fixed"] .view-examples,
+  html[data-view="split"] .view-examples,
+  html[data-view="examples"] .view-fail { display: none; }
+
+  html[data-example="camera"] .ex-keyboard,
+  html[data-example="camera"] .ex-case,
+  html[data-example="keyboard"] .ex-camera,
+  html[data-example="keyboard"] .ex-case,
+  html[data-example="case"] .ex-camera,
+  html[data-example="case"] .ex-keyboard { display: none; }
+
+  html[data-view="boring"] .zone-loud,
+  html[data-view="boring"] .zone-fixed,
+  html[data-view="loud"] .zone-boring,
+  html[data-view="loud"] .zone-fixed,
+  html[data-view="fixed"] .zone-boring,
+  html[data-view="fixed"] .zone-loud { display: none; }
+
+  .view-examples {
+    display: grid;
+    gap: 6rem;
+  }
+
+  .plate,
+  .view-fail {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .plate { max-width: 40rem; }
+
+  .plate-facts {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1.5rem;
+  }
+
+  .plate-facts p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .fact {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .fact { font-size: 4rem; }
+  }
+
+  .role {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .ex-camera,
+  .view-fail {
+    --main: #F0E8D8;
+    --second: #1B3350;
+    --loud: #F03A2A;
+    --label: #ffffff;
+  }
+
+  .ex-keyboard {
+    --main: #162828;
+    --second: #9FB3AB;
+    --loud: #FF8A1F;
+    --label: #162828;
+  }
+
+  .ex-case {
+    --main: #CF9A2B;
+    --second: #1E1F24;
+    --loud: #2448FF;
+    --label: #ffffff;
+  }
+
+  .mock {
+    position: relative;
+    width: 100%;
+    max-width: 40rem;
+    aspect-ratio: 5 / 4;
+    background: var(--main);
+    overflow: hidden;
+    outline: 1px solid rgba(28, 25, 22, 0.35);
+  }
+
+  .ex-keyboard .mock { outline-color: rgba(243, 240, 232, 0.35); }
+
+  .mock-cam {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    grid-template-rows: repeat(16, minmax(0, 1fr));
+  }
+
+  .cam-body {
+    grid-column: 3 / 19;
+    grid-row: 5 / 13;
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    min-width: 0;
+    min-height: 0;
+    background: var(--second);
+    overflow: hidden;
+  }
+
+  .cam-name,
+  .cam-model {
+    margin: 0;
+    align-self: center;
+    color: var(--main);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .cam-name {
+    grid-column: 2 / 9;
+    grid-row: 1 / 2;
+    font-size: 0.75rem;
+    letter-spacing: 0.06rem;
+  }
+
+  .cam-model {
+    grid-column: 9 / 13;
+    grid-row: 3 / 7;
+    justify-self: start;
+    font-size: 2.25rem;
+    letter-spacing: -0.03rem;
+  }
+
+  .lens {
+    grid-column: 2 / 7;
+    grid-row: 2 / 7;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    background: var(--loud);
+    border-radius: 50%;
+  }
+
+  .lens-hole {
+    position: absolute;
+    inset: 11.511%;
+    background: var(--second);
+    border-radius: 50%;
+  }
+
+  .cam-badge,
+  .cam-buy,
+  .key-tag,
+  .key-buy,
+  .case-badge,
+  .case-buy {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    background: var(--loud);
+    color: var(--label);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .cam-badge,
+  .cam-buy,
+  .case-badge,
+  .case-buy { font-size: 1.25rem; }
+
+  .cam-badge {
+    grid-column: 13 / 17;
+    grid-row: 1 / 3;
+  }
+
+  .cam-buy {
+    grid-column: 9 / 17;
+    grid-row: 7 / 9;
+  }
+
+  .zone-boring [data-swatch="loud"] {
+    background: var(--second);
+    color: var(--main);
+  }
+
+  .zone-loud .mock { background: var(--loud); }
+
+  .key {
+    position: absolute;
+    width: 10%;
+    height: 12.5%;
+    background: var(--second);
+  }
+
+  .key[data-swatch="loud"] { background: var(--loud); }
+
+  .key-tag,
+  .key-buy {
+    position: absolute;
+    width: 20%;
+    height: 12.5%;
+    font-size: 0.875rem;
+  }
+
+  .key-tag { left: 75%; top: 2%; }
+  .key-buy { left: 40%; top: 86%; }
+
+  .tower {
+    position: absolute;
+    left: 25%;
+    top: 10%;
+    width: 50%;
+    height: 80%;
+    background: var(--second);
+  }
+
+  .case-name {
+    position: absolute;
+    left: 29%;
+    top: 13%;
+    margin: 0;
+    color: var(--main);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    line-height: 1;
+  }
+
+  .case-badge {
+    position: absolute;
+    left: 29%;
+    top: 20%;
+    width: 16%;
+    height: 15.625%;
+  }
+
+  .strip {
+    position: absolute;
+    left: 68%;
+    top: 20%;
+    width: 4.6296%;
+    height: 54%;
+    background: var(--loud);
+  }
+
+  .case-buy {
+    position: absolute;
+    left: 30%;
+    top: 76%;
+    width: 40%;
+    height: 12.5%;
+  }
+
+  .proportion {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .live > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: 0 0 auto;
+    box-shadow: inset 0 0 0 1px rgba(28, 25, 22, 0.28);
+  }
+
+  .dot-main { background: var(--main); }
+  .dot-second { background: var(--second); }
+  .dot-loud { background: var(--loud); }
+
+  .bar {
+    display: grid;
+    height: 1rem;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bar > span { min-width: 0; min-height: 0; }
+  .b-main { background: var(--main); }
+  .b-second { background: var(--second); }
+  .b-loud { background: var(--loud); }
+
+  .audit {
+    max-width: 65ch;
+    font-weight: 600;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--pass);
+  }
+
+  .spec {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .spec { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .spec li {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .swatch {
+    width: 2rem;
+    height: 2rem;
+    box-shadow: inset 0 0 0 1px rgba(28, 25, 22, 0.28);
+  }
+
+  .spec-name { font-weight: 700; }
+  .spec-role { color: var(--muted); font-size: 0.875rem; }
+
+  .mono {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+  }
+
+  .fail-grid {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1100px) {
+    html[data-view="split"] .fail-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .zone {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    min-width: 0;
+    padding: 1rem;
+    border-radius: 8px;
+  }
+
+  .zone-boring,
+  .zone-loud {
+    background: var(--wrong);
+    box-shadow: inset 0 2px 0 var(--fail);
+  }
+
+  .zone-fixed {
+    background: var(--fixed);
+    box-shadow: inset 0 2px 0 var(--pass);
+  }
+
+  .zone-boring .zone-kicker,
+  .zone-loud .zone-kicker,
+  .zone-boring .audit,
+  .zone-loud .audit { color: var(--fail); }
+
+  .zone-fixed .zone-kicker,
+  .zone-fixed .audit { color: var(--pass); }
+
+  .warn {
+    padding: 0.75rem 1rem;
+    background: var(--fail);
+    color: var(--primary-ink);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .method {
+    display: grid;
+    gap: 2rem;
+    margin-top: 6rem;
+    max-width: 40rem;
+  }
+
+  .pattern {
+    --main: #F0E8D8;
+    --second: #1B3350;
+    --loud: #F03A2A;
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    min-width: 0;
+  }
+
+  .source {
+    margin-top: 6rem;
+    max-width: 40rem;
+    min-width: 0;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .copy {
+    appearance: none;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    white-space: nowrap;
+  }
+
+  .copy:hover { border-color: var(--ink); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: var(--fail);
+    border-color: var(--fail);
+    color: var(--primary-ink);
+  }
+
+  pre.code {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--code);
+    color: #f3efe6;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+
+  @media (min-width: 1024px) {
+    pre.code { font-size: 1rem; }
+  }
+
+  pre.code code {
+    font-size: inherit;
+    background: none;
+    padding: 0;
+  }
+
+  .tok-prop { color: #d7c4f8; }
+  .tok-num { color: #f2d48a; }
+  .tok-unit { color: #f3b4c8; }
+
+  .note { margin-top: 1rem; color: var(--muted); }
+
+  .credit {
+    margin-top: 1.5rem;
+    max-width: 40rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body data-page="color-60-30-10">
+<main class="shell">
+  <header class="hero">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Color</p>
+    <h1>60-30-10</h1>
+    <p class="lede">60% Main (dominant, calm) + 30% Second (supporting, serious) + 10% Loud (accent, action).</p>
+    <blockquote>
+      <p>If it's boring, you need loud. If it's chaotic, you have too much loud.</p>
+    </blockquote>
+  </header>
+
+  <section class="roles" aria-label="The three shares">
+    <article>
+      <p class="rule-kicker">60%</p>
+      <h2>Main</h2>
+      <p>Background / product body. Sets mood. Should be neutral, soft, or deep.</p>
+    </article>
+    <article>
+      <p class="rule-kicker">30%</p>
+      <h2>Second</h2>
+      <p>Structure / secondary surfaces. Creates contrast but doesn't fight main.</p>
+    </article>
+    <article>
+      <p class="rule-kicker">10%</p>
+      <h2>Loud</h2>
+      <p>Only for CTAs, badges, small details. This is what makes everything pop.</p>
+    </article>
+  </section>
+
+  <div class="pills" id="filters">
+    <div role="radiogroup" aria-label="Plate" data-attr="data-view" data-store="color-60-30-10-view">
+      <button type="button" role="radio" data-value="examples" aria-checked="true" tabindex="0" aria-controls="examples">Examples</button>
+      <button type="button" role="radio" data-value="boring" aria-checked="false" tabindex="-1" aria-controls="boring">Boring</button>
+      <button type="button" role="radio" data-value="loud" aria-checked="false" tabindex="-1" aria-controls="loud">Loud</button>
+      <button type="button" role="radio" data-value="fixed" aria-checked="false" tabindex="-1" aria-controls="fixed">Fixed</button>
+      <button type="button" role="radio" data-value="split" aria-checked="false" tabindex="-1" aria-controls="rule-check">Split</button>
+    </div>
+    <div role="radiogroup" aria-label="Example" data-attr="data-example" data-store="color-60-30-10-example">
+      <button type="button" role="radio" data-value="all" aria-checked="true" tabindex="0" aria-controls="examples">All</button>
+      <button type="button" role="radio" data-value="camera" aria-checked="false" tabindex="-1" aria-controls="camera">Camera</button>
+      <button type="button" role="radio" data-value="keyboard" aria-checked="false" tabindex="-1" aria-controls="keyboard">Keyboard</button>
+      <button type="button" role="radio" data-value="case" aria-checked="false" tabindex="-1" aria-controls="case">Case</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="view-examples" id="examples">
+      <section class="plate ex-camera" id="camera" data-measure-root aria-labelledby="camera-title">
+        <div>
+          <p class="rule-kicker">Example 1</p>
+          <h2 id="camera-title">FOTARO F1 Camera</h2>
+          <p class="lesson">Warm &amp; Classic</p>
+        </div>
+        <div class="plate-facts">
+          <p><span class="fact">60</span><span class="role">Main</span></p>
+          <p><span class="fact">30</span><span class="role">Second</span></p>
+          <p><span class="fact">10</span><span class="role">Loud</span></p>
+        </div>
+        <div class="mock mock-cam" id="mock-camera" data-main="#F0E8D8" data-second="#1B3350" data-loud="#F03A2A">
+          <div class="cam-body" data-swatch="second">
+            <p class="cam-name">FOTARO</p>
+            <div class="lens" data-swatch="loud" data-shape="circle" aria-hidden="true"><div class="lens-hole" data-swatch="second" data-shape="circle"></div></div>
+            <p class="cam-model">F1</p>
+            <p class="cam-badge" data-swatch="loud">40MP</p>
+            <p class="cam-buy" data-swatch="loud">Buy now</p>
+          </div>
+        </div>
+        <div class="proportion">
+          <p class="live">
+            <span><i class="dot dot-main" aria-hidden="true"></i><span data-lab="main">60.0% main</span></span>
+            <span><i class="dot dot-second" aria-hidden="true"></i><span data-lab="second">30.0% second</span></span>
+            <span><i class="dot dot-loud" aria-hidden="true"></i><span data-lab="loud">10.0% loud</span></span>
+          </p>
+          <div class="bar" role="img" aria-label="60% main, 30% second, 10% loud" style="grid-template-columns: 60fr 30fr 10fr">
+            <span class="b-main"></span>
+            <span class="b-second"></span>
+            <span class="b-loud"></span>
+          </div>
+        </div>
+        <p class="audit" data-audit>Sixty percent main, thirty percent second, ten percent loud - you have <span data-x>…</span></p>
+        <ul class="spec">
+          <li>
+            <span class="swatch" style="background:#F0E8D8" aria-hidden="true"></span>
+            <span class="spec-name">Ricotta Cream</span>
+            <span class="mono">#F0E8D8</span>
+            <span>RGB 240 232 216</span>
+            <span class="spec-role">60% · main bg</span>
+          </li>
+          <li>
+            <span class="swatch" style="background:#1B3350" aria-hidden="true"></span>
+            <span class="spec-name">Prussian Blue</span>
+            <span class="mono">#1B3350</span>
+            <span>RGB 27 51 80</span>
+            <span class="spec-role">30% · body, text, trust</span>
+          </li>
+          <li>
+            <span class="swatch" style="background:#F03A2A" aria-hidden="true"></span>
+            <span class="spec-name">Lobster Red</span>
+            <span class="mono">#F03A2A</span>
+            <span>RGB 240 58 42</span>
+            <span class="spec-role">10% · Buy button, lens ring</span>
+          </li>
+        </ul>
+        <p class="formula">Ricotta cream + prussian blue = classic, Add serious red when you want action</p>
+      </section>
+
+      <section class="plate ex-keyboard" id="keyboard" data-measure-root aria-labelledby="keyboard-title">
+        <div>
+          <p class="rule-kicker">Example 2</p>
+          <h2 id="keyboard-title">TAKTO K75 Keyboard</h2>
+          <p class="lesson">Dark &amp; Moody</p>
+        </div>
+        <div class="plate-facts">
+          <p><span class="fact">60</span><span class="role">Main</span></p>
+          <p><span class="fact">30</span><span class="role">Second</span></p>
+          <p><span class="fact">10</span><span class="role">Loud</span></p>
+        </div>
+        <div class="mock" id="mock-keyboard" data-main="#162828" data-second="#9FB3AB" data-loud="#FF8A1F">
+          <p class="key-tag" data-swatch="loud">8,000Hz</p>
+          <span class="key" data-swatch="second" style="left:5.0000%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:18.3333%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:31.6667%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:45.0000%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:58.3333%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:71.6667%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="loud" style="left:85.0000%;top:16.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:5.0000%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:18.3333%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="loud" style="left:31.6667%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="loud" style="left:45.0000%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:58.3333%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:71.6667%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:85.0000%;top:34.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:5.0000%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:18.3333%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:31.6667%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="loud" style="left:45.0000%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:58.3333%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:71.6667%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:85.0000%;top:53.0%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:5.0000%;top:71.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:18.3333%;top:71.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:31.6667%;top:71.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:45.0000%;top:71.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:58.3333%;top:71.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:71.6667%;top:71.5%" aria-hidden="true"></span>
+          <span class="key" data-swatch="second" style="left:85.0000%;top:71.5%" aria-hidden="true"></span>
+          <p class="key-buy" data-swatch="loud">Buy now</p>
+        </div>
+        <div class="proportion">
+          <p class="live">
+            <span><i class="dot dot-main" aria-hidden="true"></i><span data-lab="main">60.0% main</span></span>
+            <span><i class="dot dot-second" aria-hidden="true"></i><span data-lab="second">30.0% second</span></span>
+            <span><i class="dot dot-loud" aria-hidden="true"></i><span data-lab="loud">10.0% loud</span></span>
+          </p>
+          <div class="bar" role="img" aria-label="60% main, 30% second, 10% loud" style="grid-template-columns: 60fr 30fr 10fr">
+            <span class="b-main"></span>
+            <span class="b-second"></span>
+            <span class="b-loud"></span>
+          </div>
+        </div>
+        <p class="audit" data-audit>Sixty percent main, thirty percent second, ten percent loud - you have <span data-x>…</span></p>
+        <ul class="spec">
+          <li>
+            <span class="swatch" style="background:#162828" aria-hidden="true"></span>
+            <span class="spec-name">Raven Teal</span>
+            <span class="mono">#162828</span>
+            <span>RGB 22 41 42</span>
+            <span class="spec-role">60% · dark main</span>
+          </li>
+          <li>
+            <span class="swatch" style="background:#9FB3AB" aria-hidden="true"></span>
+            <span class="spec-name">Seagrass Grey</span>
+            <span class="mono">#9FB3AB</span>
+            <span>RGB 159 179 171</span>
+            <span class="spec-role">30% · keys, secondary</span>
+          </li>
+          <li>
+            <span class="swatch" style="background:#FF8A1F" aria-hidden="true"></span>
+            <span class="spec-name">Apricot Flare</span>
+            <span class="mono">#FF8A1F</span>
+            <span>RGB 255 138 31</span>
+            <span class="spec-role">10% · accent keys, CTA</span>
+          </li>
+        </ul>
+        <p class="formula">Raven teal + seagrass grey = maybe too moody, Add apricot flare = now every key wakes up</p>
+      </section>
+
+      <section class="plate ex-case" id="case" data-measure-root aria-labelledby="case-title">
+        <div>
+          <p class="rule-kicker">Example 3</p>
+          <h2 id="case-title">VANTRO X1 PC Case</h2>
+          <p class="lesson">Bold &amp; Luxe</p>
+        </div>
+        <div class="plate-facts">
+          <p><span class="fact">60</span><span class="role">Main</span></p>
+          <p><span class="fact">30</span><span class="role">Second</span></p>
+          <p><span class="fact">10</span><span class="role">Loud</span></p>
+        </div>
+        <div class="mock" id="mock-case" data-main="#CF9A2B" data-second="#1E1F24" data-loud="#2448FF">
+          <div class="tower" data-swatch="second"></div>
+          <p class="case-name">VANTRO</p>
+          <p class="case-badge" data-swatch="loud">X1</p>
+          <div class="strip" data-swatch="loud" aria-hidden="true"></div>
+          <p class="case-buy" data-swatch="loud">Buy now</p>
+        </div>
+        <div class="proportion">
+          <p class="live">
+            <span><i class="dot dot-main" aria-hidden="true"></i><span data-lab="main">60.0% main</span></span>
+            <span><i class="dot dot-second" aria-hidden="true"></i><span data-lab="second">30.0% second</span></span>
+            <span><i class="dot dot-loud" aria-hidden="true"></i><span data-lab="loud">10.0% loud</span></span>
+          </p>
+          <div class="bar" role="img" aria-label="60% main, 30% second, 10% loud" style="grid-template-columns: 60fr 30fr 10fr">
+            <span class="b-main"></span>
+            <span class="b-second"></span>
+            <span class="b-loud"></span>
+          </div>
+        </div>
+        <p class="audit" data-audit>Sixty percent main, thirty percent second, ten percent loud - you have <span data-x>…</span></p>
+        <ul class="spec">
+          <li>
+            <span class="swatch" style="background:#CF9A2B" aria-hidden="true"></span>
+            <span class="spec-name">Butterscotch Gold</span>
+            <span class="mono">#CF9A2B</span>
+            <span>RGB 207 154 43</span>
+            <span class="spec-role">60% · main</span>
+          </li>
+          <li>
+            <span class="swatch" style="background:#1E1F24" aria-hidden="true"></span>
+            <span class="spec-name">Graphite Ink</span>
+            <span class="mono">#1E1F24</span>
+            <span>RGB 30 31 36</span>
+            <span class="spec-role">30% · second</span>
+          </li>
+          <li>
+            <span class="swatch" style="background:#2448FF" aria-hidden="true"></span>
+            <span class="spec-name">Hyper Cobalt</span>
+            <span class="mono">#2448FF</span>
+            <span>RGB 36 72 255</span>
+            <span class="spec-role">10% · loud</span>
+          </li>
+        </ul>
+        <p class="formula">Butterscotch gold + graphite ink = luxury base, Add hyper cobalt = fast, power you can see</p>
+      </section>
+    </div>
+
+    <section class="view-fail" id="rule-check" aria-labelledby="check-title">
+      <div>
+        <p class="rule-kicker">Audit</p>
+        <h2 id="check-title">Rule check</h2>
+        <p class="lesson">Same FOTARO colors. Boring drops loud. Loud paints the background. Fixed moves loud off the background and onto the button, the badge, and the lens ring.</p>
+      </div>
+      <ul class="spec">
+        <li>
+          <span class="swatch" style="background:#F0E8D8" aria-hidden="true"></span>
+          <span class="spec-name">Ricotta Cream</span>
+          <span class="mono">#F0E8D8</span>
+          <span>RGB 240 232 216</span>
+          <span class="spec-role">60% · main bg</span>
+        </li>
+        <li>
+          <span class="swatch" style="background:#1B3350" aria-hidden="true"></span>
+          <span class="spec-name">Prussian Blue</span>
+          <span class="mono">#1B3350</span>
+          <span>RGB 27 51 80</span>
+          <span class="spec-role">30% · body, text, trust</span>
+        </li>
+        <li>
+          <span class="swatch" style="background:#F03A2A" aria-hidden="true"></span>
+          <span class="spec-name">Lobster Red</span>
+          <span class="mono">#F03A2A</span>
+          <span>RGB 240 58 42</span>
+          <span class="spec-role">10% · Buy button, lens ring</span>
+        </li>
+      </ul>
+      <div class="fail-grid">
+        <article class="zone zone-boring" id="boring" data-measure-root aria-labelledby="boring-title">
+          <p class="zone-kicker" id="boring-title">Boring</p>
+          <p>If it's boring, you need loud.</p>
+          <div class="mock mock-cam" id="mock-boring" data-main="#F0E8D8" data-second="#1B3350" data-loud="#F03A2A">
+            <div class="cam-body" data-swatch="second">
+              <p class="cam-name">FOTARO</p>
+              <div class="lens" data-swatch="loud" data-shape="circle" aria-hidden="true"><div class="lens-hole" data-swatch="second" data-shape="circle"></div></div>
+              <p class="cam-model">F1</p>
+              <p class="cam-badge" data-swatch="loud">40MP</p>
+              <p class="cam-buy" data-swatch="loud">Buy now</p>
+            </div>
+          </div>
+          <div class="proportion">
+            <p class="live">
+              <span><i class="dot dot-main" aria-hidden="true"></i><span data-lab="main">60.0% main</span></span>
+              <span><i class="dot dot-second" aria-hidden="true"></i><span data-lab="second">40.0% second</span></span>
+              <span><i class="dot dot-loud" aria-hidden="true"></i><span data-lab="loud">0.0% loud</span></span>
+            </p>
+            <div class="bar" role="img" aria-label="60% main, 40% second, 0% loud" style="grid-template-columns: 60fr 40fr 0fr">
+              <span class="b-main"></span>
+              <span class="b-second"></span>
+              <span class="b-loud"></span>
+            </div>
+          </div>
+          <p class="audit" data-audit>Sixty percent main, thirty percent second, ten percent loud - you have <span data-x>…</span></p>
+        </article>
+
+        <article class="zone zone-loud" id="loud" data-measure-root aria-labelledby="loud-title">
+          <p class="zone-kicker" id="loud-title">Loud</p>
+          <p>If it's chaotic, you have too much loud.</p>
+          <p class="warn" id="warn-loud" data-warn role="status">Loud is over 15%. Move it off the background and onto the button only.</p>
+          <div class="mock mock-cam" id="mock-loud" data-main="#F0E8D8" data-second="#1B3350" data-loud="#F03A2A">
+            <div class="cam-body" data-swatch="second">
+              <p class="cam-name">FOTARO</p>
+              <div class="lens" data-swatch="loud" data-shape="circle" aria-hidden="true"><div class="lens-hole" data-swatch="second" data-shape="circle"></div></div>
+              <p class="cam-model">F1</p>
+              <p class="cam-badge" data-swatch="loud">40MP</p>
+              <p class="cam-buy" data-swatch="loud">Buy now</p>
+            </div>
+          </div>
+          <div class="proportion">
+            <p class="live">
+              <span><i class="dot dot-main" aria-hidden="true"></i><span data-lab="main">0.0% main</span></span>
+              <span><i class="dot dot-second" aria-hidden="true"></i><span data-lab="second">30.0% second</span></span>
+              <span><i class="dot dot-loud" aria-hidden="true"></i><span data-lab="loud">70.0% loud</span></span>
+            </p>
+            <div class="bar" role="img" aria-label="0% main, 30% second, 70% loud" style="grid-template-columns: 0fr 30fr 70fr">
+              <span class="b-main"></span>
+              <span class="b-second"></span>
+              <span class="b-loud"></span>
+            </div>
+          </div>
+          <p class="audit" data-audit>Sixty percent main, thirty percent second, ten percent loud - you have <span data-x>…</span></p>
+        </article>
+
+        <article class="zone zone-fixed" id="fixed" data-measure-root aria-labelledby="fixed-title">
+          <p class="zone-kicker" id="fixed-title">Fixed</p>
+          <p>Loud stays on the Buy now button, the 40MP badge, and the lens ring.</p>
+          <div class="mock mock-cam" id="mock-fixed" data-main="#F0E8D8" data-second="#1B3350" data-loud="#F03A2A">
+            <div class="cam-body" data-swatch="second">
+              <p class="cam-name">FOTARO</p>
+              <div class="lens" data-swatch="loud" data-shape="circle" aria-hidden="true"><div class="lens-hole" data-swatch="second" data-shape="circle"></div></div>
+              <p class="cam-model">F1</p>
+              <p class="cam-badge" data-swatch="loud">40MP</p>
+              <p class="cam-buy" data-swatch="loud">Buy now</p>
+            </div>
+          </div>
+          <div class="proportion">
+            <p class="live">
+              <span><i class="dot dot-main" aria-hidden="true"></i><span data-lab="main">60.0% main</span></span>
+              <span><i class="dot dot-second" aria-hidden="true"></i><span data-lab="second">30.0% second</span></span>
+              <span><i class="dot dot-loud" aria-hidden="true"></i><span data-lab="loud">10.0% loud</span></span>
+            </p>
+            <div class="bar" role="img" aria-label="60% main, 30% second, 10% loud" style="grid-template-columns: 60fr 30fr 10fr">
+              <span class="b-main"></span>
+              <span class="b-second"></span>
+              <span class="b-loud"></span>
+            </div>
+          </div>
+          <p class="audit" data-audit>Sixty percent main, thirty percent second, ten percent loud - you have <span data-x>…</span></p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <section class="method" id="method" aria-labelledby="method-title">
+    <h2 id="method-title" class="sr">Method</h2>
+    <article>
+      <p class="rule-kicker">01</p>
+      <h2>Ask for vibe</h2>
+      <p class="lesson">Calm, dark, luxury, playful?</p>
+    </article>
+    <article>
+      <p class="rule-kicker">02</p>
+      <h2>Generate 3 colors</h2>
+      <p class="lesson">Generate 3 colors with exact HEX + RGB + role %.</p>
+    </article>
+    <article>
+      <p class="rule-kicker">03</p>
+      <h2>Apply</h2>
+      <p class="lesson">60% → page background, large sections; 30% → cards, product body, nav, secondary text; 10% → primary button Buy now, tags like 8,000Hz, 40MP, tiny details.</p>
+    </article>
+    <article>
+      <p class="rule-kicker">04</p>
+      <h2>Show mock</h2>
+      <div class="pattern">
+        <p class="live">
+          <span><i class="dot dot-main" aria-hidden="true"></i>60% main</span>
+          <span><i class="dot dot-second" aria-hidden="true"></i>30% second</span>
+          <span><i class="dot dot-loud" aria-hidden="true"></i>10% loud</span>
+        </p>
+        <div class="bar" role="img" aria-label="60% main, 30% second, 10% loud" style="grid-template-columns: 60fr 30fr 10fr">
+          <span class="b-main"></span>
+          <span class="b-second"></span>
+          <span class="b-loud"></span>
+        </div>
+      </div>
+    </article>
+    <article>
+      <p class="rule-kicker">05</p>
+      <h2>Rule check</h2>
+      <p class="lesson">If loud &gt;15%, warn and reduce.</p>
+    </article>
+  </section>
+
+  <section class="source" id="css" aria-labelledby="css-title">
+    <div class="code-bar">
+      <h2 id="css-title">The CSS</h2>
+      <button type="button" class="copy" id="copy" aria-label="Copy the CSS">Copy</button>
+    </div>
+    <pre class="code"><code id="css-src">:root {
+ --color-main-60: #F0E8D8; /* Ricotta Cream */
+ --color-second-30: #1B3350; /* Prussian Blue */
+ --color-loud-10: #F03A2A; /* Lobster Red */
+}
+
+body { background: var(--color-main-60); }
+.card { background: var(--color-second-30); }
+.cta { background: var(--color-loud-10); }</code></pre>
+    <p class="note">In product UI, Brand ≠ Primary still applies. Loud is not the default product-primary button fill with white text. The control label has to pass WCAG AA.</p>
+    <p class="sr" id="copy-status" role="status" aria-live="polite"></p>
+    <p class="credit">Inspired by @quanovaai reel, 60-30-10 color rule. These product names are the reel's examples.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var stage = document.getElementById("stage");
+  var CANON = [
+    ":root {",
+    " --color-main-60: #F0E8D8; /* Ricotta Cream */",
+    " --color-second-30: #1B3350; /* Prussian Blue */",
+    " --color-loud-10: #F03A2A; /* Lobster Red */",
+    "}",
+    "",
+    "body { background: var(--color-main-60); }",
+    ".card { background: var(--color-second-30); }",
+    ".cta { background: var(--color-loud-10); }"
+  ].join("\n");
+
+  function visible(el) {
+    if (!el) return false;
+    var rect = el.getBoundingClientRect();
+    return rect.width > 1 && rect.height > 1 && el.getClientRects().length > 0;
+  }
+
+  function parseHex(hex) {
+    var h = String(hex || "").replace("#", "").trim();
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+
+  function fmt(n) {
+    return (Math.round(n * 10) / 10).toFixed(1);
+  }
+
+  function measure(mock) {
+    if (!visible(mock)) return null;
+    var rect = mock.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var palette = [
+      parseHex(mock.getAttribute("data-main")),
+      parseHex(mock.getAttribute("data-second")),
+      parseHex(mock.getAttribute("data-loud"))
+    ];
+    ctx.fillStyle = getComputedStyle(mock).backgroundColor;
+    ctx.fillRect(0, 0, w, h);
+
+    function paint(el) {
+      var r = el.getBoundingClientRect();
+      if (r.width < 0.5 || r.height < 0.5) return;
+      var x = r.left - rect.left;
+      var y = r.top - rect.top;
+      var cs = getComputedStyle(el);
+      var bg = cs.backgroundColor;
+      if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+        ctx.fillStyle = bg;
+        if (el.getAttribute("data-shape") === "circle") {
+          ctx.beginPath();
+          ctx.arc(x + r.width / 2, y + r.height / 2, Math.min(r.width, r.height) / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(x, y, r.width, r.height);
+        }
+      }
+      var text = "";
+      for (var i = 0; i < el.childNodes.length; i++) {
+        if (el.childNodes[i].nodeType === 3) text += el.childNodes[i].nodeValue;
+      }
+      text = text.replace(/\s+/g, " ").trim();
+      if (!text) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, r.width, r.height);
+      ctx.clip();
+      ctx.fillStyle = cs.color;
+      ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x + r.width / 2, y + r.height / 2);
+      ctx.restore();
+    }
+
+    var list = mock.querySelectorAll("[data-swatch]");
+    for (var n = 0; n < list.length; n++) paint(list[n]);
+
+    var img = ctx.getImageData(0, 0, w, h).data;
+    var counts = [0, 0, 0];
+    var total = w * h;
+    for (var p = 0; p < img.length; p += 4) {
+      var best = 0;
+      var bestD = Infinity;
+      for (var c = 0; c < 3; c++) {
+        var dr = img[p] - palette[c][0];
+        var dg = img[p + 1] - palette[c][1];
+        var db = img[p + 2] - palette[c][2];
+        var d = dr * dr + dg * dg + db * db;
+        if (d < bestD) {
+          bestD = d;
+          best = c;
+        }
+      }
+      counts[best] += 1;
+    }
+    return {
+      main: counts[0] / total * 100,
+      second: counts[1] / total * 100,
+      loud: counts[2] / total * 100
+    };
+  }
+
+  function apply(mock, pct) {
+    mock.dataset.pctMain = pct.main.toFixed(2);
+    mock.dataset.pctSecond = pct.second.toFixed(2);
+    mock.dataset.pctLoud = pct.loud.toFixed(2);
+    var scope = mock.closest("[data-measure-root]");
+    if (!scope) return;
+    var labs = { main: pct.main, second: pct.second, loud: pct.loud };
+    ["main", "second", "loud"].forEach(function (key) {
+      var el = scope.querySelector('[data-lab="' + key + '"]');
+      if (el) el.textContent = fmt(labs[key]) + "% " + key;
+    });
+    var bar = scope.querySelector(".bar");
+    if (bar) {
+      bar.style.gridTemplateColumns = ["main", "second", "loud"].map(function (key) {
+        return Math.max(labs[key], 0) + "fr";
+      }).join(" ");
+      bar.setAttribute("aria-label", fmt(pct.main) + "% main, " + fmt(pct.second) + "% second, " + fmt(pct.loud) + "% loud");
+    }
+    var x = scope.querySelector("[data-x]");
+    if (x) x.textContent = fmt(pct.loud) + "%";
+    var warn = scope.querySelector("[data-warn]");
+    if (warn) {
+      if (pct.loud > 15) {
+        warn.hidden = false;
+        warn.textContent = "Loud is " + fmt(pct.loud) + "%. Over 15%. Move it off the background and onto the button only.";
+      } else {
+        warn.hidden = true;
+      }
+    }
+  }
+
+  function measureAll() {
+    document.querySelectorAll(".mock").forEach(function (mock) {
+      var pct = measure(mock);
+      if (pct) apply(mock, pct);
+    });
+  }
+
+  function pulse() {
+    if (root.getAttribute("data-motion") !== "on") return;
+    stage.classList.remove("is-swap");
+    void stage.offsetWidth;
+    stage.classList.add("is-swap");
+  }
+
+  stage.addEventListener("animationend", function () {
+    stage.classList.remove("is-swap");
+  });
+
+  function reveal(btn) {
+    var scroller = btn.closest(".pills");
+    if (!scroller) return;
+    var left = btn.offsetLeft - scroller.offsetLeft;
+    var right = left + btn.offsetWidth;
+    if (left < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, left - 8);
+    else if (right > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollLeft = right - scroller.clientWidth + 8;
+    }
+  }
+
+  function bind(group) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[role='radio']"));
+    var attr = group.getAttribute("data-attr");
+    var param = attr === "data-view" ? "view" : "example";
+    function select(btn, opts) {
+      buttons.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      root.setAttribute(attr, btn.getAttribute("data-value"));
+      if (!(opts && opts.init)) {
+        try { localStorage.setItem(group.getAttribute("data-store"), btn.getAttribute("data-value")); } catch (e) {}
+        var params = new URLSearchParams(location.search);
+        params.set(param, btn.getAttribute("data-value"));
+        history.replaceState(null, "", "?" + params.toString());
+        if (opts && opts.focus) btn.focus();
+        reveal(btn);
+        pulse();
+        measureAll();
+        if (param === "example" && btn.getAttribute("data-value") !== "all") {
+          var plate = document.getElementById(btn.getAttribute("data-value"));
+          if (plate && visible(plate)) plate.scrollIntoView({ block: "start" });
+        }
+      }
+    }
+    buttons.forEach(function (btn, index) {
+      btn.addEventListener("click", function () { select(btn); });
+      btn.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = buttons[(index + 1) % buttons.length];
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = buttons[(index - 1 + buttons.length) % buttons.length];
+        else if (event.key === "Home") next = buttons[0];
+        else if (event.key === "End") next = buttons[buttons.length - 1];
+        if (!next || next === btn) return;
+        event.preventDefault();
+        select(next, { focus: true });
+      });
+    });
+    var current = root.getAttribute(attr);
+    var match = buttons.filter(function (b) { return b.getAttribute("data-value") === current; })[0] || buttons[0];
+    select(match, { init: true });
+    reveal(match);
+  }
+
+  function escapeHtml(value) {
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlight(src) {
+    var re = /(#[0-9A-Fa-f]{6}|--[\w-]+|\/\*[\s\S]*?\*\/)/g;
+    var out = "";
+    var i = 0;
+    var match;
+    while ((match = re.exec(src))) {
+      out += escapeHtml(src.slice(i, match.index));
+      var token = match[0];
+      var cls = "tok-num";
+      if (token.charAt(0) === "-") cls = "tok-prop";
+      else if (token.charAt(0) === "/") cls = "tok-unit";
+      out += '<span class="' + cls + '">' + escapeHtml(token) + "</span>";
+      i = match.index + token.length;
+    }
+    out += escapeHtml(src.slice(i));
+    return out;
+  }
+
+  function setupCopy() {
+    var code = document.getElementById("css-src");
+    code.innerHTML = highlight(CANON);
+    if (code.textContent !== CANON) code.textContent = CANON;
+    code.dataset.canonOk = code.textContent === CANON ? "1" : "0";
+    var button = document.getElementById("copy");
+    var status = document.getElementById("copy-status");
+    var timer = 0;
+    function copyText(text) {
+      function legacy() {
+        return new Promise(function (resolve, reject) {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.setAttribute("aria-hidden", "true");
+          area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0;";
+          document.body.appendChild(area);
+          area.focus();
+          area.select();
+          try { area.setSelectionRange(0, area.value.length); } catch (err) {}
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+          document.body.removeChild(area);
+          if (ok) resolve();
+          else reject(new Error("copy failed"));
+        });
+      }
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(legacy);
+      }
+      return legacy();
+    }
+    function reset() {
+      button.textContent = "Copy";
+      button.classList.remove("is-done", "is-fail");
+      button.setAttribute("aria-label", "Copy the CSS");
+    }
+    button.addEventListener("click", function () {
+      var text = code.textContent;
+      button.dataset.copied = text;
+      copyText(text).then(function () {
+        button.textContent = "Copied";
+        button.classList.add("is-done");
+        button.classList.remove("is-fail");
+        button.setAttribute("aria-label", "Copied the CSS");
+        status.textContent = "";
+        status.textContent = "Copied the CSS";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(reset, 1600);
+      }).catch(function () {
+        button.textContent = "Failed";
+        button.classList.add("is-fail");
+        button.classList.remove("is-done");
+        button.setAttribute("aria-label", "Could not copy the CSS");
+        status.textContent = "";
+        status.textContent = "Could not copy the CSS";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(reset, 1600);
+      });
+    });
+  }
+
+  document.querySelectorAll(".pills [role='radiogroup']").forEach(bind);
+  setupCopy();
+  measureAll();
+
+  function mark() {
+    measureAll();
+    root.dataset.measured = "1";
+  }
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
+  else mark();
+
+  var frame = 0;
+  window.addEventListener("resize", function () {
+    window.cancelAnimationFrame(frame);
+    frame = window.requestAnimationFrame(measureAll);
+  });
+  window.addEventListener("load", mark);
+})();
+</script>
+<script src="shared/site-header.js?v=49" defer></script>
+</body>
+</html>
