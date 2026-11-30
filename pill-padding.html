@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pill padding · ui-kit</title>
-<meta name="description" content="Equal padding on a pill button puts the icon off the round cap and cuts the optical space. Haz’s CSS puts the icon back and restores the strip the curve removes.">
+<meta name="description" content="Equal padding on a pill button puts the icon off the round cap and cuts the optical space. Haz’s CSS centers the icon, restores the strip the curve removes, and the same edge covers a right icon, text, and an icon alone.">
 <meta name="theme-color" content="#f3f0e8">
 <script>
 (function () {
@@ -57,6 +57,8 @@
     --avg: #e4d9ff;
     --bad: #ffc2b8;
     --good: #b6f3d4;
+    /* Teal band drawn on the dark specimen. Not a page fill. */
+    --ring: #8ef0d4;
     --code: #241f1c;
     --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -146,7 +148,7 @@
 
   .lede {
     margin-top: 0.75rem;
-    max-width: 40rem;
+    max-width: 65ch;
     font-size: 1rem;
     line-height: 1.5;
   }
@@ -412,7 +414,7 @@
 
   .note {
     margin-top: 0.75rem;
-    max-width: 40rem;
+    max-width: 65ch;
     color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.5;
@@ -460,9 +462,69 @@
 
   .lesson p {
     margin-top: 0.5rem;
-    max-width: 36rem;
+    max-width: 65ch;
     line-height: 1.5;
   }
+
+  .lesson-audit { grid-column: 1 / -1; }
+
+  .audit-grid {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .audit-grid.is-split { grid-template-columns: 1fr 1fr; }
+  }
+
+  .check-card {
+    min-width: 0;
+    padding-top: 0.75rem;
+    box-shadow: inset 0 2px 0 var(--line);
+  }
+
+  .check-card h3 {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+  }
+
+  .check-card.is-fail h3 { color: var(--fail); }
+  .check-card.is-pass h3 { color: var(--pass); }
+
+  .check-list {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .check-list li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    max-width: 65ch;
+    line-height: 1.5;
+  }
+
+  .check-name { font-weight: 600; }
+
+  .mark {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04rem;
+    text-transform: uppercase;
+  }
+
+  .is-pass .mark { color: var(--pass); }
+  .is-fail .mark { color: var(--fail); }
+  .is-skip .mark { color: var(--muted); }
 
   .source {
     margin-top: 3rem;
@@ -564,6 +626,48 @@
     --edge: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
     margin-inline-end: var(--edge);
   }
+
+  /* Probe only. The pasted 9999px block, so the lesson can name what it measures.
+     Not the copied CSS. */
+  .pasted-probe {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .pasted {
+    --py: 0.5em;
+    --px: 1em;
+    --pill: 9999px;
+    --r: calc(var(--py) + var(--px) + 0.5lh);
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    margin: 0;
+    padding: var(--py) var(--px);
+    gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
+    border-radius: var(--r);
+    font: 600 1rem/1.5 var(--sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .pasted .icon {
+    width: 1lh;
+    height: 1lh;
+    flex: 0 0 auto;
+    margin-inline-start: calc(var(--py) - var(--px));
+  }
+
+  .pasted .label {
+    margin-inline-end: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
+  }
 </style>
 </head>
 <body data-page="pill-padding">
@@ -572,7 +676,7 @@
     <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Buttons</p>
     <h1>Pill padding</h1>
     <p class="lede">Equal left and right padding on a full pill misses twice. The icon sits off the round cap, and the curve cuts the end, so 16px of padding reads as optical space of about 12.</p>
-    <p class="credit">CSS from <a href="https://x.com/diegohaz/status/2126399656791822658">Haz (@diegohaz)</a>.</p>
+    <p class="credit">CSS from <a href="https://x.com/diegohaz/status/2126399656791822658">Haz (@diegohaz)</a>, author of <a href="https://x.com/ariakitjs">@ariakitjs</a>.</p>
     <p class="support" role="status">This plate needs CSS <code>lh</code>, <code>cap</code>, and <code>pi</code>. The rules below are still the ones to copy.</p>
   </header>
 
@@ -619,38 +723,49 @@
       <p class="readout" id="readout-fixed"></p>
     </figure>
   </div>
-  <p class="note">Labels are measured pixels, rounded. The plate is 1rem Inter with line-height 1.5. The copied CSS leaves the font alone.</p>
+  <p class="note">Labels are measured pixels, rounded. The plate is 1rem Inter with line-height 1.5. The teal ring is the padding around the icon, and the corner hatch is the area the curve cuts. The copied CSS leaves the font alone.</p>
   <p class="sr" id="status" role="status"></p>
 
   <section class="lessons" aria-labelledby="lessons-label">
-    <h2 id="lessons-label" class="sr">How the padding fails, and the fix</h2>
+    <h2 id="lessons-label" class="sr">How the padding fails, the fix, and the audit</h2>
     <article class="lesson">
       <p class="lesson-kicker">01</p>
       <h2>Off center</h2>
-      <p>The round cap is a circle whose center sits half the button height in from the end. An icon of <code>1lh</code> with <code>1em</code> of padding on both sides lands past that center. At <code>--py: 0.5em</code> the miss is 8px. The icon’s edge is <code>--py - --px</code>, which pulls it back until the ring matches the block padding.</p>
-      <p>The gap stays <code>max(--py, --px - (1lh - 1cap) / 2)</code>. At this plate that reads 10, from the space above the cap in the line box.</p>
+      <p>The round cap is a circle whose center sits half the button height in from the end. An icon of <code>1lh</code> is 24px here. With <code>1em</code> of padding and no edge, it sits 8px past that center: 16 outside the circle, 0 on the inner side, 8 above and below.</p>
+      <p>The icon’s edge is <code>--py - --px</code>. At <code>--py: 0.5em</code> that margin is -8px, on the cap side. The fixed plate pulls the icon back, and the teal ring is 8 on every side. The gap stays <code>max(--py, --px - (1lh - 1cap) / 2)</code>. At this plate that reads 10, from the space above the cap in the line box.</p>
     </article>
     <article class="lesson">
       <p class="lesson-kicker">02</p>
       <h2>Cut area</h2>
-      <p>Each rounded corner drops a square minus a quarter circle, <code>r²(1 − π/4)</code>. The two corners on one end, spread across the button height, leave a strip <code>r²(1 − π/4) / --pill</code>. On a full pill that strip is <code>r(1 − π/4)</code>, about 0.2146 of the radius, about 4px here. Padding of 16 reads as optical space of 12. CSS <code>pi</code> is the Values Level 4 constant.</p>
+      <p>Each rounded corner drops a square minus a quarter circle, <code>r²(1 − π/4)</code>. The two corners on one end, spread across the button height, leave a strip <code>r²(1 − π/4) / --pill</code>. On a full pill that strip is <code>r(1 − π/4)</code>, about 0.2146 of the radius, 4px here. The corner hatch is that lost area. Padding of 16 reads as optical space of 12. The fixed plate adds the strip back, so the box reads 20 and the average returns to 16. CSS <code>pi</code> is the Values Level 4 constant.</p>
     </article>
     <article class="lesson">
       <p class="lesson-kicker">03</p>
       <h2>Real radius</h2>
-      <p><code>--pill</code> is <code>--py + 0.5lh</code>, the real half-height. <code>--r</code> has to be <code>--pill</code>, or a smaller radius you actually draw, such as 16px. The label margin multiplies by <code>--r / --pill</code>. With <code>--r</code> left at 999px, that margin is about 10,700px at the default padding.</p>
+      <p><code>--pill</code> is <code>--py + 0.5lh</code>, the real half-height, 20px at this plate. <code>--r</code> has to be <code>--pill</code>, or a smaller radius you actually draw, such as 16px. The label margin multiplies by <code>--r / --pill</code>. With <code>--r</code> left at 999px, that margin is about 10,700px at the default padding.</p>
+      <p>A block that sets <code>--pill</code> to 9999px and <code>--r</code> to <code>--py + --px + 0.5lh</code> still misses the 16. The radius overshoots the button, the curve clamps, and dividing by 9999 wipes the strip out.</p>
+      <p id="pasted-measure" data-radius="36" data-drawn="20" data-margin="0" data-optical="12">At the default plate, that block’s radius computes to <span data-field="radius">36</span>px and the curve draws at <span data-field="drawn">20</span>px. The label margin is <span data-field="margin">0</span>px. The end averages <span data-field="optical">12</span>.</p>
     </article>
     <article class="lesson">
       <p class="lesson-kicker">04</p>
       <h2>Same rules</h2>
-      <p>An icon on the right, text at both ends, and an icon alone use the same first-child and last-child margins. Text at both ends reads geometric 20 and optical 16. An icon alone reads 8 all around. <code>--py: 0.7em</code> reads 11 all around, gap 11, end 21. <code>--r: 16px</code> reads end 19. Optical space stays 16.</p>
+      <p>The edge sits on the child. The first child applies it at the start, and the last child applies it at the end. A left-only <code>margin-inline-start</code> is the cap edge for an icon on the left, and the wrong side for an icon on the right.</p>
+      <p>An icon on the right keeps the start margin at 0 and puts <code>--py - --px</code> on the end. The teal ring stays on the right cap, 8 all around, and the label’s π edge is on the start. A start margin on that icon instead pulls it into the gap: the gap falls from 10 to 2, the right side stays 16, and the icon misses the cap by 8.</p>
+      <p>Text at both ends keeps the π edge on the first child and the last child. Both sides read geometric 20 and optical 16, so the word stays centered. An end-only margin of 0px, from a <code>--pill</code> of 9999px, leaves both sides at optical 12.</p>
+      <p>An icon alone is the first child and the last child. Both margins are <code>--py - --px</code>. The button is 40px by 40px, and the ring is 8 all around. A start margin with no end margin leaves 8 on the left and 16 on the right, in a 48px by 40px box. <code>--py: 0.7em</code> reads 11 all around, gap 11, end 21. <code>--r: 16px</code> reads end 19. Optical space stays 16.</p>
+    </article>
+    <article class="lesson lesson-audit" id="check-pill">
+      <p class="lesson-kicker">05</p>
+      <h2 id="audit-title">Audit</h2>
+      <p>Five checks on the plate in view. A flat 16 that averages 12 fails. Eight all around the icon, and an average of 16 on the label, pass.</p>
+      <div class="audit-grid" id="audit-grid"></div>
     </article>
   </section>
 
   <section class="source" id="css" aria-labelledby="css-title">
     <div class="code-bar">
-      <h2 id="css-title">The CSS</h2>
-      <button type="button" class="copy" id="copy" aria-label="Copy the CSS">Copy</button>
+      <h2 id="css-title">This page’s CSS</h2>
+      <button type="button" class="copy" id="copy" aria-label="Copy this page’s CSS">Copy</button>
     </div>
     <pre class="code"><code id="css-src">button {
   --py: 0.5em;
@@ -671,7 +786,7 @@ button > :last-child { margin-inline-end: var(--edge); }
 .label {
   --edge: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
 }</code></pre>
-    <p class="note">The wrong plate keeps this padding and this gap, sets <code>--r</code> to 999px, and skips the edge margins.</p>
+    <p class="note">This is the CSS on this page. <code>--pill</code> is the real half-height. <code>--r</code> is the radius the border draws. The wrong plate keeps this padding and this gap, sets <code>--r</code> to 999px, and skips the edge margins.</p>
     <p class="note" id="boom" data-boom=""></p>
     <p class="sr" id="copy-status" role="status"></p>
   </section>
@@ -690,6 +805,12 @@ button > :last-child { margin-inline-end: var(--edge); }
   <span class="label">Approve</span>
 </template>
 <p class="support-probe" aria-hidden="true"><span class="label">x</span></p>
+<div class="pasted-probe" aria-hidden="true">
+  <span class="pasted">
+    <span class="icon"></span>
+    <span class="label">Approve</span>
+  </span>
+</div>
 
 <script>
 (function () {
@@ -755,7 +876,11 @@ button > :last-child { margin-inline-end: var(--edge); }
       gap = b.left - a.right;
     }
     var pill = rect.height / 2;
-    var specified = parseFloat(getComputedStyle(button).borderTopLeftRadius) || 0;
+    var style = getComputedStyle(button);
+    var specified = parseFloat(style.borderTopLeftRadius) || 0;
+    var py = parseFloat(style.paddingTop) || 0;
+    var px = parseFloat(style.paddingLeft) || 0;
+    var lh = parseFloat(style.lineHeight) || 0;
     var usedR = Math.min(specified, rect.width / 2, rect.height / 2);
     var deficit = (usedR * usedR * (1 - Math.PI / 4)) / pill;
     var icon = button.querySelector(".icon");
@@ -763,8 +888,12 @@ button > :last-child { margin-inline-end: var(--edge); }
     var iconInfo = null;
     if (icon) {
       var ir = icon.getBoundingClientRect();
+      var ics = getComputedStyle(icon);
+      var marginStart = parseFloat(ics.marginInlineStart) || 0;
+      var marginEnd = parseFloat(ics.marginInlineEnd) || 0;
       var only = kids.length === 1;
       var onStart = icon === first;
+      var fullPill = usedR >= pill - 0.75;
       var capCx = only ? rect.left + rect.width / 2 : (onStart ? rect.left + pill : rect.right - pill);
       var capCy = rect.top + pill;
       var iconCx = ir.left + ir.width / 2;
@@ -775,7 +904,16 @@ button > :last-child { margin-inline-end: var(--edge); }
       var bottom = rect.bottom - ir.bottom;
       var left = ir.left - rect.left;
       var right = rect.right - ir.right;
-      var ring = only ? [top, bottom, left, right] : [top, bottom, onStart ? left : right];
+      var capInner = null;
+      if (!only && fullPill) {
+        capInner = onStart ? (capCx + pill) - ir.right : ir.left - (capCx - pill);
+      }
+      var ring = [top, bottom];
+      if (only) ring.push(left, right);
+      else {
+        ring.push(onStart ? left : right);
+        if (capInner != null) ring.push(capInner);
+      }
       var ringMax = Math.max.apply(null, ring);
       var ringMin = Math.min.apply(null, ring);
       var uniform = (ringMax - ringMin) < 0.75;
@@ -794,7 +932,18 @@ button > :last-child { margin-inline-end: var(--edge); }
         capCy: capCy,
         capR: pill,
         iconCx: iconCx,
-        iconCy: ir.top + ir.height / 2
+        iconCy: ir.top + ir.height / 2,
+        w: ir.width,
+        h: ir.height,
+        marginStart: marginStart,
+        marginEnd: marginEnd,
+        fullPill: fullPill,
+        capInner: capInner,
+        capOuter: only ? Math.max(left, right) : (onStart ? left : right),
+        top: top,
+        bottom: bottom,
+        left: left,
+        right: right
       };
     }
     var textEnds = [];
@@ -802,15 +951,27 @@ button > :last-child { margin-inline-end: var(--edge); }
       if (label === first) textEnds.push({ side: "start", geometric: start, optical: start - deficit });
       if (label === last) textEnds.push({ side: "end", geometric: end, optical: end - deficit });
     }
+    var labelInfo = null;
+    if (label) {
+      var lcs = getComputedStyle(label);
+      labelInfo = {
+        marginStart: parseFloat(lcs.marginInlineStart) || 0,
+        marginEnd: parseFloat(lcs.marginInlineEnd) || 0
+      };
+    }
     return {
       rect: rect,
       start: start,
       end: end,
       gap: gap,
       pill: pill,
+      py: py,
+      px: px,
+      lh: lh,
       usedR: usedR,
       deficit: deficit,
       iconInfo: iconInfo,
+      labelInfo: labelInfo,
       textEnds: textEnds
     };
   }
@@ -896,6 +1057,7 @@ button > :last-child { margin-inline-end: var(--edge); }
     var avg = cssVar("--avg") || "#e4d9ff";
     var bad = cssVar("--bad") || "#ffc2b8";
     var good = cssVar("--good") || "#b6f3d4";
+    var ringInk = cssVar("--ring") || "#8ef0d4";
     var plate = cssVar("--plate") || "#14161c";
     var typePx = parseFloat(getComputedStyle(root).fontSize) * 0.75;
     var labels = [];
@@ -954,8 +1116,41 @@ button > :last-child { margin-inline-end: var(--edge); }
     defs.appendChild(clip);
     svg.appendChild(defs);
 
+    function wedge(side, which) {
+      var r = m.usedR;
+      if (r < 1) return;
+      var right = ox + bw;
+      var bottom = oy + bh;
+      var d;
+      if (side === "end" && which === "top") {
+        d = "M " + right + " " + oy + " L " + right + " " + (oy + r) + " A " + r + " " + r + " 0 0 0 " + (right - r) + " " + oy + " Z";
+      } else if (side === "end" && which === "bottom") {
+        d = "M " + right + " " + bottom + " L " + (right - r) + " " + bottom + " A " + r + " " + r + " 0 0 0 " + right + " " + (bottom - r) + " Z";
+      } else if (side === "start" && which === "top") {
+        d = "M " + ox + " " + oy + " L " + (ox + r) + " " + oy + " A " + r + " " + r + " 0 0 0 " + ox + " " + (oy + r) + " Z";
+      } else {
+        d = "M " + ox + " " + bottom + " L " + ox + " " + (bottom - r) + " A " + r + " " + r + " 0 0 0 " + (ox + r) + " " + bottom + " Z";
+      }
+      svg.appendChild(svgEl("path", {
+        d: d,
+        fill: hatch,
+        "fill-opacity": "0.92"
+      }));
+    }
+
     var hatchGroup = svgEl("g", { "clip-path": "url(#" + clipId + ")" });
     m.textEnds.forEach(function (end) {
+      wedge(end.side, "top");
+      wedge(end.side, "bottom");
+      var bandX = end.side === "end" ? ox + bw - m.deficit : ox;
+      hatchGroup.appendChild(svgEl("rect", {
+        x: String(bandX),
+        y: String(oy),
+        width: String(Math.max(m.deficit, 0)),
+        height: String(bh),
+        fill: hatch,
+        "fill-opacity": "0.45"
+      }));
       var x0 = end.side === "end" ? ox + bw - m.usedR : ox;
       var x1 = end.side === "end" ? ox + bw : ox + m.usedR;
       var x;
@@ -967,7 +1162,7 @@ button > :last-child { margin-inline-end: var(--edge); }
           y2: String(oy + bh),
           stroke: hatch,
           "stroke-width": "1",
-          "stroke-opacity": "0.7"
+          "stroke-opacity": "0.85"
         }));
       }
       var lx = end.side === "end" ? ox + bw - end.optical : ox + end.optical;
@@ -977,7 +1172,7 @@ button > :last-child { margin-inline-end: var(--edge); }
         x2: String(lx),
         y2: String(oy + bh),
         stroke: avg,
-        "stroke-width": "1.5",
+        "stroke-width": "2",
         "stroke-dasharray": "3 3"
       }));
     });
@@ -1002,8 +1197,36 @@ button > :last-child { margin-inline-end: var(--edge); }
       }));
     });
 
-    var fullPill = m.usedR >= m.pill - 0.75;
-    if (m.iconInfo && fullPill && (!m.iconInfo.only || m.iconInfo.concentric)) {
+    if (m.iconInfo && m.iconInfo.fullPill && m.iconInfo.uniform) {
+      var rcx = m.iconInfo.capCx - cRect.left;
+      var rcy = m.iconInfo.capCy - cRect.top;
+      var rOuter = m.iconInfo.capR;
+      var rInner = Math.min(m.iconInfo.w, m.iconInfo.h) / 2;
+      if (rOuter - rInner > 1) {
+        var ringPath = [
+          "M", rcx - rOuter, rcy,
+          "a", rOuter, rOuter, 0, 1, 0, rOuter * 2, 0,
+          "a", rOuter, rOuter, 0, 1, 0, -rOuter * 2, 0,
+          "M", rcx - rInner, rcy,
+          "a", rInner, rInner, 0, 1, 1, rInner * 2, 0,
+          "a", rInner, rInner, 0, 1, 1, -rInner * 2, 0
+        ].join(" ");
+        svg.appendChild(svgEl("path", {
+          d: ringPath,
+          fill: ringInk,
+          "fill-opacity": "0.55",
+          "fill-rule": "evenodd"
+        }));
+        svg.appendChild(svgEl("circle", {
+          cx: String(rcx),
+          cy: String(rcy),
+          r: String(rOuter),
+          fill: "none",
+          stroke: ringInk,
+          "stroke-width": "1.5"
+        }));
+      }
+    } else if (m.iconInfo && m.iconInfo.fullPill && (!m.iconInfo.only || m.iconInfo.concentric)) {
       svg.appendChild(svgEl("circle", {
         cx: String(m.iconInfo.capCx - cRect.left),
         cy: String(m.iconInfo.capCy - cRect.top),
@@ -1081,7 +1304,7 @@ button > :last-child { margin-inline-end: var(--edge); }
     if (m.iconInfo && m.iconInfo.uniform) {
       var aroundText = m.iconInfo.aroundRound + " all around";
       var aroundX = m.iconInfo.capCx - cRect.left;
-      addLabel(clearOfWord(aroundX, aroundText), oy - 18, aroundText, good, 3);
+      addLabel(clearOfWord(aroundX, aroundText), oy - 18, aroundText, ringInk, 3);
     }
 
     var drop = [];
@@ -1118,6 +1341,218 @@ button > :last-child { margin-inline-end: var(--edge); }
     setFlags(flags, m);
   }
 
+  function close(a, b) {
+    return Math.abs(a - b) < 0.75;
+  }
+
+  function auditItems(m) {
+    var items = [];
+    if (!m.iconInfo) {
+      items.push({ id: "icon", state: "skip", name: "Icon is 1lh square.", detail: "No icon on this plate." });
+    } else {
+      var square = close(m.iconInfo.w, m.lh) && close(m.iconInfo.h, m.lh);
+      items.push({
+        id: "icon",
+        state: square ? "pass" : "fail",
+        name: "Icon is 1lh square.",
+        detail: roundPx(m.iconInfo.w) + " by " + roundPx(m.iconInfo.h) + "."
+      });
+    }
+
+    if (!m.iconInfo) {
+      items.push({ id: "edge", state: "skip", name: "Cap side is py - px.", detail: "No icon on this plate." });
+    } else {
+      var want = m.py - m.px;
+      var startOk;
+      var endOk;
+      var capPad;
+      if (m.iconInfo.only) {
+        startOk = close(m.iconInfo.marginStart, want);
+        endOk = close(m.iconInfo.marginEnd, want);
+        capPad = m.px + m.iconInfo.marginStart;
+      } else if (m.iconInfo.onStart) {
+        startOk = close(m.iconInfo.marginStart, want);
+        endOk = close(m.iconInfo.marginEnd, 0);
+        capPad = m.px + m.iconInfo.marginStart;
+      } else {
+        startOk = close(m.iconInfo.marginStart, 0);
+        endOk = close(m.iconInfo.marginEnd, want);
+        capPad = m.px + m.iconInfo.marginEnd;
+      }
+      var edgeOk = startOk && endOk;
+      items.push({
+        id: "edge",
+        state: edgeOk ? "pass" : "fail",
+        name: "Cap side is py - px.",
+        detail: edgeOk
+          ? "Cap side " + roundPx(capPad) + "."
+          : "Cap side " + roundPx(capPad) + ". py - px would make it " + roundPx(m.py) + "."
+      });
+    }
+
+    if (!m.labelInfo || !m.textEnds.length) {
+      items.push({ id: "pi", state: "skip", name: "Label has the π strip.", detail: "No label on this plate." });
+    } else {
+      var piOk = m.textEnds.every(function (t) {
+        var margin = t.side === "start" ? m.labelInfo.marginStart : m.labelInfo.marginEnd;
+        return close(margin, m.deficit);
+      });
+      var shown = m.textEnds[0].side === "start" ? m.labelInfo.marginStart : m.labelInfo.marginEnd;
+      items.push({
+        id: "pi",
+        state: piOk ? "pass" : "fail",
+        name: "Label has the π strip.",
+        detail: piOk
+          ? "Edge " + roundPx(shown) + "."
+          : "Edge " + roundPx(shown) + ". The strip is " + roundPx(m.deficit) + "."
+      });
+    }
+
+    if (!m.textEnds.length) {
+      items.push({ id: "flat", state: "skip", name: "Flat 16 averages 12.", detail: "No label on this plate." });
+    } else {
+      var opticalOk = m.textEnds.every(function (t) { return roundPx(t.optical) === 16; });
+      var detail;
+      if (opticalOk) detail = "Optical 16.";
+      else if (m.textEnds.length === 2 && m.textEnds.every(function (t) {
+        return roundPx(t.geometric) === 16 && roundPx(t.optical) === 12;
+      })) detail = "Both sides show 16 and average 12.";
+      else if (m.iconInfo && !m.iconInfo.only && m.textEnds.length === 1) {
+        var end = m.textEnds[0];
+        var iconSide = m.iconInfo.onStart ? m.start : m.end;
+        if (roundPx(end.geometric) === 16 && roundPx(end.optical) === 12 && roundPx(iconSide) === 16) {
+          detail = "Start 16, end averages 12.";
+          if (!m.iconInfo.onStart) detail = "End 16, start averages 12.";
+        } else {
+          detail = (end.side === "start" ? "Start " : "End ") + roundPx(end.geometric) + " averages " + roundPx(end.optical) + ".";
+        }
+      } else {
+        detail = m.textEnds.map(function (t) {
+          return (t.side === "start" ? "Start " : "End ") + roundPx(t.geometric) + " averages " + roundPx(t.optical);
+        }).join(". ") + ".";
+      }
+      items.push({
+        id: "flat",
+        state: opticalOk ? "pass" : "fail",
+        name: "Reads as 16, not 12.",
+        detail: detail
+      });
+    }
+
+    var ringPass = !m.iconInfo;
+    var ringDetail = "";
+    if (m.iconInfo) {
+      var gaps = [m.iconInfo.top, m.iconInfo.bottom];
+      if (m.iconInfo.only) gaps.push(m.iconInfo.left, m.iconInfo.right);
+      else if (m.iconInfo.fullPill && m.iconInfo.capInner != null) gaps.push(m.iconInfo.capOuter, m.iconInfo.capInner);
+      else gaps.push(m.iconInfo.capOuter);
+      var gapMin = Math.min.apply(null, gaps);
+      var gapMax = Math.max.apply(null, gaps);
+      ringPass = (gapMax - gapMin) < 0.75 && close(gapMin, m.py);
+      if (ringPass) ringDetail = roundPx(gapMin) + " all around";
+      else if (m.iconInfo.only) ringDetail = "Sides " + m.iconInfo.sideRound + ", top " + m.iconInfo.topRound;
+      else if (m.iconInfo.capInner != null) ringDetail = roundPx(m.iconInfo.capOuter) + " outside, " + roundPx(m.iconInfo.capInner) + " inside";
+      else ringDetail = "Padding " + roundPx(m.iconInfo.capOuter);
+    }
+    var textPass = !m.textEnds.length || m.textEnds.every(function (t) { return roundPx(t.optical) === 16; });
+    var centered = m.textEnds.length === 2 && roundPx(m.textEnds[0].geometric) === roundPx(m.textEnds[1].geometric);
+    if (m.textEnds.length) {
+      var optN = roundPx(m.textEnds[0].optical);
+      if (ringDetail) ringDetail += ", optical " + optN;
+      else if (centered && textPass) ringDetail = "Optical 16, centered.";
+      else ringDetail = "Optical " + optN + ".";
+    } else if (ringDetail) {
+      ringDetail += ".";
+    }
+    if (m.textEnds.length && ringDetail.charAt(ringDetail.length - 1) !== ".") ringDetail += ".";
+    items.push({
+      id: "pass",
+      state: ringPass && textPass ? "pass" : "fail",
+      name: "Ring matches the block padding.",
+      detail: ringDetail
+    });
+    return items;
+  }
+
+  function renderAudit() {
+    var grid = document.getElementById("audit-grid");
+    if (!grid) return;
+    if (root.getAttribute("data-support") !== "yes") {
+      grid.replaceChildren();
+      grid.removeAttribute("data-sig");
+      return;
+    }
+    var cards = [];
+    ["wrong", "fixed"].forEach(function (name) {
+      var pane = document.querySelector(".pane-" + name);
+      if (getComputedStyle(pane).display === "none") return;
+      var button = document.getElementById("specimen-" + name);
+      if (button.offsetWidth < 1) return;
+      var m = measure(button);
+      if (!m) return;
+      cards.push({ name: name, items: auditItems(m) });
+    });
+    var sig = JSON.stringify(cards);
+    if (grid.getAttribute("data-sig") === sig) return;
+    grid.setAttribute("data-sig", sig);
+    grid.classList.toggle("is-split", cards.length === 2);
+    grid.replaceChildren();
+    cards.forEach(function (card) {
+      var anyFail = card.items.some(function (item) { return item.state === "fail"; });
+      var article = document.createElement("article");
+      article.className = "check-card " + (anyFail ? "is-fail" : "is-pass");
+      var heading = document.createElement("h3");
+      heading.textContent = card.name === "wrong" ? "Wrong" : "Fixed";
+      var list = document.createElement("ol");
+      list.className = "check-list";
+      card.items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.className = "is-" + item.state;
+        li.setAttribute("data-check", item.id);
+        li.setAttribute("data-state", item.state);
+        var mark = document.createElement("span");
+        mark.className = "mark";
+        mark.textContent = item.state === "pass" ? "Pass" : item.state === "fail" ? "Fail" : "Skip";
+        var body = document.createElement("span");
+        var name = document.createElement("span");
+        name.className = "check-name";
+        name.textContent = item.name + " ";
+        body.append(name, document.createTextNode(item.detail));
+        li.append(mark, body);
+        list.appendChild(li);
+      });
+      article.append(heading, list);
+      grid.appendChild(article);
+    });
+  }
+
+  function updatePasted() {
+    var probe = document.querySelector(".pasted");
+    var node = document.getElementById("pasted-measure");
+    if (!probe || !node) return;
+    var label = probe.querySelector(".label");
+    var cs = getComputedStyle(probe);
+    var rect = probe.getBoundingClientRect();
+    var specified = parseFloat(cs.borderTopLeftRadius) || 0;
+    var used = Math.min(specified, rect.width / 2 || specified, rect.height / 2 || specified);
+    var half = rect.height / 2;
+    var margin = parseFloat(getComputedStyle(label).marginInlineEnd);
+    if (!(half > 1) || !Number.isFinite(margin)) return;
+    var optical = (rect.right - label.getBoundingClientRect().right) - (used * used * (1 - Math.PI / 4)) / half;
+    var radiusN = Math.round(specified);
+    var drawnN = Math.round(used);
+    var marginN = Math.round(margin);
+    var opticalN = Math.round(optical);
+    node.querySelector('[data-field="radius"]').textContent = String(radiusN);
+    node.querySelector('[data-field="drawn"]').textContent = String(drawnN);
+    node.querySelector('[data-field="margin"]').textContent = String(marginN);
+    node.querySelector('[data-field="optical"]').textContent = String(opticalN);
+    node.setAttribute("data-radius", String(radiusN));
+    node.setAttribute("data-drawn", String(drawnN));
+    node.setAttribute("data-margin", String(marginN));
+    node.setAttribute("data-optical", String(opticalN));
+  }
+
   function updateBoom() {
     var el = document.getElementById("specimen-fixed");
     if (el.offsetHeight < 1) el = document.getElementById("specimen-wrong");
@@ -1139,6 +1574,8 @@ button > :last-child { margin-inline-end: var(--edge); }
       applyReadout(button, m);
       paint(button, m);
     });
+    renderAudit();
+    updatePasted();
     updateBoom();
     var pills = document.querySelector(".pills");
     root.setAttribute("data-pills-h", String(Math.round(pills.getBoundingClientRect().height)));
@@ -1285,7 +1722,7 @@ button > :last-child { margin-inline-end: var(--edge); }
     function reset() {
       button.textContent = "Copy";
       button.classList.remove("is-done", "is-fail");
-      button.setAttribute("aria-label", "Copy the CSS");
+      button.setAttribute("aria-label", "Copy this page’s CSS");
     }
     button.addEventListener("click", function () {
       var text = code.textContent;
@@ -1293,18 +1730,18 @@ button > :last-child { margin-inline-end: var(--edge); }
         button.textContent = "Copied";
         button.classList.add("is-done");
         button.classList.remove("is-fail");
-        button.setAttribute("aria-label", "Copied the CSS");
+        button.setAttribute("aria-label", "Copied this page’s CSS");
         status.textContent = "";
-        status.textContent = "Copied the CSS";
+        status.textContent = "Copied";
         window.clearTimeout(timer);
         timer = window.setTimeout(reset, 1600);
       }).catch(function () {
         button.textContent = "Failed";
         button.classList.add("is-fail");
         button.classList.remove("is-done");
-        button.setAttribute("aria-label", "Could not copy the CSS");
+        button.setAttribute("aria-label", "Could not copy this page’s CSS");
         status.textContent = "";
-        status.textContent = "Could not copy the CSS";
+        status.textContent = "Failed";
         window.clearTimeout(timer);
         timer = window.setTimeout(reset, 1600);
       });
