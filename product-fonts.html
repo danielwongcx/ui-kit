@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product fonts · ui-kit</title>
+<meta name="description" content="Live specimens of Instrument Serif, General Sans, Geist, Satoshi, Cal Sans, and Inter. General Sans and Satoshi use the Fontshare ITF Free Font License, not OFL. Cal Sans is SemiBold only.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Instrument+Serif:ital@0;1&family=Inter:wght@100..900&display=swap">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="shared/site-header.css?v=9">
+<style>
+  /* Page chrome is off-white. #fffcf8 is the weight chip, not the page.
+     --brand is the mark only. --primary is the selected filter, the focus ring, and nothing else.
+     Ladder font-size stays in px: those rows teach 12, 14, 16, 18, 20, 24, 28, 32, 36, and 40.
+     Card radius 28px, pad 24px, border 0. X = 24, which sits in the hold phase, so a nested
+     corner is 14px. The ladder is full-bleed and the card clips it. Chips are pills. */
+  @font-face {
+    font-family: "Cal Sans";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("https://cdn.jsdelivr.net/gh/calcom/font@v2.020/fonts/calsans-static-base/CalSans-SemiBold.woff2") format("woff2");
+  }
+
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --card-radius: 28px;
+    --inner-radius: 14px;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+
+  p, li, dd {
+    max-width: 52ch;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 6rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    max-width: 16ch;
+    font-size: 2rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede,
+  .note,
+  .credit {
+    margin-top: 0.75rem;
+    max-width: 50ch;
+    color: var(--ink);
+  }
+
+  .note,
+  .credit {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover { color: var(--ink); }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  html[data-motion="on"] .pills button {
+    transition: background 160ms linear, color 160ms linear, border-color 160ms linear;
+  }
+
+  .pills button:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .pills button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .pills button[aria-checked="true"]:hover { background: var(--primary); }
+
+  .pills button[aria-checked="true"]:focus-visible { outline-color: var(--ink); }
+
+  .deck {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.5rem;
+  }
+
+  .card[hidden] { display: none !important; }
+
+  .card {
+    --ground: #f2f1ec;
+    --fg: #1a1916;
+    --dim: #5c564e;
+    --hair: rgba(26, 25, 22, 0.14);
+    --face: "Instrument Serif", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    --name-weight: 400;
+    --set-weight: 400;
+    --set-style: normal;
+    flex: 0 0 calc(100% - 1.75rem);
+    min-width: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--fg);
+    background: var(--ground);
+    border-radius: var(--card-radius);
+    font-synthesis: none;
+  }
+
+  .card-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 1.5rem 1rem;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .idx {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+
+  .idx-of { color: var(--dim); }
+
+  .tag {
+    margin: 0;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .name {
+    font-family: var(--face);
+    font-weight: var(--name-weight);
+    font-style: normal;
+    font-size: 2.75rem;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  .card[data-face="instrument"] .name { letter-spacing: -0.02em; }
+
+  .token {
+    margin-top: -1rem;
+    font-family: var(--face);
+    font-weight: var(--name-weight);
+    font-size: 1rem;
+    line-height: 1.2;
+    color: var(--dim);
+  }
+
+  .aa {
+    font-size: 7.5rem;
+    line-height: 0.78;
+    letter-spacing: -0.04em;
+  }
+
+  .block { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .block h3 {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-align: left;
+  }
+
+  .set {
+    font-family: var(--face);
+    font-weight: var(--set-weight);
+    font-style: var(--set-style);
+  }
+
+  html[data-motion="on"] .card.is-swap .set {
+    animation: specimen-in 180ms var(--ease);
+  }
+
+  @keyframes specimen-in {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+  }
+
+  .glyphs {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .headline {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .sample { font-size: 1rem; }
+
+  .meta { display: flex; flex-direction: column; }
+
+  .meta div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .meta dt {
+    flex: 0 0 auto;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .meta dd {
+    margin: 0;
+    max-width: none;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-align: right;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .chip {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 2rem;
+    background: transparent;
+  }
+
+  .chip-light {
+    background: #fffcf8;
+    color: #1a1916;
+    box-shadow: inset 0 0 0 1px rgba(26, 25, 22, 0.1);
+  }
+
+  .chip-dark {
+    background: #141413;
+    color: #f6f3ec;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  .chip[aria-checked="true"] {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .chip-aa {
+    font-family: var(--face);
+    font-size: 1.5rem;
+    line-height: 1;
+    font-synthesis: none;
+  }
+
+  .card[data-chroma="1"] .chip-light .chip-aa { color: var(--ground); }
+
+  .chip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.35rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    font-style: normal;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+  }
+
+  .fallback {
+    padding: 0.75rem;
+    border-radius: var(--inner-radius);
+    background: #f6e7df;
+    color: #1c1916;
+    font-family: var(--ui);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .ladder { margin-top: auto; }
+
+  .rung {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1em 2.4em minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 0.08em 0.75rem;
+    line-height: 1.35;
+  }
+
+  .rung:last-child { padding-bottom: 0.55em; }
+
+  /* Specimen sizes. These px values are the ladder the card teaches. */
+  .rung:nth-child(1) { font-size: 12px; }
+  .rung:nth-child(2) { font-size: 14px; }
+  .rung:nth-child(3) { font-size: 16px; }
+  .rung:nth-child(4) { font-size: 18px; }
+  .rung:nth-child(5) { font-size: 20px; }
+  .rung:nth-child(6) { font-size: 24px; }
+  .rung:nth-child(7) { font-size: 28px; }
+  .rung:nth-child(8) { font-size: 32px; }
+  .rung:nth-child(9) { font-size: 36px; }
+  .rung:nth-child(10) { font-size: 40px; }
+
+  .mark { width: 0.35em; height: 0.35em; justify-self: center; }
+
+  .is-16 .mark {
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .size { font-variant-numeric: tabular-nums; }
+
+  .word { text-align: right; }
+
+  .card[data-face="instrument"] {
+    --ground: #f2f1ec;
+    --fg: #1a1916;
+    --dim: #5c564e;
+    --face: "Instrument Serif", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    --name-weight: 400;
+  }
+  .card[data-face="instrument"] .rung:nth-child(1) { background: #eceae4; color: #1a1916; }
+  .card[data-face="instrument"] .rung:nth-child(2) { background: #d5d3cd; color: #1a1916; }
+  .card[data-face="instrument"] .rung:nth-child(3) { background: #bebcb7; color: #1a1916; }
+  .card[data-face="instrument"] .rung:nth-child(4) { background: #a7a5a0; color: #1a1916; }
+  .card[data-face="instrument"] .rung:nth-child(5) { background: #908e8a; color: #1a1916; }
+  .card[data-face="instrument"] .rung:nth-child(6) { background: #6a6864; color: #f6f3ec; }
+  .card[data-face="instrument"] .rung:nth-child(7) { background: #61605d; color: #f6f3ec; }
+  .card[data-face="instrument"] .rung:nth-child(8) { background: #4a4946; color: #f6f3ec; }
+  .card[data-face="instrument"] .rung:nth-child(9) { background: #333230; color: #f6f3ec; }
+  .card[data-face="instrument"] .rung:nth-child(10) { background: #1c1b19; color: #f6f3ec; }
+
+  .card[data-face="general"] {
+    --ground: #d9d2c8;
+    --fg: #1a1916;
+    --dim: #5a534c;
+    --face: "General Sans", "Avenir Next", "Segoe UI", sans-serif;
+    --name-weight: 500;
+  }
+  .card[data-face="general"] .rung:nth-child(1) { background: #f3efe8; color: #1a1916; }
+  .card[data-face="general"] .rung:nth-child(2) { background: #dbd7d1; color: #1a1916; }
+  .card[data-face="general"] .rung:nth-child(3) { background: #c3c0ba; color: #1a1916; }
+  .card[data-face="general"] .rung:nth-child(4) { background: #aba8a3; color: #1a1916; }
+  .card[data-face="general"] .rung:nth-child(5) { background: #93918c; color: #1a1916; }
+  .card[data-face="general"] .rung:nth-child(6) { background: #6e6b66; color: #f6f3ec; }
+  .card[data-face="general"] .rung:nth-child(7) { background: #64625d; color: #f6f3ec; }
+  .card[data-face="general"] .rung:nth-child(8) { background: #4c4a46; color: #f6f3ec; }
+  .card[data-face="general"] .rung:nth-child(9) { background: #34332f; color: #f6f3ec; }
+  .card[data-face="general"] .rung:nth-child(10) { background: #1c1b18; color: #f6f3ec; }
+
+  .card[data-face="geist"] {
+    --ground: #1f1f1f;
+    --fg: #f4f1ea;
+    --dim: #c8c8c8;
+    --hair: rgba(244, 241, 234, 0.2);
+    --face: Geist, "Segoe UI", sans-serif;
+    --name-weight: 500;
+  }
+  .card[data-face="geist"] .rung:nth-child(1) { background: #f2f2f2; color: #1a1916; }
+  .card[data-face="geist"] .rung:nth-child(2) { background: #d9d9d9; color: #1a1916; }
+  .card[data-face="geist"] .rung:nth-child(3) { background: #bfbfbf; color: #1a1916; }
+  .card[data-face="geist"] .rung:nth-child(4) { background: #a6a6a6; color: #1a1916; }
+  .card[data-face="geist"] .rung:nth-child(5) { background: #8d8d8d; color: #1a1916; }
+  .card[data-face="geist"] .rung:nth-child(6) { background: #666666; color: #f6f3ec; }
+  .card[data-face="geist"] .rung:nth-child(7) { background: #5a5a5a; color: #f6f3ec; }
+  .card[data-face="geist"] .rung:nth-child(8) { background: #414141; color: #f6f3ec; }
+  .card[data-face="geist"] .rung:nth-child(9) { background: #272727; color: #f6f3ec; }
+  .card[data-face="geist"] .rung:nth-child(10) { background: #0e0e0e; color: #f6f3ec; }
+
+  .card[data-face="satoshi"] {
+    --ground: #3b4fd2;
+    --fg: #f4f1ea;
+    --dim: #e6e9ff;
+    --hair: rgba(244, 241, 234, 0.28);
+    --face: Satoshi, "Avenir Next", "Century Gothic", sans-serif;
+    --name-weight: 500;
+  }
+  .card[data-face="satoshi"] .rung:nth-child(1) { background: #eef1fc; color: #1a1916; }
+  .card[data-face="satoshi"] .rung:nth-child(2) { background: #d5d8e4; color: #1a1916; }
+  .card[data-face="satoshi"] .rung:nth-child(3) { background: #bbbfcd; color: #1a1916; }
+  .card[data-face="satoshi"] .rung:nth-child(4) { background: #a2a6b5; color: #1a1916; }
+  .card[data-face="satoshi"] .rung:nth-child(5) { background: #898d9e; color: #1a1916; }
+  .card[data-face="satoshi"] .rung:nth-child(6) { background: #62677a; color: #f6f3ec; }
+  .card[data-face="satoshi"] .rung:nth-child(7) { background: #565b6f; color: #f6f3ec; }
+  .card[data-face="satoshi"] .rung:nth-child(8) { background: #3d4257; color: #f6f3ec; }
+  .card[data-face="satoshi"] .rung:nth-child(9) { background: #232940; color: #f6f3ec; }
+  .card[data-face="satoshi"] .rung:nth-child(10) { background: #0a1028; color: #f6f3ec; }
+
+  .card[data-face="cal"] {
+    --ground: #b04e3c;
+    --fg: #fff6f2;
+    --dim: #fff6f2;
+    --hair: rgba(255, 246, 242, 0.28);
+    --face: "Cal Sans", "Avenir Next", "Trebuchet MS", sans-serif;
+    --name-weight: 600;
+    --set-weight: 600;
+  }
+  .card[data-face="cal"] .rung:nth-child(1) { background: #ffece6; color: #1a1916; }
+  .card[data-face="cal"] .rung:nth-child(2) { background: #e7d4ce; color: #1a1916; }
+  .card[data-face="cal"] .rung:nth-child(3) { background: #d0bcb6; color: #1a1916; }
+  .card[data-face="cal"] .rung:nth-child(4) { background: #b8a39e; color: #1a1916; }
+  .card[data-face="cal"] .rung:nth-child(5) { background: #a08b86; color: #1a1916; }
+  .card[data-face="cal"] .rung:nth-child(6) { background: #7a6560; color: #f6f3ec; }
+  .card[data-face="cal"] .rung:nth-child(7) { background: #715b56; color: #f6f3ec; }
+  .card[data-face="cal"] .rung:nth-child(8) { background: #59423e; color: #f6f3ec; }
+  .card[data-face="cal"] .rung:nth-child(9) { background: #422a26; color: #f6f3ec; }
+  .card[data-face="cal"] .rung:nth-child(10) { background: #2a120e; color: #f6f3ec; }
+
+  .card[data-face="inter"] {
+    --ground: #567352;
+    --fg: #f4f1ea;
+    --dim: #f4f1ea;
+    --hair: rgba(244, 241, 234, 0.28);
+    --face: Inter, "Segoe UI", sans-serif;
+    --name-weight: 500;
+  }
+  .card[data-face="inter"] .rung:nth-child(1) { background: #ecf2ea; color: #1a1916; }
+  .card[data-face="inter"] .rung:nth-child(2) { background: #d4dbd2; color: #1a1916; }
+  .card[data-face="inter"] .rung:nth-child(3) { background: #bcc3ba; color: #1a1916; }
+  .card[data-face="inter"] .rung:nth-child(4) { background: #a5aca3; color: #1a1916; }
+  .card[data-face="inter"] .rung:nth-child(5) { background: #8d958b; color: #1a1916; }
+  .card[data-face="inter"] .rung:nth-child(6) { background: #626a60; color: #f6f3ec; }
+  .card[data-face="inter"] .rung:nth-child(7) { background: #5d665b; color: #f6f3ec; }
+  .card[data-face="inter"] .rung:nth-child(8) { background: #464f44; color: #f6f3ec; }
+  .card[data-face="inter"] .rung:nth-child(9) { background: #2e372c; color: #f6f3ec; }
+  .card[data-face="inter"] .rung:nth-child(10) { background: #162014; color: #f6f3ec; }
+
+  @media (max-width: 600px) {
+    .pills,
+    .deck {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+  }
+
+  @media (min-width: 601px) {
+    .shell { padding-inline: 1.5rem; }
+
+    .deck {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      overflow-x: visible;
+      scroll-snap-type: none;
+      padding-bottom: 0;
+      gap: 1.5rem;
+    }
+
+    .card { flex: none; }
+  }
+
+  @media (min-width: 1100px) {
+    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body data-page="product-fonts">
+<main class="shell">
+  <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Handbooks</p>
+  <h1>Product fonts</h1>
+  <p class="lede">Six faces behind a lot of clean product UI this year. Each card is a live specimen: the name, the glyphs, a headline, a body, the two weights, and a 12–40px ladder with 16 marked.</p>
+  <p class="note">General Sans and Satoshi load from Fontshare under the Indian Type Foundry Free Font License (ITF FFL). That license is not the SIL Open Font License. Instrument Serif, Geist, and Inter load from Google Fonts under OFL 1.1. Cal Sans loads the official SemiBold file only. This page does not add a Regular.</p>
+  <p class="credit">Cards follow <a href="https://x.com/athrix_codes/status/2127262050686841286">Athrix (@athrix_codes)</a>.</p>
+
+  <div class="pills" role="radiogroup" aria-label="Category">
+    <button type="button" role="radio" data-value="all" aria-checked="true">All</button>
+    <button type="button" role="radio" data-value="serif" aria-checked="false">Serif</button>
+    <button type="button" role="radio" data-value="grotesk" aria-checked="false">Grotesk</button>
+    <button type="button" role="radio" data-value="ui" aria-checked="false">UI</button>
+    <button type="button" role="radio" data-value="geometric" aria-checked="false">Geometric</button>
+    <button type="button" role="radio" data-value="display" aria-checked="false">Display</button>
+    <button type="button" role="radio" data-value="text" aria-checked="false">Text</button>
+  </div>
+  <p class="sr" id="face-status" aria-live="polite"></p>
+
+  <div class="deck" id="deck">
+    <article class="card" id="instrument-serif" data-face="instrument" data-tag="serif" data-loaded="pending" data-fallback="a system serif">
+      <div class="card-pad">
+        <header class="card-top">
+          <p class="idx"><span class="idx-n">01</span><span class="idx-of">/06</span></p>
+          <p class="tag">Serif</p>
+        </header>
+        <h2 class="name">Instrument<br>Serif</h2>
+        <p class="token">--font-serif</p>
+        <p class="aa set">Aa</p>
+        <section class="block">
+          <h3>Glyphs</h3>
+          <p class="glyphs set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p class="glyphs set">abcdefghijklmnopqrstuvwxyz</p>
+          <p class="glyphs set">0123456789 &amp;@#%?!</p>
+        </section>
+        <section class="block">
+          <h3>Headline</h3>
+          <p class="headline set">A clean product starts with clean type.</p>
+        </section>
+        <section class="block">
+          <h3>Body</h3>
+          <p class="sample set">Good typography is invisible. It sets the tone, carries the hierarchy and lets every word land exactly where it should.</p>
+        </section>
+        <dl class="meta">
+          <div><dt>Designer</dt><dd>R. Fuenzalida</dd></div>
+          <div><dt>Styles</dt><dd>2 · Regular, Italic</dd></div>
+          <div><dt>License</dt><dd>OFL 1.1</dd></div>
+        </dl>
+        <div class="chips" role="radiogroup" aria-label="Instrument Serif weight">
+          <button type="button" role="radio" class="chip chip-light" aria-checked="true" data-weight="400" data-style="normal" aria-label="400 regular">
+            <span class="chip-aa" style="font-weight:400;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>400</span><span>REG</span></span>
+          </button>
+          <button type="button" role="radio" class="chip chip-dark" aria-checked="false" data-weight="400" data-style="italic" aria-label="400 italic">
+            <span class="chip-aa" style="font-weight:400;font-style:italic">Aa</span>
+            <span class="chip-meta"><span>400</span><span>ITALIC</span></span>
+          </button>
+        </div>
+        <p class="fallback" hidden></p>
+      </div>
+      <ol class="ladder set" aria-label="12 to 40 pixels, 16 marked">
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">12</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">14</span><span class="word">Typeface</span></li>
+        <li class="rung is-16"><span class="mark" aria-hidden="true"></span><span class="size">16</span><span class="sr">Marked. </span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">18</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">20</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">24</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">28</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">32</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">36</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">40</span><span class="word">Typeface</span></li>
+      </ol>
+    </article>
+
+    <article class="card" id="general-sans" data-face="general" data-tag="grotesk" data-loaded="pending" data-fallback="a system sans">
+      <div class="card-pad">
+        <header class="card-top">
+          <p class="idx"><span class="idx-n">02</span><span class="idx-of">/06</span></p>
+          <p class="tag">Grotesk</p>
+        </header>
+        <h2 class="name">General<br>Sans</h2>
+        <p class="token">--font-general</p>
+        <p class="aa set">Aa</p>
+        <section class="block">
+          <h3>Glyphs</h3>
+          <p class="glyphs set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p class="glyphs set">abcdefghijklmnopqrstuvwxyz</p>
+          <p class="glyphs set">0123456789 &amp;@#%?!</p>
+        </section>
+        <section class="block">
+          <h3>Headline</h3>
+          <p class="headline set">A clean product starts with clean type.</p>
+        </section>
+        <section class="block">
+          <h3>Body</h3>
+          <p class="sample set">Good typography is invisible. It sets the tone, carries the hierarchy and lets every word land exactly where it should.</p>
+        </section>
+        <dl class="meta">
+          <div><dt>Designer</dt><dd>Frode Helland</dd></div>
+          <div><dt>Styles</dt><dd>12 · 200–700</dd></div>
+          <div><dt>License</dt><dd>ITF FFL</dd></div>
+        </dl>
+        <div class="chips" role="radiogroup" aria-label="General Sans weight">
+          <button type="button" role="radio" class="chip chip-light" aria-checked="true" data-weight="400" data-style="normal" aria-label="400 regular">
+            <span class="chip-aa" style="font-weight:400;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>400</span><span>REG</span></span>
+          </button>
+          <button type="button" role="radio" class="chip chip-dark" aria-checked="false" data-weight="600" data-style="normal" aria-label="600 semibold">
+            <span class="chip-aa" style="font-weight:600;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>600</span><span>SEMI</span></span>
+          </button>
+        </div>
+        <p class="fallback" hidden></p>
+      </div>
+      <ol class="ladder set" aria-label="12 to 40 pixels, 16 marked">
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">12</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">14</span><span class="word">Typeface</span></li>
+        <li class="rung is-16"><span class="mark" aria-hidden="true"></span><span class="size">16</span><span class="sr">Marked. </span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">18</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">20</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">24</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">28</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">32</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">36</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">40</span><span class="word">Typeface</span></li>
+      </ol>
+    </article>
+
+    <article class="card" id="geist" data-face="geist" data-tag="ui" data-ink="light" data-loaded="pending" data-fallback="a system sans">
+      <div class="card-pad">
+        <header class="card-top">
+          <p class="idx"><span class="idx-n">03</span><span class="idx-of">/06</span></p>
+          <p class="tag">UI</p>
+        </header>
+        <h2 class="name">Geist</h2>
+        <p class="token">--font-geist</p>
+        <p class="aa set">Aa</p>
+        <section class="block">
+          <h3>Glyphs</h3>
+          <p class="glyphs set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p class="glyphs set">abcdefghijklmnopqrstuvwxyz</p>
+          <p class="glyphs set">0123456789 &amp;@#%?!</p>
+        </section>
+        <section class="block">
+          <h3>Headline</h3>
+          <p class="headline set">A clean product starts with clean type.</p>
+        </section>
+        <section class="block">
+          <h3>Body</h3>
+          <p class="sample set">Good typography is invisible. It sets the tone, carries the hierarchy and lets every word land exactly where it should.</p>
+        </section>
+        <dl class="meta">
+          <div><dt>Designer</dt><dd>Vercel × Basement</dd></div>
+          <div><dt>Styles</dt><dd>9 · 100–900</dd></div>
+          <div><dt>License</dt><dd>OFL 1.1</dd></div>
+        </dl>
+        <div class="chips" role="radiogroup" aria-label="Geist weight">
+          <button type="button" role="radio" class="chip chip-light" aria-checked="true" data-weight="400" data-style="normal" aria-label="400 regular">
+            <span class="chip-aa" style="font-weight:400;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>400</span><span>REG</span></span>
+          </button>
+          <button type="button" role="radio" class="chip chip-dark" aria-checked="false" data-weight="700" data-style="normal" aria-label="700 bold">
+            <span class="chip-aa" style="font-weight:700;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>700</span><span>BOLD</span></span>
+          </button>
+        </div>
+        <p class="fallback" hidden></p>
+      </div>
+      <ol class="ladder set" aria-label="12 to 40 pixels, 16 marked">
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">12</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">14</span><span class="word">Typeface</span></li>
+        <li class="rung is-16"><span class="mark" aria-hidden="true"></span><span class="size">16</span><span class="sr">Marked. </span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">18</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">20</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">24</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">28</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">32</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">36</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">40</span><span class="word">Typeface</span></li>
+      </ol>
+    </article>
+
+    <article class="card" id="satoshi" data-face="satoshi" data-tag="geometric" data-ink="light" data-chroma="1" data-loaded="pending" data-fallback="a system sans">
+      <div class="card-pad">
+        <header class="card-top">
+          <p class="idx"><span class="idx-n">04</span><span class="idx-of">/06</span></p>
+          <p class="tag">Geometric</p>
+        </header>
+        <h2 class="name">Satoshi</h2>
+        <p class="token">--font-satoshi</p>
+        <p class="aa set">Aa</p>
+        <section class="block">
+          <h3>Glyphs</h3>
+          <p class="glyphs set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p class="glyphs set">abcdefghijklmnopqrstuvwxyz</p>
+          <p class="glyphs set">0123456789 &amp;@#%?!</p>
+        </section>
+        <section class="block">
+          <h3>Headline</h3>
+          <p class="headline set">A clean product starts with clean type.</p>
+        </section>
+        <section class="block">
+          <h3>Body</h3>
+          <p class="sample set">Good typography is invisible. It sets the tone, carries the hierarchy and lets every word land exactly where it should.</p>
+        </section>
+        <dl class="meta">
+          <div><dt>Designer</dt><dd>Deni Anggara</dd></div>
+          <div><dt>Styles</dt><dd>10 · 300–900</dd></div>
+          <div><dt>License</dt><dd>ITF FFL</dd></div>
+        </dl>
+        <div class="chips" role="radiogroup" aria-label="Satoshi weight">
+          <button type="button" role="radio" class="chip chip-light" aria-checked="true" data-weight="400" data-style="normal" aria-label="400 regular">
+            <span class="chip-aa" style="font-weight:400;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>400</span><span>REG</span></span>
+          </button>
+          <button type="button" role="radio" class="chip chip-dark" aria-checked="false" data-weight="700" data-style="normal" aria-label="700 bold">
+            <span class="chip-aa" style="font-weight:700;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>700</span><span>BOLD</span></span>
+          </button>
+        </div>
+        <p class="fallback" hidden></p>
+      </div>
+      <ol class="ladder set" aria-label="12 to 40 pixels, 16 marked">
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">12</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">14</span><span class="word">Typeface</span></li>
+        <li class="rung is-16"><span class="mark" aria-hidden="true"></span><span class="size">16</span><span class="sr">Marked. </span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">18</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">20</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">24</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">28</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">32</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">36</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">40</span><span class="word">Typeface</span></li>
+      </ol>
+    </article>
+
+    <article class="card" id="cal-sans" data-face="cal" data-tag="display" data-ink="light" data-chroma="1" data-loaded="pending" data-fallback="a system sans">
+      <div class="card-pad">
+        <header class="card-top">
+          <p class="idx"><span class="idx-n">05</span><span class="idx-of">/06</span></p>
+          <p class="tag">Display</p>
+        </header>
+        <h2 class="name">Cal Sans</h2>
+        <p class="token">--font-cal</p>
+        <p class="aa set">Aa</p>
+        <section class="block">
+          <h3>Glyphs</h3>
+          <p class="glyphs set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p class="glyphs set">abcdefghijklmnopqrstuvwxyz</p>
+          <p class="glyphs set">0123456789 &amp;@#%?!</p>
+        </section>
+        <section class="block">
+          <h3>Headline</h3>
+          <p class="headline set">A clean product starts with clean type.</p>
+        </section>
+        <section class="block">
+          <h3>Body</h3>
+          <p class="sample set">Good typography is invisible. It sets the tone, carries the hierarchy and lets every word land exactly where it should.</p>
+        </section>
+        <dl class="meta">
+          <div><dt>Designer</dt><dd>Mark Davis</dd></div>
+          <div><dt>Styles</dt><dd>1 · SemiBold</dd></div>
+          <div><dt>License</dt><dd>OFL 1.1</dd></div>
+        </dl>
+        <div class="chips" role="radiogroup" aria-label="Cal Sans weight">
+          <button type="button" role="radio" class="chip chip-light" aria-checked="true" data-weight="600" data-style="normal" aria-label="600 semibold">
+            <span class="chip-aa" style="font-weight:600;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>600</span><span>SEMI</span></span>
+          </button>
+          <button type="button" role="radio" class="chip chip-dark" aria-checked="false" data-weight="600" data-style="normal" aria-label="600 semibold, same cut">
+            <span class="chip-aa" style="font-weight:600;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>600</span><span>SEMI</span></span>
+          </button>
+        </div>
+        <p class="fallback" hidden></p>
+      </div>
+      <ol class="ladder set" aria-label="12 to 40 pixels, 16 marked">
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">12</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">14</span><span class="word">Typeface</span></li>
+        <li class="rung is-16"><span class="mark" aria-hidden="true"></span><span class="size">16</span><span class="sr">Marked. </span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">18</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">20</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">24</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">28</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">32</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">36</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">40</span><span class="word">Typeface</span></li>
+      </ol>
+    </article>
+
+    <article class="card" id="inter" data-face="inter" data-tag="text" data-ink="light" data-chroma="1" data-loaded="pending" data-fallback="a system sans">
+      <div class="card-pad">
+        <header class="card-top">
+          <p class="idx"><span class="idx-n">06</span><span class="idx-of">/06</span></p>
+          <p class="tag">Text</p>
+        </header>
+        <h2 class="name">Inter</h2>
+        <p class="token">--font-inter</p>
+        <p class="aa set">Aa</p>
+        <section class="block">
+          <h3>Glyphs</h3>
+          <p class="glyphs set">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <p class="glyphs set">abcdefghijklmnopqrstuvwxyz</p>
+          <p class="glyphs set">0123456789 &amp;@#%?!</p>
+        </section>
+        <section class="block">
+          <h3>Headline</h3>
+          <p class="headline set">A clean product starts with clean type.</p>
+        </section>
+        <section class="block">
+          <h3>Body</h3>
+          <p class="sample set">Good typography is invisible. It sets the tone, carries the hierarchy and lets every word land exactly where it should.</p>
+        </section>
+        <dl class="meta">
+          <div><dt>Designer</dt><dd>Rasmus Andersson</dd></div>
+          <div><dt>Styles</dt><dd>18 · 100–900</dd></div>
+          <div><dt>License</dt><dd>OFL 1.1</dd></div>
+        </dl>
+        <div class="chips" role="radiogroup" aria-label="Inter weight">
+          <button type="button" role="radio" class="chip chip-light" aria-checked="true" data-weight="400" data-style="normal" aria-label="400 regular">
+            <span class="chip-aa" style="font-weight:400;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>400</span><span>REG</span></span>
+          </button>
+          <button type="button" role="radio" class="chip chip-dark" aria-checked="false" data-weight="700" data-style="normal" aria-label="700 bold">
+            <span class="chip-aa" style="font-weight:700;font-style:normal">Aa</span>
+            <span class="chip-meta"><span>700</span><span>BOLD</span></span>
+          </button>
+        </div>
+        <p class="fallback" hidden></p>
+      </div>
+      <ol class="ladder set" aria-label="12 to 40 pixels, 16 marked">
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">12</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">14</span><span class="word">Typeface</span></li>
+        <li class="rung is-16"><span class="mark" aria-hidden="true"></span><span class="size">16</span><span class="sr">Marked. </span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">18</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">20</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">24</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">28</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">32</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">36</span><span class="word">Typeface</span></li>
+        <li class="rung"><span class="mark" aria-hidden="true"></span><span class="size">40</span><span class="word">Typeface</span></li>
+      </ol>
+    </article>
+  </div>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var deck = document.getElementById("deck");
+  var status = document.getElementById("face-status");
+
+  function bindRadios(group, onPick) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[role='radio']"));
+    function select(btn, opts) {
+      buttons.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      if (!(opts && opts.init)) onPick(btn, opts || {});
+    }
+    buttons.forEach(function (btn, index) {
+      if (!btn.hasAttribute("tabindex")) btn.tabIndex = btn.getAttribute("aria-checked") === "true" ? 0 : -1;
+      btn.addEventListener("click", function () { select(btn); });
+      btn.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = buttons[(index + 1) % buttons.length];
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = buttons[(index - 1 + buttons.length) % buttons.length];
+        else if (event.key === "Home") next = buttons[0];
+        else if (event.key === "End") next = buttons[buttons.length - 1];
+        if (!next || next === btn) return;
+        event.preventDefault();
+        select(next, { focus: true });
+      });
+    });
+    return { select: select, buttons: buttons };
+  }
+
+  bindRadios(document.querySelector(".pills"), function (btn, opts) {
+    var value = btn.getAttribute("data-value");
+    deck.setAttribute("data-tag", value);
+    deck.querySelectorAll(".card").forEach(function (card) {
+      var on = value === "all" || card.getAttribute("data-tag") === value;
+      card.hidden = !on;
+    });
+    if (opts && opts.focus) btn.focus();
+    var scroller = btn.closest(".pills");
+    if (scroller) {
+      var left = btn.offsetLeft - scroller.offsetLeft;
+      var right = left + btn.offsetWidth;
+      if (left < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, left - 8);
+      else if (right > scroller.scrollLeft + scroller.clientWidth) {
+        scroller.scrollLeft = right - scroller.clientWidth + 8;
+      }
+    }
+  });
+
+  deck.querySelectorAll(".chips").forEach(function (group) {
+    bindRadios(group, function (btn, opts) {
+      var card = btn.closest(".card");
+      card.style.setProperty("--set-weight", btn.getAttribute("data-weight"));
+      card.style.setProperty("--set-style", btn.getAttribute("data-style"));
+      if (opts && opts.focus) btn.focus();
+      if (root.getAttribute("data-motion") === "on") {
+        card.classList.remove("is-swap");
+        void card.offsetWidth;
+        card.classList.add("is-swap");
+      }
+      var name = card.querySelector(".name").textContent.replace(/\s+/g, " ").trim();
+      status.textContent = name + ", " + btn.getAttribute("aria-label") + ".";
+    });
+  });
+
+  deck.addEventListener("animationend", function (event) {
+    var card = event.target.closest ? event.target.closest(".card") : null;
+    if (card) card.classList.remove("is-swap");
+  });
+
+  function faceUsed(family, weight, style) {
+    var probe = document.createElement("span");
+    probe.textContent = "AaGgWwMmIl";
+    probe.style.cssText = "position:absolute;left:-9999px;top:0;white-space:nowrap;font-size:72px;";
+    probe.style.fontWeight = weight;
+    probe.style.fontStyle = style;
+    probe.style.fontFamily = '"' + family + '", "Courier New", monospace';
+    document.body.appendChild(probe);
+    var withFace = probe.getBoundingClientRect().width;
+    probe.style.fontFamily = '"Courier New", monospace';
+    var onlyCourier = probe.getBoundingClientRect().width;
+    probe.remove();
+    var spec = style + " " + weight + ' 72px "' + family + '"';
+    var checked = false;
+    try { checked = document.fonts.check(spec); } catch (e) { checked = false; }
+    return { used: Math.abs(withFace - onlyCourier) > 0.5, checked: checked, spec: spec };
+  }
+
+  function markFaces() {
+    var cards = Array.prototype.slice.call(deck.querySelectorAll(".card"));
+    var missed = [];
+    cards.forEach(function (card) {
+      var family = getComputedStyle(card).getPropertyValue("--face").split(",")[0].replace(/["']/g, "").trim();
+      var weight = card.getAttribute("data-face") === "cal" ? "600" : "400";
+      var result = faceUsed(family, weight, "normal");
+      var ok = result.used || result.checked;
+      card.dataset.loaded = ok ? "true" : "false";
+      card.dataset.family = family;
+      var banner = card.querySelector(".fallback");
+      if (!ok) {
+        banner.hidden = false;
+        banner.textContent = "Fallback. " + family + " did not load. Showing " + card.getAttribute("data-fallback") + ".";
+        missed.push(family);
+      } else {
+        banner.hidden = true;
+        banner.textContent = "";
+      }
+    });
+    if (!missed.length) status.textContent = "All six faces loaded.";
+    else status.textContent = "Fallback for " + missed.join(", ") + ".";
+  }
+
+  var loads = [
+    ["Instrument Serif", "400", "normal"],
+    ["Instrument Serif", "400", "italic"],
+    ["General Sans", "400", "normal"],
+    ["General Sans", "600", "normal"],
+    ["Geist", "400", "normal"],
+    ["Geist", "700", "normal"],
+    ["Satoshi", "400", "normal"],
+    ["Satoshi", "700", "normal"],
+    ["Cal Sans", "600", "normal"],
+    ["Inter", "400", "normal"],
+    ["Inter", "700", "normal"]
+  ];
+
+  function whenReady(fn) {
+    var pending = loads.map(function (item) {
+      var spec = item[2] + " " + item[1] + ' 32px "' + item[0] + '"';
+      if (!document.fonts || !document.fonts.load) return Promise.resolve();
+      return document.fonts.load(spec).catch(function () {});
+    });
+    Promise.all(pending).then(function () {
+      if (document.fonts && document.fonts.ready) return document.fonts.ready;
+    }).then(fn).catch(fn);
+  }
+
+  whenReady(markFaces);
+})();
+</script>
+<!-- site-header.js ?v=51 because PAGE_LINKS changed. Other pages stay on ?v=50. -->
+<script src="shared/site-header.js?v=51" defer></script>
+</body>
+</html>

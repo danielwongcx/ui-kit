@@ -30,6 +30,7 @@
         { id: 'four-rules', label: 'Four rules', href: 'four-rules.html', group: 'Handbooks' },
         { id: 'pill-padding', label: 'Pill padding', href: 'pill-padding.html', group: 'Handbooks' },
         { id: 'typography-readability', label: 'Readability', href: 'typography-readability.html', group: 'Handbooks' },
+        { id: 'product-fonts', label: 'Product fonts', href: 'product-fonts.html', group: 'Handbooks' },
         { id: 'color-60-30-10', label: '60-30-10', href: 'color-60-30-10.html', group: 'Handbooks' },
         { id: 'continuity-ui', label: 'Continuity', href: 'continuity-ui.html', group: 'Handbooks' },
         { id: 'one-prompt', label: 'One prompt', href: 'one-prompt.html', group: 'Notes' },
@@ -38,7 +39,8 @@
         { id: 'mebius-free-charts', label: 'Mebius charts', href: 'mebius-free-charts.html', group: 'Notes' },
         { id: 'design-sites', label: 'Design sites', href: 'design-sites.html', group: 'Notes' },
         { id: 'dashboards', label: 'Dashboards', href: 'dashboards.html', group: 'Notes' },
-        { id: 'chart-cards', label: 'Chart cards', href: 'chart-cards.html', group: 'Notes' }
+        { id: 'chart-cards', label: 'Chart cards', href: 'chart-cards.html', group: 'Notes' },
+        { id: 'addictive-story', label: 'Addictive story', href: 'addictive-story.html', group: 'Notes' }
       ]
     },
     {

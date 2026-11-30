@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addictive story · ui-kit</title>
+<meta name="description" content="A handbook of Tuan Le’s five steps for a video people keep watching: Stop, Stay, Feel, Finish, Send. Run one cut through the checklist.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=9">
+<style>
+  /* Page chrome is off-white. --brand is the mark only.
+     --primary is the run button, the check, and the focus ring.
+     Zone radius 28px with 24px padding (X = 24) is the hold phase, so inner corners are 14px.
+     The text column is capped at 65ch. The number rail sits outside that measure so 01–05 share one line. */
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --open: #8c2f2a;
+    --paper: #efe8dc;
+    --inset: #f6f1e8;
+    --ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --rail: 2.75rem;
+    --rail-gap: 0.75rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --zone-radius: 28px;
+    --inner-radius: 14px;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3, p, ul { margin: 0; }
+  ul { padding: 0; list-style: none; }
+
+  /* 50ch of Inter stays under about 75 letters. 65ch of this face holds about 90. */
+  p, li, label, .result {
+    max-width: 50ch;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 8rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede { margin-top: 0.75rem; }
+
+  .credit {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.15em;
+  }
+
+  .zone {
+    width: 100%;
+    max-width: calc(50ch + var(--rail) + var(--rail-gap) + 3rem);
+    margin-top: 6rem;
+    padding: 1.5rem;
+    background: var(--paper);
+    border: 1px solid rgba(28, 25, 22, 0.12);
+    border-radius: var(--zone-radius);
+  }
+
+  #two-cuts { margin-top: 3rem; }
+
+  .align {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--rail-gap);
+    align-items: baseline;
+  }
+
+  .num {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .zone h2 {
+    font-size: 1.5rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .step h2 {
+    font-size: 3rem;
+    line-height: 0.92;
+  }
+
+  .run h2 { font-size: 2rem; }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .job {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .stat-n {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: var(--inset);
+    border-radius: var(--inner-radius);
+  }
+
+  .ex-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  fieldset {
+    border: 0;
+    margin: 2rem 0 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .check-name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+  }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    cursor: pointer;
+  }
+
+  .check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    accent-color: var(--primary);
+    flex: 0 0 auto;
+  }
+
+  .title-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .title-field input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--inner-radius);
+    background: var(--inset);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .run-btn {
+    align-self: flex-start;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: var(--primary-ink);
+    font-weight: 600;
+  }
+
+  .run-btn:focus-visible { outline-color: var(--ink); }
+
+  .result {
+    margin-top: 0.5rem;
+    padding: 1rem;
+    border-radius: var(--inner-radius);
+    background: var(--inset);
+  }
+
+  .result[hidden] { display: none; }
+
+  html[data-motion="on"] .result.is-in {
+    animation: rise 200ms var(--ease);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .result-lead { font-weight: 700; }
+
+  .result li { padding-block: 0.25rem; }
+
+  .is-clear { color: var(--primary); }
+
+  .is-open { color: var(--open); }
+
+  @media (max-width: 719px) {
+    .stats .align,
+    #two-cuts > .align,
+    #next-video > .align {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.25rem;
+    }
+
+    #two-cuts > .align .num,
+    #next-video > .align .num { display: none; }
+  }
+
+  @media (min-width: 720px) {
+    :root {
+      --rail: 11rem;
+      --rail-gap: 1rem;
+    }
+
+    .shell { padding-inline: 1.5rem; }
+
+    .step h2 { font-size: 4.5rem; }
+
+    .stat-n { font-size: 1.75rem; }
+
+    .copy,
+    .checks,
+    .run-actions {
+      margin-left: calc(var(--rail) + var(--rail-gap));
+    }
+  }
+</style>
+</head>
+<body data-page="addictive-story">
+<main class="shell">
+  <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Notes</p>
+  <h1>Addictive story</h1>
+  <p class="lede">How a video looks is the small part of why someone keeps watching. The larger part is what the story does in the brain.</p>
+  <p class="credit">Tuan Le (<a href="https://x.com/tuanle">@tuanle</a>), founder of @shortscut. <a href="https://x.com/tuanle/status/2127094045239566601">The five steps are his</a>.</p>
+
+  <section class="zone" id="two-cuts" aria-labelledby="two-cuts-title">
+    <div class="align">
+      <p class="num" aria-hidden="true"></p>
+      <h2 id="two-cuts-title">Two cuts</h2>
+    </div>
+    <ul class="stats">
+      <li class="align">
+        <p class="stat-n">200–300</p>
+        <p>Restaurant videos at Food Network quality.</p>
+      </li>
+      <li class="align">
+        <p class="stat-n">1.8 million</p>
+        <p>The first “Hey chef, can you make me something gourmet?”</p>
+      </li>
+      <li class="align">
+        <p class="stat-n">2 million</p>
+        <p>The next video in that same format.</p>
+      </li>
+    </ul>
+    <div class="copy">
+      <p>Since then, more than 4 billion views, mostly for brands people call boring: instant ramen, software, phone plans.</p>
+    </div>
+  </section>
+
+  <article class="zone step" id="stop" aria-labelledby="stop-title">
+    <div class="align">
+      <p class="num">01</p>
+      <h2 id="stop-title">Stop</h2>
+    </div>
+    <div class="copy">
+      <p class="job">Get them to stop scrolling.</p>
+      <p>A brain chooses in under a second. The videos that travel arrive in a shape people already know: a reaction, a challenge, or someone walking up to a stranger with a question. Format steal puts the brand inside a shape that already pulls millions. A shape nobody has seen fails more often, because an unseen form confuses.</p>
+      <p>Robert Zajonc’s mere exposure effect, from the 1960s, is the familiar half. A familiar shape on its own goes dull. Predictive processing is the other half. Will Storr, in The Science of Storytelling, describes a brain that watches for a change it did not expect. Keep the setup people know, then break the pattern. In the chef video, people had seen someone walk up to a chef. They still could not predict the dish.</p>
+      <aside class="ex">
+        <p class="ex-kicker">Buldak</p>
+        <p>Films about the ingredients, and about how the noodles are made, had stopped going viral. Spicy challenges and reaction videos put the same product in a known shape. Two TikToks reached 30.7 million and 12.2 million views. The account passed 900 million views in 12 months.</p>
+      </aside>
+      <aside class="ex">
+        <p class="ex-kicker">Stan</p>
+        <p>CEO John Hu’s personal brand turned “How much do you pay for rent?” into an office tour. That TikTok reached 1.1 million views.</p>
+      </aside>
+    </div>
+  </article>
+
+  <article class="zone step" id="stay" aria-labelledby="stay-title">
+    <div class="align">
+      <p class="num">02</p>
+      <h2 id="stay-title">Stay</h2>
+    </div>
+    <div class="copy">
+      <p class="job">Give them a reason to keep watching.</p>
+      <p>The common miss is a hook that leads with the product. The brain files that opening as an ad. Stronger hooks are curiosity, disbelief, or “that’s me.”</p>
+      <p>George Loewenstein’s information gap theory of curiosity, from 1994, is the hold: open a question in the first 2 seconds, and keep the answer until the end. Those same 2 seconds also orient the viewer. Where are we? Who is this? What’s the vibe? What should I watch? A credential in that window, “Thai chef” or “Harvard student,” is an authority shortcut people accept without a check. In the chef video, one frame answered all four.</p>
+    </div>
+  </article>
+
+  <article class="zone step" id="feel" aria-labelledby="feel-title">
+    <div class="align">
+      <p class="num">03</p>
+      <h2 id="feel-title">Feel</h2>
+    </div>
+    <div class="copy">
+      <p class="job">Make them care.</p>
+      <p>Narrative transportation, Melanie Green and Timothy Brock, 2000, is a tendency, not a law. Later studies vary. A Princeton team led by Uri Hasson described neural coupling: the listener’s brain begins to track the teller.</p>
+      <p>Two ways to use that. Write words a person can picture. Close your eyes while the script is read. If no picture arrives, rewrite it. And tell a story about them, not about the product. Means-end chain theory, in use since the 1980s, is that climb. For AG1, the supplement is the first layer. Keep asking why, and the film becomes sleep, stress, and discipline.</p>
+    </div>
+  </article>
+
+  <article class="zone step" id="finish" aria-labelledby="finish-title">
+    <div class="align">
+      <p class="num">04</p>
+      <h2 id="finish-title">Finish</h2>
+    </div>
+    <div class="copy">
+      <p class="job">Pay off everything you opened.</p>
+      <p>Chekhov’s gun: what you plant has to go off. The same rule in the edit: if a frame adds no new information, cut it. One of their videos, at 2.2 million views, is a run of clips a few seconds long. Each clip adds something. There is no dead air.</p>
+      <p>Trey Parker and Matt Stone join beats with “but” or “therefore,” and they leave “and then” out. Kurt Vonnegut drew story shapes. Later researchers found six emotional arcs, and some of those arcs hold a reader more tightly.</p>
+    </div>
+  </article>
+
+  <article class="zone step" id="send" aria-labelledby="send-title">
+    <div class="align">
+      <p class="num">05</p>
+      <h2 id="send-title">Send</h2>
+    </div>
+    <div class="copy">
+      <p class="job">Make it worth sending to a friend.</p>
+      <p>People share what makes them look good. Jonah Berger calls that social currency. Be the wingman: the person who sends the video should look as if they have taste. It should be easy to retell in one sentence, and it should carry humor or surprise. Berger and Katherine Milkman looked at almost 7,000 New York Times articles. High-energy emotions were the ones people passed on.</p>
+      <p>Ask of the cut: what does the person who shares this get to say about themselves?</p>
+    </div>
+  </article>
+
+  <section class="zone run" id="next-video" aria-labelledby="run-title">
+    <div class="align">
+      <p class="num"><span class="sr">Run</span></p>
+      <h2 id="run-title">Next video</h2>
+    </div>
+    <div class="copy">
+      <p>Run the next video through the five steps. Check a line only when the cut does that job.</p>
+    </div>
+    <form id="run-form" novalidate>
+      <div class="copy">
+        <label class="title-field" for="video-title">Working title
+          <input id="video-title" name="title" type="text" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+
+      <fieldset data-step="Stop">
+        <legend class="sr">Stop</legend>
+        <div class="align">
+          <p class="num">01</p>
+          <p class="check-name">Stop</p>
+        </div>
+        <ul class="checks">
+          <li><label class="check"><input type="checkbox" name="stop" value="format"><span>The opening uses a format people already know: a reaction, a challenge, or walking up with a question.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="stop" value="break"><span>Inside that familiar shape, something breaks the pattern.</span></label></li>
+        </ul>
+      </fieldset>
+
+      <fieldset data-step="Stay">
+        <legend class="sr">Stay</legend>
+        <div class="align">
+          <p class="num">02</p>
+          <p class="check-name">Stay</p>
+        </div>
+        <ul class="checks">
+          <li><label class="check"><input type="checkbox" name="stay" value="product"><span>The hook does not lead with the product.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="stay" value="gap"><span>The first 2 seconds open a question, and the answer waits until the end.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="stay" value="orient"><span>Those 2 seconds show where we are, who this is, the vibe, and what to watch.</span></label></li>
+        </ul>
+      </fieldset>
+
+      <fieldset data-step="Feel">
+        <legend class="sr">Feel</legend>
+        <div class="align">
+          <p class="num">03</p>
+          <p class="check-name">Feel</p>
+        </div>
+        <ul class="checks">
+          <li><label class="check"><input type="checkbox" name="feel" value="picture"><span>With your eyes closed, the script still gives you a picture.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="feel" value="them"><span>The story is about the viewer, past the product layer.</span></label></li>
+        </ul>
+      </fieldset>
+
+      <fieldset data-step="Finish">
+        <legend class="sr">Finish</legend>
+        <div class="align">
+          <p class="num">04</p>
+          <p class="check-name">Finish</p>
+        </div>
+        <ul class="checks">
+          <li><label class="check"><input type="checkbox" name="finish" value="payoff"><span>Everything you set up gets paid off.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="finish" value="new"><span>Every frame adds new information.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="finish" value="but"><span>The beats join with “but” or “therefore.”</span></label></li>
+        </ul>
+      </fieldset>
+
+      <fieldset data-step="Send">
+        <legend class="sr">Send</legend>
+        <div class="align">
+          <p class="num">05</p>
+          <p class="check-name">Send</p>
+        </div>
+        <ul class="checks">
+          <li><label class="check"><input type="checkbox" name="send" value="look"><span>Sharing it makes the sender look good.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="send" value="retell"><span>Someone can retell it in one sentence.</span></label></li>
+          <li><label class="check"><input type="checkbox" name="send" value="spark"><span>Humor or surprise is in the cut.</span></label></li>
+        </ul>
+      </fieldset>
+
+      <div class="copy run-actions">
+        <button type="submit" class="run-btn">Run the five steps</button>
+        <div id="result" class="result" aria-live="polite" tabindex="-1" hidden></div>
+      </div>
+    </form>
+  </section>
+</main>
+<script>
+(function () {
+  var form = document.getElementById("run-form");
+  var result = document.getElementById("result");
+  var motion = document.documentElement.getAttribute("data-motion") === "on";
+
+  function empty(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function add(parent, tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var title = form.elements.title.value.replace(/\s+/g, " ").trim();
+    var sets = Array.prototype.slice.call(form.querySelectorAll("fieldset"));
+    var clearCount = 0;
+    var rows = sets.map(function (set) {
+      var boxes = Array.prototype.slice.call(set.querySelectorAll("input[type='checkbox']"));
+      var done = boxes.filter(function (box) { return box.checked; }).length;
+      var clear = done === boxes.length && boxes.length > 0;
+      if (clear) clearCount += 1;
+      return { name: set.getAttribute("data-step"), done: done, total: boxes.length, clear: clear };
+    });
+
+    empty(result);
+    var lead = title ? "“" + title + "” clears " : "This cut clears ";
+    if (clearCount === rows.length) lead += "all five steps.";
+    else if (clearCount === 0) lead += "none of the five steps yet.";
+    else lead += clearCount + " of 5.";
+    add(result, "p", "result-lead", lead);
+
+    var list = add(result, "ul", "");
+    rows.forEach(function (row) {
+      var item = add(list, "li", row.clear ? "is-clear" : "is-open");
+      if (row.clear) item.textContent = row.name + " is clear.";
+      else item.textContent = row.name + " is still open, " + row.done + " of " + row.total + ".";
+    });
+
+    result.hidden = false;
+    if (motion) {
+      result.classList.remove("is-in");
+      void result.offsetWidth;
+      result.classList.add("is-in");
+    }
+    result.focus();
+  });
+})();
+</script>
+<!-- site-header.js ?v=51 because PAGE_LINKS changed. Other pages stay on ?v=50. -->
+<script src="shared/site-header.js?v=51" defer></script>
+</body>
+</html>
