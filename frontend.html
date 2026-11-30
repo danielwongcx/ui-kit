@@ -356,10 +356,400 @@
         </article>
 
         <article class="lesson" id="law-4">
+          <script>
+            (function () {
+              var root = document.currentScript && document.currentScript.parentElement;
+              if (!root) return;
+              var q = location.search || "";
+              var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+              var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+              var reduce = false;
+              try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+              if (forceMotion) reduce = false;
+              if (forceReduce) reduce = true;
+              root.setAttribute("data-motion", reduce ? "reduce" : "on");
+            })();
+          </script>
+          <style id="law4-study">
+            /* Law 4 study CSS. This page's plate.
+               X = border + padding. Y comes from perfectNestedRadius.
+               Do not floor Y. Do not snap Y to a 4px ladder.
+               #fff below is the inner specimen, not the page background. */
+
+            /* Same radius on both frames while 0 < X < 2*outer.
+               The corner gap looks thinner than the side gap. */
+            .law4-study-same {
+              box-sizing: border-box;
+              background: #f4efe6;
+              border: 0;
+              border-radius: 28px;
+              padding: 16px;
+            }
+            .law4-study-same > .law4-study-in {
+              border-radius: 28px;
+            }
+
+            /* 28 - 16 = 12 is the hold miss. X sits between 14 and 56, so Y = 14. */
+            .law4-study-sub {
+              box-sizing: border-box;
+              background: #f4efe6;
+              border: 0;
+              border-radius: 28px;
+              padding: 16px;
+            }
+            .law4-study-sub > .law4-study-in {
+              border-radius: 12px;
+            }
+
+            .law4-study-hold {
+              box-sizing: border-box;
+              background: #d9ebe3;
+              border: 0;
+              border-radius: 28px;
+              padding: 16px;
+            }
+            .law4-study-hold > .law4-study-in {
+              border-radius: 14px;
+            }
+
+            .law4-study-in {
+              box-sizing: border-box;
+              display: block;
+              background: #fff;
+              color: #1c1c22;
+              border: 2px solid #1c1c22;
+              min-height: 6rem;
+              padding: 0.75rem;
+              text-align: left;
+            }
+
+            /* Outer 12, border 1, padding 4. 12 - 4 = 8 drops the border. */
+            .law4-study-skip {
+              box-sizing: border-box;
+              background: #f4efe6;
+              border: 1px solid #1c1c22;
+              border-radius: 12px;
+              padding: 4px;
+            }
+            .law4-study-skip > .law4-study-btn {
+              border-radius: 8px;
+            }
+
+            /* 12 - 1 - 4 = 7. */
+            .law4-study-count {
+              box-sizing: border-box;
+              background: #d9ebe3;
+              border: 1px solid #1c1c22;
+              border-radius: 12px;
+              padding: 4px;
+            }
+            .law4-study-count > .law4-study-btn {
+              border-radius: 7px;
+            }
+
+            .law4-study-btn {
+              box-sizing: border-box;
+              display: block;
+              width: 100%;
+              margin: 0;
+              padding: 0.5rem 0.75rem;
+              min-height: 3rem;
+              border: 0;
+              background: #1c1c22;
+              color: #fff;
+              text-align: left;
+              font: 700 0.875rem/1.2 ui-sans-serif, system-ui, sans-serif;
+            }
+          </style>
+          <style>
+            #law-4 { min-width: 0; }
+            #law-4 .law4-lead {
+              margin: 0.75rem 0 0;
+              max-width: 68ch;
+              color: var(--muted);
+              font-size: 0.95rem;
+              line-height: 1.5;
+              text-align: left;
+            }
+            #law-4 .law4-formula { margin-top: 0.5rem; }
+            #law-4 .stage > .cap:first-child { margin-top: 0; }
+            #law-4 .law4-split {
+              display: grid;
+              gap: 0.75rem;
+              align-items: stretch;
+              min-width: 0;
+            }
+            #law-4 .law4-study-same,
+            #law-4 .law4-study-sub,
+            #law-4 .law4-study-hold,
+            #law-4 .law4-study-skip,
+            #law-4 .law4-study-count,
+            #law-4 .law4-live-shell {
+              width: min(100%, 16rem);
+              max-width: 100%;
+            }
+            #law-4 .law4-num {
+              display: block;
+              color: var(--ink);
+              font-size: 2rem;
+              font-weight: 750;
+              letter-spacing: -0.04em;
+              line-height: 1;
+              font-variant-numeric: tabular-nums;
+            }
+            #law-4 .law4-eq {
+              display: block;
+              margin-top: 0.25rem;
+              color: #5c5c66;
+              font-family: var(--mono);
+              font-size: 0.75rem;
+              font-weight: 500;
+              line-height: 1.35;
+              font-variant-numeric: tabular-nums;
+            }
+            #law-4 .law4-study-btn .law4-num { color: #fff; }
+            #law-4 .law4-controls {
+              display: flex;
+              flex-direction: column;
+              gap: 0.75rem;
+              min-width: 0;
+            }
+            #law-4 .law4-controls .scrub { margin: 0; max-width: 100%; min-width: 0; }
+            #law-4 .law4-controls .scrub input[type="range"] {
+              min-width: 0;
+              width: auto;
+              flex: 1 1 8rem;
+            }
+            #law-4 .law4-row {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: flex-end;
+              gap: 0.75rem 1.5rem;
+              min-width: 0;
+            }
+            #law-4 .law4-row > * { min-width: 0; max-width: 100%; }
+            #law-4 .law4-lab {
+              margin: 0 0 0.25rem;
+              font-size: 0.75rem;
+              font-weight: 700;
+              letter-spacing: 0.06em;
+              text-transform: uppercase;
+              color: #5c5c66;
+            }
+            #law-4 .law4-chips {
+              display: flex;
+              flex-wrap: nowrap;
+              gap: 0.5rem;
+              width: 100%;
+              max-width: 100%;
+              min-width: 0;
+              overflow-x: auto;
+              overscroll-behavior-x: contain;
+              padding-bottom: 0.25rem;
+              -webkit-overflow-scrolling: touch;
+            }
+            #law-4 .law4-chip {
+              position: relative;
+              display: inline-flex;
+              flex: 0 0 auto;
+              align-items: center;
+              justify-content: center;
+              min-width: 2.75rem;
+              min-height: 2.75rem;
+              padding: 0 0.75rem;
+              border: 1px solid var(--line);
+              border-radius: 999px;
+              background: var(--canvas);
+              color: var(--ink);
+              font-size: 0.8125rem;
+              font-weight: 700;
+              font-variant-numeric: tabular-nums;
+              cursor: pointer;
+            }
+            #law-4 .law4-chip input {
+              position: absolute;
+              width: 1px;
+              height: 1px;
+              overflow: hidden;
+              clip: rect(0 0 0 0);
+            }
+            #law-4 .law4-chip:hover { border-color: #c8c2b6; }
+            #law-4 .law4-chip:has(input:checked) {
+              background: var(--ink);
+              border-color: var(--ink);
+              color: #fff;
+            }
+            #law-4 .law4-chip:has(input:focus-visible) {
+              outline: 2px solid var(--accent);
+              outline-offset: 2px;
+            }
+            #law-4 .law4-own {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              min-width: 2.75rem;
+              min-height: 2.75rem;
+              margin: 0;
+              padding: 0 0.75rem;
+              border: 1px solid var(--line);
+              border-radius: 999px;
+              background: var(--canvas);
+              color: var(--ink);
+              font-size: 0.8125rem;
+              font-weight: 700;
+              font-variant-numeric: tabular-nums;
+            }
+            #law-4 .law4-phase {
+              margin: 0.75rem 0 0;
+              font-size: 0.75rem;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+              color: var(--accent-ink);
+            }
+            #law-4 #law4-math {
+              margin-top: 0.25rem;
+              font-size: 1rem;
+              font-variant-numeric: tabular-nums;
+            }
+            #law-4 .law4-chart {
+              margin-top: 0.75rem;
+              min-width: 0;
+              padding: 0.75rem;
+              background: var(--canvas);
+              border: 1px solid var(--line);
+              border-radius: 12px;
+              overflow: hidden;
+            }
+            #law-4 .law4-chart figcaption {
+              margin: 0 0 0.5rem;
+              padding: 0;
+              background: none;
+              border: 0;
+              color: var(--ink);
+              font-size: 0.75rem;
+              font-weight: 700;
+              letter-spacing: 0;
+              text-align: left;
+              text-transform: none;
+            }
+            #law-4 .law4-graph {
+              display: block;
+              width: 100%;
+              height: 13.5rem;
+              max-width: 100%;
+            }
+            #law-4 .law4-livegrid {
+              display: grid;
+              gap: 0.75rem;
+              min-width: 0;
+              margin-top: 0.75rem;
+            }
+            #law-4 .law4-live-shell {
+              background: #d9ebe3;
+              border-style: solid;
+              border-color: #1c1c22;
+              box-sizing: border-box;
+            }
+            #law-4 .law4-live-shell.is-same { background: #f4efe6; }
+            #law-4 .law4-live-in {
+              display: block;
+              width: 100%;
+              box-sizing: border-box;
+              min-width: 0;
+              overflow: hidden;
+              background: #fff;
+              color: #1c1c22;
+              border: 2px solid #1c1c22;
+              min-height: 6rem;
+              padding: 0.75rem;
+              text-align: left;
+            }
+            #law-4[data-motion="on"] .law4-move {
+              transition:
+                border-radius 200ms var(--ease-standard),
+                padding 200ms var(--ease-standard),
+                border-width 200ms var(--ease-standard);
+            }
+            #law-4 .measure.is-fail { color: #8c2f2a; }
+            #law-4 .law4-codebar {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 0.75rem;
+              margin-top: 1rem;
+              min-width: 0;
+            }
+            #law-4 .law4-codebar__title {
+              margin: 0;
+              min-width: 0;
+              font-size: 1rem;
+              font-weight: 700;
+              letter-spacing: -0.02em;
+              line-height: 1.3;
+            }
+            #law-4 .law4-copy {
+              appearance: none;
+              flex: 0 0 auto;
+              min-height: 2.75rem;
+              margin: 0;
+              padding: 0.5rem 0.75rem;
+              border: 1px solid rgba(28, 28, 34, 0.28);
+              border-radius: 2rem;
+              background: var(--page);
+              color: var(--ink);
+              font: 700 0.75rem/1.2 var(--sans);
+              white-space: nowrap;
+            }
+            #law-4 .law4-copy:hover { border-color: var(--ink); }
+            #law-4 .law4-copy.is-done {
+              background: var(--ink);
+              border-color: var(--ink);
+              color: #fff;
+            }
+            #law-4 .law4-copy.is-fail {
+              background: #8c2f2a;
+              border-color: #8c2f2a;
+              color: #fff;
+            }
+            #law-4 .law4-code {
+              margin: 0.75rem 0 0;
+              padding: 0.75rem;
+              max-width: 100%;
+              overflow-x: auto;
+              background: var(--canvas);
+              border: 1px solid var(--line);
+              border-radius: 12px;
+              color: var(--ink);
+              font-family: var(--mono);
+              font-size: 0.75rem;
+              line-height: 1.45;
+              text-align: left;
+              white-space: pre-wrap;
+              overflow-wrap: anywhere;
+            }
+            #law-4 .law4-when-reduce { display: none; }
+            #law-4[data-motion="reduce"] .law4-when-on { display: none; }
+            #law-4[data-motion="reduce"] .law4-when-reduce { display: inline; }
+            @media (min-width: 560px) {
+              #law-4 .law4-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+            @media (min-width: 860px) {
+              #law-4 .law4-livegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              #law-4:not([data-motion="on"]) .law4-when-on { display: none; }
+              #law-4:not([data-motion="on"]) .law4-when-reduce { display: inline; }
+              #law-4:not([data-motion="on"]) .law4-move { transition: none; }
+            }
+          </style>
+
           <h3>Law 4 · Concentric radii</h3>
-          <p class="tip">The inner radius is the outer radius minus the padding, and it never drops below zero. Nested corners then share a center.</p>
-          <p class="formula">Radius<sub>inner</sub> = max(0, Radius<sub>outer</sub> − Padding)</p>
-          <div class="stage stage--pair">
+          <p class="tip">Inner and outer share a center while X is under outer/2. X is the border plus the padding, plus any extra gap when the child is not flush to the padding box. Own radius on this plate is 12.</p>
+          <p class="formula law4-formula">X &lt; outer/2 → Y = outer − X<br>outer/2 ≤ X &lt; 2×outer → Y = outer/2<br>X ≥ 2×outer → Y = own radius</p>
+          <p class="cap">Siblings under one parent share one Y. The rule runs again on the next nest. A superellipse corner does not replace this math.</p>
+
+          <div class="stage stage--pair" id="law4-pair">
             <div class="stage__switch" role="radiogroup" aria-label="Compare nested radii">
               <label class="seg"><input type="radio" name="l4" value="before" checked /> Before</label>
               <label class="seg"><input type="radio" name="l4" value="after" /> After</label>
@@ -368,19 +758,184 @@
               <figure class="pane" data-pane="before">
                 <figcaption>Before</figcaption>
                 <div class="pane__body">
-                  <div class="nest nest--bad"><div class="nest__in">Same radius on both frames</div></div>
+                  <div class="law4-study-same" data-law4-shell="same">
+                    <div class="law4-study-in" data-law4-fixed="same">
+                      <span class="law4-num">28</span>
+                      <span class="law4-eq">Same radius on both frames</span>
+                    </div>
+                  </div>
                   <p class="measure">Outer 28px · padding 16px · inner 28px</p>
                 </div>
               </figure>
               <figure class="pane" data-pane="after">
                 <figcaption>After</figcaption>
                 <div class="pane__body">
-                  <div class="nest nest--good"><div class="nest__in">Inner radius tracks the padding</div></div>
-                  <p class="measure">Outer 28px · padding 16px · inner 12px</p>
+                  <div class="law4-study-hold" data-law4-shell="hold">
+                    <div class="law4-study-in" data-law4-fixed="hold">
+                      <span class="law4-num">14</span>
+                      <span class="law4-eq">28 / 2</span>
+                    </div>
+                  </div>
+                  <p class="measure">Outer 28px · padding 16px · inner 14px</p>
                 </div>
               </figure>
             </div>
           </div>
+
+          <div class="stage" id="law4-vs">
+            <p class="cap" id="law4-miss">28 − 16 = 12 is the hold miss. X is 16, outer/2 is 14, and 2×outer is 56, so Y stays 14. Outer 12 holds at 6 from distance 6 to just under 24, not 12 − 8 = 4.</p>
+            <div class="law4-split">
+              <figure class="pane">
+                <figcaption>Subtract only</figcaption>
+                <div class="pane__body">
+                  <div class="law4-study-sub" data-law4-shell="subtract">
+                    <div class="law4-study-in" data-law4-fixed="subtract">
+                      <span class="law4-num">12</span>
+                      <span class="law4-eq">28 − 16</span>
+                    </div>
+                  </div>
+                  <p class="measure">Outer 28px · padding 16px · inner 12px</p>
+                </div>
+              </figure>
+              <figure class="pane">
+                <figcaption>Hold</figcaption>
+                <div class="pane__body">
+                  <div class="law4-study-hold" data-law4-shell="hold">
+                    <div class="law4-study-in" data-law4-fixed="hold">
+                      <span class="law4-num">14</span>
+                      <span class="law4-eq">28 / 2</span>
+                    </div>
+                  </div>
+                  <p class="measure">Outer 28px · padding 16px · inner 14px</p>
+                </div>
+              </figure>
+            </div>
+          </div>
+
+          <div class="stage" id="law4-border">
+            <p class="law4-lead">A 1px border breaks the no-border formula.</p>
+            <div class="law4-split">
+              <figure class="pane">
+                <figcaption>Border ignored</figcaption>
+                <div class="pane__body">
+                  <div class="law4-study-skip" data-law4-shell="miss8">
+                    <div class="law4-study-btn" data-law4-fixed="miss8">
+                      <span class="law4-num">8</span>
+                    </div>
+                  </div>
+                  <p class="measure">Outer 12px · border 1px · padding 4px · inner 8px</p>
+                </div>
+              </figure>
+              <figure class="pane">
+                <figcaption>Border counted</figcaption>
+                <div class="pane__body">
+                  <div class="law4-study-count" data-law4-shell="border">
+                    <div class="law4-study-btn" data-law4-fixed="border">
+                      <span class="law4-num">7</span>
+                    </div>
+                  </div>
+                  <p class="measure">Outer 12px · border 1px · padding 4px · inner 7px</p>
+                </div>
+              </figure>
+            </div>
+            <p class="cap">12 − 4 = 8 drops the border. 12 − 1 − 4 = 7. The 7 is not floored to 4.</p>
+          </div>
+
+          <div class="stage" id="law4-live">
+            <p class="law4-lead">Distance is border plus padding. The graph plots the child radius. The line falls, holds, then returns to own radius.</p>
+            <div class="law4-controls">
+              <div class="law4-row">
+                <div>
+                  <p class="law4-lab" id="law4-outer-lab">Outer</p>
+                  <div class="law4-chips" role="radiogroup" aria-labelledby="law4-outer-lab">
+                    <label class="law4-chip"><input type="radio" name="law4-outer" value="12" checked /> 12<span class="sr"> px outer radius</span></label>
+                    <label class="law4-chip"><input type="radio" name="law4-outer" value="28" /> 28<span class="sr"> px outer radius</span></label>
+                  </div>
+                </div>
+                <div>
+                  <p class="law4-lab" id="law4-own-lab">Own radius</p>
+                  <p class="law4-own" id="law4-own">12</p>
+                </div>
+              </div>
+              <label class="scrub">Border
+                <input id="law4-border" type="range" min="0" max="4" step="1" value="0" />
+                <output id="law4-border-out" for="law4-border">0px</output>
+              </label>
+              <div>
+                <p class="law4-lab" id="law4-pad-lab">Padding</p>
+                <div class="law4-chips" role="radiogroup" aria-labelledby="law4-pad-lab">
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="0" /> 0<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="4" checked /> 4<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="8" /> 8<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="12" /> 12<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="16" /> 16<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="24" /> 24<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="32" /> 32<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="48" /> 48<span class="sr"> px padding</span></label>
+                  <label class="law4-chip"><input type="radio" name="law4-pad" value="64" /> 64<span class="sr"> px padding</span></label>
+                </div>
+              </div>
+            </div>
+            <p class="measure" id="law4-distance">X = 0 + 4 = 4 · own radius 12</p>
+            <p class="law4-phase" id="law4-phase" data-phase="concentric">Concentric</p>
+            <p class="formula" id="law4-math">12 − 4 = 8</p>
+            <figure class="law4-chart" id="law4-chart">
+              <figcaption>Child radius against distance</figcaption>
+              <svg class="law4-graph" id="law4-graph" role="img" aria-label="Child radius against distance">
+                <line id="law4-axis-x" stroke="#c4bfb6" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                <line id="law4-axis-y" stroke="#c4bfb6" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                <line id="law4-bound-a" stroke="#14543f" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></line>
+                <line id="law4-bound-b" stroke="#14543f" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></line>
+                <polyline id="law4-curve" fill="none" stroke="#1c1c22" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+                <line id="law4-xline" stroke="#1d4ed8" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
+                <g id="law4-labels"></g>
+                <circle id="law4-point" class="law4-point" r="5" fill="#1c1c22" stroke="#ffffff" stroke-width="2"></circle>
+              </svg>
+            </figure>
+            <p class="cap" id="law4-shape"></p>
+            <div class="law4-livegrid">
+              <figure class="pane">
+                <figcaption>Same radius</figcaption>
+                <div class="pane__body">
+                  <div class="law4-live-shell is-same law4-move" id="law4-same-outer" style="border-radius:12px;border-width:0;padding:4px">
+                    <div class="law4-live-in law4-move" id="law4-same-in" data-law4-live="same" style="border-radius:12px">
+                      <span class="law4-num" id="law4-same-num">12</span>
+                      <span class="law4-eq">Same radius on both frames</span>
+                    </div>
+                  </div>
+                  <p class="measure" id="law4-same-read">Outer 12px · inner 12px</p>
+                </div>
+              </figure>
+              <figure class="pane">
+                <figcaption>Three-phase</figcaption>
+                <div class="pane__body">
+                  <div class="law4-live-shell law4-move" id="law4-live-outer" style="border-radius:12px;border-width:0;padding:4px">
+                    <div class="law4-live-in law4-move" id="law4-live-in" data-law4-live="y" style="border-radius:8px">
+                      <span class="law4-num" id="law4-live-num">8</span>
+                      <span class="law4-eq" id="law4-live-eq">12 − 4 = 8</span>
+                    </div>
+                  </div>
+                  <p class="measure" id="law4-live-read">Outer 12px · border 0px · padding 4px · inner 8px</p>
+                </div>
+              </figure>
+            </div>
+            <p class="cap" id="law4-motion">
+              <span class="law4-when-on">Motion on. The radius and the graph point ease.</span><span class="law4-when-reduce">Motion reduced. The radius and the graph point snap.</span>
+              ?reduce=1 snaps them. ?motion=1 plays unless ?reduce=1 is set.
+            </p>
+            <p class="sr" id="law4-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="law4-codebar">
+            <h4 class="law4-codebar__title" id="law4-css-title">Study CSS</h4>
+            <button type="button" class="law4-copy" id="law4-copy" aria-label="Copy the study CSS">Copy</button>
+          </div>
+          <p class="cap">This page's study CSS and the radius helper. Not an export from a reel.</p>
+          <pre class="law4-code" id="law4-src" aria-labelledby="law4-css-title"></pre>
+          <p class="sr" id="law4-copy-status" role="status" aria-live="polite"></p>
+          <p class="cap">The three-phase rule follows @ariakitjs.</p>
+
+          <p class="tip">Grid gap equals the card internal padding.</p>
           <div class="stage stage--pair">
             <div class="stage__switch" role="radiogroup" aria-label="Compare grid gap and card padding">
               <label class="seg"><input type="radio" name="l4b" value="before" checked /> Before</label>
@@ -409,6 +964,332 @@
               </figure>
             </div>
           </div>
+          <script type="text/plain" id="law4-helper">
+            function perfectNestedRadius(outer, distance, ownRadius = 12) {
+              // distance = border + padding
+              if (distance < outer / 2) {
+                return outer - distance; // concentric
+              }
+              if (distance < outer * 2) {
+                return outer / 2; // hold at half
+              }
+              return ownRadius; // own radius
+            }
+          </script>
+          <script>
+            (function () {
+              "use strict";
+              var OWN = 12;
+              var MINUS = "\u2212";
+              var SVGNS = "http://www.w3.org/2000/svg";
+              var article = document.getElementById("law-4");
+              var borderInput = document.getElementById("law4-border");
+              var borderOut = document.getElementById("law4-border-out");
+              var distanceEl = document.getElementById("law4-distance");
+              var phaseEl = document.getElementById("law4-phase");
+              var mathEl = document.getElementById("law4-math");
+              var shapeEl = document.getElementById("law4-shape");
+              var statusEl = document.getElementById("law4-status");
+              var svg = document.getElementById("law4-graph");
+              var labels = document.getElementById("law4-labels");
+              var point = document.getElementById("law4-point");
+              var curve = document.getElementById("law4-curve");
+              var sameOuter = document.getElementById("law4-same-outer");
+              var sameIn = document.getElementById("law4-same-in");
+              var sameNum = document.getElementById("law4-same-num");
+              var sameRead = document.getElementById("law4-same-read");
+              var liveOuter = document.getElementById("law4-live-outer");
+              var liveIn = document.getElementById("law4-live-in");
+              var liveNum = document.getElementById("law4-live-num");
+              var liveEq = document.getElementById("law4-live-eq");
+              var liveRead = document.getElementById("law4-live-read");
+
+              function perfectNestedRadius(outer, distance, ownRadius) {
+                if (ownRadius === undefined) ownRadius = 12;
+                if (distance < outer / 2) return outer - distance;
+                if (distance < outer * 2) return outer / 2;
+                return ownRadius;
+              }
+
+              function numStr(n) {
+                var r = Math.round(n * 1000) / 1000;
+                if (Math.abs(r - Math.round(r)) < 1e-6) return String(Math.round(r));
+                return String(r);
+              }
+
+              function dedent(raw) {
+                var lines = String(raw).replace(/^\n/, "").replace(/\s+$/, "").split("\n");
+                var min = 100;
+                var i;
+                for (i = 0; i < lines.length; i++) {
+                  if (!lines[i].trim()) continue;
+                  var width = lines[i].match(/^ */)[0].length;
+                  if (width < min) min = width;
+                }
+                if (min === 100) min = 0;
+                var out = [];
+                for (i = 0; i < lines.length; i++) out.push(lines[i].slice(min));
+                return out.join("\n");
+              }
+
+              function selected(name) {
+                var el = article.querySelector('input[name="' + name + '"]:checked');
+                return el ? Number(el.value) : 0;
+              }
+
+              function phaseOf(outer, distance) {
+                if (distance < outer / 2) return "concentric";
+                if (distance < outer * 2) return "hold";
+                return "own";
+              }
+
+              function phaseName(phase) {
+                if (phase === "concentric") return "Concentric";
+                if (phase === "hold") return "Hold";
+                return "Own radius";
+              }
+
+              function arithmetic(outer, border, pad, y, phase) {
+                var n = numStr(y);
+                if (phase === "concentric") {
+                  if (border) return numStr(outer) + " " + MINUS + " " + numStr(border) + " " + MINUS + " " + numStr(pad) + " = " + n;
+                  return numStr(outer) + " " + MINUS + " " + numStr(pad) + " = " + n;
+                }
+                if (phase === "hold") return numStr(outer) + " / 2 = " + n;
+                return "own radius " + numStr(OWN);
+              }
+
+              function setLine(id, x1, y1, x2, y2) {
+                var el = document.getElementById(id);
+                el.setAttribute("x1", x1.toFixed(2));
+                el.setAttribute("y1", y1.toFixed(2));
+                el.setAttribute("x2", x2.toFixed(2));
+                el.setAttribute("y2", y2.toFixed(2));
+              }
+
+              function svgText(x, y, str, anchor, fill) {
+                var t = document.createElementNS(SVGNS, "text");
+                t.setAttribute("x", x.toFixed(2));
+                t.setAttribute("y", y.toFixed(2));
+                t.setAttribute("fill", fill || "#5c5c66");
+                t.setAttribute("font-size", "12");
+                t.setAttribute("font-family", "ui-sans-serif, system-ui, sans-serif");
+                t.setAttribute("text-anchor", anchor || "middle");
+                t.textContent = str;
+                labels.appendChild(t);
+                return t;
+              }
+
+              function paintGraph(outer, x, y) {
+                var measured = svg.clientWidth;
+                var w = measured ? Math.round(measured) : 320;
+                var h = 216;
+                svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+                var padL = 44;
+                var padR = 16;
+                var padT = 16;
+                var padB = 32;
+                var plotW = Math.max(80, w - padL - padR);
+                var plotH = h - padT - padB;
+                var xMax = outer * 2;
+                var yMax = Math.max(outer, OWN);
+                function X(v) { return padL + (v / xMax) * plotW; }
+                function Y(v) { return padT + (1 - v / yMax) * plotH; }
+                svg.setAttribute("data-x-max", numStr(xMax));
+                svg.setAttribute("data-y-max", numStr(yMax));
+                svg.setAttribute("data-plot-l", String(padL));
+                svg.setAttribute("data-plot-t", String(padT));
+                svg.setAttribute("data-plot-w", String(plotW));
+                svg.setAttribute("data-plot-h", String(plotH));
+                var half = outer / 2;
+                var pts = [];
+                var i;
+                for (i = 0; i <= 24; i++) pts.push(half * (i / 24));
+                for (i = 1; i < 48; i++) pts.push(half + (xMax - half) * (i / 48));
+                pts.push(xMax);
+                var drawn = [];
+                for (i = 0; i < pts.length; i++) {
+                  var px = pts[i];
+                  var py = perfectNestedRadius(outer, px, OWN);
+                  drawn.push(X(px).toFixed(2) + "," + Y(py).toFixed(2));
+                }
+                curve.setAttribute("points", drawn.join(" "));
+                setLine("law4-axis-x", padL, Y(0), padL + plotW, Y(0));
+                setLine("law4-axis-y", padL, padT, padL, padT + plotH);
+                var xPlot = Math.min(Math.max(x, 0), xMax);
+                setLine("law4-xline", X(xPlot), padT, X(xPlot), padT + plotH);
+                setLine("law4-bound-a", X(half), padT, X(half), padT + plotH);
+                setLine("law4-bound-b", X(xMax), padT, X(xMax), padT + plotH);
+                var cx = X(xPlot);
+                var cy = Y(y);
+                var prevX = parseFloat(point.getAttribute("cx"));
+                var prevY = parseFloat(point.getAttribute("cy"));
+                var motionOn = article.getAttribute("data-motion") === "on";
+                if (motionOn && point.animate && !isNaN(prevX) && (Math.abs(prevX - cx) > 0.4 || Math.abs(prevY - cy) > 0.4)) {
+                  try {
+                    point.getAnimations().forEach(function (anim) { anim.cancel(); });
+                  } catch (err) {}
+                  point.animate(
+                    [{ cx: prevX, cy: prevY }, { cx: cx, cy: cy }],
+                    { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "none" }
+                  );
+                }
+                point.setAttribute("cx", cx.toFixed(2));
+                point.setAttribute("cy", cy.toFixed(2));
+                point.setAttribute("data-x", numStr(x));
+                point.setAttribute("data-y", numStr(y));
+                point.setAttribute("data-phase", phaseOf(outer, x));
+                while (labels.firstChild) labels.removeChild(labels.firstChild);
+                svgText(padL - 8, Y(yMax) + 4, numStr(yMax), "end");
+                svgText(padL - 8, Y(half) + 4, numStr(half), "end");
+                svgText(padL - 8, Y(0) + 4, "0", "end");
+                svgText(padL, padT + plotH + 18, "0", "start");
+                svgText(X(half), padT + plotH + 18, numStr(half), "middle");
+                svgText(X(xMax), padT + plotH + 18, numStr(xMax), "end");
+                var lx = cx + 8;
+                var ly = cy - 8;
+                var anchor = "start";
+                if (cx > padL + plotW - 36) { lx = cx - 8; anchor = "end"; }
+                if (cy < padT + 16) ly = cy + 16;
+                var ylab = svgText(lx, ly, numStr(y), anchor, "#1c1c22");
+                ylab.setAttribute("id", "law4-ylab");
+                ylab.setAttribute("font-weight", "700");
+                ylab.setAttribute("stroke", "#ffffff");
+                ylab.setAttribute("stroke-width", "3");
+                ylab.setAttribute("paint-order", "stroke");
+              }
+
+              function paint(announce) {
+                var outer = selected("law4-outer") || 12;
+                var border = Number(borderInput.value) || 0;
+                var pad = selected("law4-pad");
+                var x = border + pad;
+                var y = perfectNestedRadius(outer, x, OWN);
+                var phase = phaseOf(outer, x);
+                var math = arithmetic(outer, border, pad, y, phase);
+                var half = outer / 2;
+                var end = outer * 2;
+                borderOut.textContent = border + "px";
+                distanceEl.textContent = "X = " + border + " + " + pad + " = " + x + " · own radius " + OWN;
+                phaseEl.textContent = phaseName(phase);
+                phaseEl.setAttribute("data-phase", phase);
+                mathEl.textContent = math;
+                if (outer === 12) {
+                  shapeEl.textContent = "Outer 12. The line falls from 12 toward 6, holds at 6, then returns to own radius 12. Dashed lines mark outer/2 (" + numStr(half) + ") and 2×outer (" + numStr(end) + "). The blue line is the current X.";
+                } else {
+                  shapeEl.textContent = "Outer " + numStr(outer) + ". The line falls from " + numStr(outer) + " toward " + numStr(half) + ", holds at " + numStr(half) + ", then own radius 12. Dashed lines mark outer/2 (" + numStr(half) + ") and 2×outer (" + numStr(end) + "). The blue line is the current X.";
+                }
+                sameOuter.style.borderRadius = outer + "px";
+                sameOuter.style.borderWidth = border + "px";
+                sameOuter.style.padding = pad + "px";
+                sameIn.style.borderRadius = outer + "px";
+                sameNum.textContent = numStr(outer);
+                if (x > 0 && x < end) {
+                  sameRead.textContent = "Outer " + outer + "px · inner " + outer + "px · fail";
+                  sameRead.classList.add("is-fail");
+                } else if (x === 0) {
+                  sameRead.textContent = "Outer " + outer + "px · inner " + outer + "px · X is 0";
+                  sameRead.classList.remove("is-fail");
+                } else {
+                  sameRead.textContent = "Outer " + outer + "px · inner " + outer + "px · past 2×outer";
+                  sameRead.classList.remove("is-fail");
+                }
+                liveOuter.style.borderRadius = outer + "px";
+                liveOuter.style.borderWidth = border + "px";
+                liveOuter.style.padding = pad + "px";
+                liveIn.style.borderRadius = numStr(y) + "px";
+                liveNum.textContent = numStr(y);
+                liveEq.textContent = math;
+                liveRead.textContent = "Outer " + outer + "px · border " + border + "px · padding " + pad + "px · inner " + numStr(y) + "px";
+                paintGraph(outer, x, y);
+                svg.setAttribute("aria-label", "Child radius " + numStr(y) + " at distance " + x + ". " + phaseName(phase) + " phase. " + math + ".");
+                if (announce && statusEl) {
+                  statusEl.textContent = "";
+                  statusEl.textContent = phaseName(phase) + ". " + math;
+                }
+              }
+
+              function onControl(event) {
+                var t = event.target;
+                if (!t) return;
+                if (t.name === "law4-outer" || t.name === "law4-pad" || t.id === "law4-border") {
+                  paint(event.type === "change");
+                }
+              }
+
+              article.addEventListener("input", onControl);
+              article.addEventListener("change", onControl);
+
+              var studyNode = document.getElementById("law4-study");
+              var helperNode = document.getElementById("law4-helper");
+              var source = dedent(studyNode.textContent) + "\n\n" + dedent(helperNode.textContent) + "\n";
+              var srcEl = document.getElementById("law4-src");
+              srcEl.textContent = source;
+              var copyBtn = document.getElementById("law4-copy");
+              var copyStatus = document.getElementById("law4-copy-status");
+              var copyTimer = 0;
+              function copyText(text) {
+                function legacy() {
+                  return new Promise(function (resolve, reject) {
+                    var area = document.createElement("textarea");
+                    area.value = text;
+                    area.setAttribute("readonly", "");
+                    area.setAttribute("aria-hidden", "true");
+                    area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0;";
+                    document.body.appendChild(area);
+                    area.focus();
+                    area.select();
+                    try { area.setSelectionRange(0, area.value.length); } catch (err) {}
+                    var ok = false;
+                    try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+                    document.body.removeChild(area);
+                    if (ok) resolve();
+                    else reject(new Error("copy failed"));
+                  });
+                }
+                if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+                  return navigator.clipboard.writeText(text).catch(legacy);
+                }
+                return legacy();
+              }
+              function resetCopy() {
+                copyBtn.textContent = "Copy";
+                copyBtn.classList.remove("is-done", "is-fail");
+                copyBtn.setAttribute("aria-label", "Copy the study CSS");
+              }
+              copyBtn.addEventListener("click", function () {
+                var text = srcEl.textContent;
+                copyBtn.dataset.copied = text;
+                copyText(text).then(function () {
+                  copyBtn.textContent = "Copied";
+                  copyBtn.classList.add("is-done");
+                  copyBtn.classList.remove("is-fail");
+                  copyBtn.setAttribute("aria-label", "Copied the study CSS");
+                  copyStatus.textContent = "";
+                  copyStatus.textContent = "Copied the study CSS";
+                  window.clearTimeout(copyTimer);
+                  copyTimer = window.setTimeout(resetCopy, 1600);
+                }).catch(function () {
+                  copyBtn.textContent = "Failed";
+                  copyBtn.classList.add("is-fail");
+                  copyBtn.classList.remove("is-done");
+                  copyBtn.setAttribute("aria-label", "Could not copy the study CSS");
+                  copyStatus.textContent = "";
+                  copyStatus.textContent = "Could not copy the study CSS";
+                  window.clearTimeout(copyTimer);
+                  copyTimer = window.setTimeout(resetCopy, 1600);
+                });
+              });
+
+              paint(false);
+              if (window.ResizeObserver) {
+                new ResizeObserver(function () { paint(false); }).observe(document.getElementById("law4-chart"));
+              } else {
+                window.addEventListener("resize", function () { paint(false); });
+              }
+              window.addEventListener("load", function () { paint(false); });
+            })();
+          </script>
         </article>
 
         <article class="lesson" id="law-5">

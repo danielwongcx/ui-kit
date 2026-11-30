@@ -94,9 +94,42 @@ $$\text{Padding}_{\text{horizontal}} = 2\times \text{ to } 3\times \text{Padding
 Cramped interfaces damage legibility faster than open whitespace. Initialize layout structures with generous bounds ($1.5\text{ rem} - 2.0\text{ rem}$). Reduce inward toward $1.0\text{ rem}$ only when elements feel functionally disconnected.
 
 ### Law 4: Concentric Radii & Spacing Geometry Harmony
-To keep nested rounded borders concentric without optical distortion:
+Nested corners belong to one circle: the inner radius and the outer radius share a center. Let $X$ be the distance from the outside edge of the outer radius to the outside edge of the inner radius. $X$ is the border, plus the padding, plus any extra gap when the child is not flush to the padding box. Let $Y$ be the child radius. Let $\text{ownRadius}$ be the radius that child would use alone. The helper below defaults $\text{ownRadius}$ to $12$.
 
-$$\text{Radius}_{\text{inner}} = \max(0, \text{Radius}_{\text{outer}} - \text{Padding})$$
+$$
+Y =
+\begin{cases}
+\text{outer} - X & \text{if } X < \text{outer}/2 \quad \text{(concentric)} \\
+\text{outer}/2 & \text{if } \text{outer}/2 \le X < 2 \times \text{outer} \quad \text{(hold)} \\
+\text{ownRadius} & \text{if } X \ge 2 \times \text{outer} \quad \text{(own radius)}
+\end{cases}
+$$
+
+- **Concentric** ($X < \text{outer}/2$): $Y = \text{outer} - X$. An outer of $12$ moves from $12$ toward $6$ as $X$ runs from $0$ up to just under $6$. $12 - 4 = 8$. $20 - 4 = 16$.
+- **Count the border.** A $1\text{ px}$ border breaks the no-border formula. Card radius $12$, border $1$, padding $4$: $12 - 1 - 4 = 7$.
+- **Hold** ($\text{outer}/2 \le X < 2 \times \text{outer}$): $Y = \text{outer}/2$. Do not keep subtracting toward $0$. A square-looking control in a rounded card is that failure. Outer $12$, $X$ from $6$ to just under $24$: $Y$ stays $6$. Outer $12$ and $X = 8$ stays $6$, not $12 - 8 = 4$. Outer $28$, padding $16$, border $0$: $X = 16$ sits between $14$ and $56$, so $Y = 14$. $28 - 16 = 12$ is the hold miss.
+- **Own radius** ($X \ge 2 \times \text{outer}$): $Y = \text{ownRadius}$. At twice the outer radius the corners no longer interact. Outer $12$, $X = 24$: $Y$ can be $12$ again.
+
+Do not floor $Y$ to $4$. Do not snap $Y$ onto a $4\text{ px}$ ladder. $7\text{ px}$ and $\text{outer}/2$ ($6$ when the outer radius is $12$, $14$ when it is $28$) are used as calculated. Padding and gap stay on $4, 8, 12, 16, 24, 32, 48, 64, 96, 128$.
+
+Same-level children of one parent share one radius. Apply the rule again at each nesting level. Continuous curvature, including a superellipse corner, is a separate layer and does not replace this math.
+
+*Penalty:* The same radius on the parent and the child while $0 < X < 2 \times \text{outer}$ leaves a corner gap thinner than the side gap.
+
+```js
+function perfectNestedRadius(outer, distance, ownRadius = 12) {
+  // distance = border + padding
+  if (distance < outer / 2) {
+    return outer - distance; // concentric
+  }
+  if (distance < outer * 2) {
+    return outer / 2; // hold at half
+  }
+  return ownRadius; // own radius
+}
+```
+
+The three-phase split follows @ariakitjs.
 
 Grid gaps between cards should equal the card's internal padding:
 
