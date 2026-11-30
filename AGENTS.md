@@ -15,6 +15,7 @@ Multi-page **static** UI kit published on GitHub Pages from the `main` branch ro
 - Four rules: https://danielwongcx.github.io/ui-kit/four-rules.html (`four-rules.html`) — Guides. Live before/after of 齊大分留 (SOROE / OOKIKU / WAKERU / AKERU): align, enlarge, separate, leave space, on one November totals plate. Study after NHK E-TV Design Ah「ならべた」. `prefers-reduced-motion` and `?reduce=1` skip the swap; `?motion=1` plays unless `?reduce=1` is also set. No build step.
 - Pill padding: https://danielwongcx.github.io/ui-kit/pill-padding.html (`pill-padding.html`) — Guides. Live wrong/fixed study of Haz (@diegohaz, @ariakitjs)’s pill-button optical padding: the icon centers in the cap with 8 all around, a π strip restores the padding the curve cuts, and the same edge covers a right icon, text, and an icon alone. A /check-pill audit reads the live plate. Copy copies this page’s CSS. `prefers-reduced-motion` and `?reduce=1` snap the plate; `?motion=1` eases the change unless `?reduce=1` is also set. No build step.
 - Readability: https://danielwongcx.github.io/ui-kit/typography-readability.html (`typography-readability.html`) — Guides. Five typography readability rules: body lines of 45–75 characters (sweet spot 65), cap the text not the page, long lines at line-height 1.6, align left, and 16px side padding under 600px. The plate measures characters per line. Copy copies the canonical CSS. `prefers-reduced-motion` and `?reduce=1` snap the plate; `?motion=1` eases the change unless `?reduce=1` is also set. No build step.
+- Product fonts: https://danielwongcx.github.io/ui-kit/product-fonts.html (`product-fonts.html`) — Guides. Live specimens of Instrument Serif, General Sans, Geist, Satoshi, Cal Sans, and Inter, with Fontshare ITF FFL called out for General Sans and Satoshi and Cal Sans kept to SemiBold.
 - 60-30-10: https://danielwongcx.github.io/ui-kit/color-60-30-10.html (`color-60-30-10.html`) — Guides. The 60-30-10 color rule: 60% main, 30% second, 10% loud, on three product plates (FOTARO F1 Camera, TAKTO K75 Keyboard, VANTRO X1 PC Case). Boring drops the accent; loud used as a background measures over 15% and warns. The plate counts the three hexes. Copy copies the canonical CSS. `prefers-reduced-motion` and `?reduce=1` snap the plate; `?motion=1` eases the change unless `?reduce=1` is also set. Inspired by @quanovaai. No build step.
 - Continuity: https://danielwongcx.github.io/ui-kit/continuity-ui.html (`continuity-ui.html`) — Guides. Accordion forms: nonlinear height, new rows blur in or enter with a small top-to-bottom offset, and a hierarchy change keeps the title at its start and end instead of sliding the full path. The plate is a desk-hold study with a linear comparison held at 110ms. `prefers-reduced-motion` and `?reduce=1` snap height with no blur and no offset; `?motion=1` plays unless `?reduce=1` is also set. Lines from @Kubai087. No build step.
 - `DESIGN.md` (repo root) is the agent rulebook for those principles and is downloadable from the Refactor UI page.
@@ -52,6 +53,7 @@ Multi-page **static** UI kit published on GitHub Pages from the `main` branch ro
 - Design sites: https://danielwongcx.github.io/ui-kit/design-sites.html (`design-sites.html`) — Guides. 106 curated design-reference sites in nine categories, plus four use practices. microinteractions.dev sits in Frontend & interaction. Five Frontend & interaction entries (Snapblocks, Scroll Shaders, audiocn, Animata, Scrolltide) are React or prompt references. `#design-sites`. No build step.
 - Dashboards: https://danielwongcx.github.io/ui-kit/dashboards.html (`dashboards.html`) — Guides. Two separate interactive product studies: a catalog overview with an assistant Fix-all sequence, and Settle invoices with aging, filters, and agent progress. Studies after Divan Raj and Daniel / Axion, not official products. `prefers-reduced-motion` and `?reduce=1` hold motion on the final state. No build step.
 - Chart cards: https://danielwongcx.github.io/ui-kit/chart-cards.html (`chart-cards.html`) — Guides. Before / after study of a dashboard chart card: hierarchy, comparison, a two-series line, time ranges, and point selection. Not an official product. `prefers-reduced-motion` and `?reduce=1` skip the draw-in. No build step.
+- Addictive story: https://danielwongcx.github.io/ui-kit/addictive-story.html (`addictive-story.html`) — Guides. Handbook of Tuan Le’s five steps — Stop, Stay, Feel, Finish, Send — with a vanilla checklist that runs one video through them.
 - Premium feel: https://danielwongcx.github.io/ui-kit/premium-feel.html (`premium-feel.html`) — Guides. Why premium apps feel smooth: six physics studies (button spring, pull resistance, rolling digits, drag lift, ease-out expand, drawn check). Each card opens a 1/4-speed breakdown with a graph, a With / Without comparison, and a prompt and code you can copy. `prefers-reduced-motion` and `?reduce=1` hold the motion. No build step.
 - Agent system: https://danielwongcx.github.io/ui-kit/agent-design-system.html (`agent-design-system.html`) — Guides. rico’s (@_heyrico) five-layer design system an agent can follow: primitives, semantic tokens, components, blocks, and rules plus a review-screen skill. `prefers-reduced-motion` and `?reduce=1` hold motion. No build step.
 - Underlay DS: https://danielwongcx.github.io/ui-kit/underlay-design-system.html (`underlay-design-system.html`) — Guides. Marcel’s (@marcelkargul) Underlay design system: violet foundations, theme, semantic tokens, elevation and state, an Inter type scale with Trim, and four rules. `prefers-reduced-motion` and `?reduce=1` hold motion. No build step.
@@ -91,6 +93,7 @@ Handbooks:
 - Four rules → `four-rules.html`
 - Pill padding → `pill-padding.html`
 - Readability → `typography-readability.html`
+- Product fonts → `product-fonts.html`
 - 60-30-10 → `color-60-30-10.html`
 - Continuity → `continuity-ui.html`
 
@@ -103,6 +106,7 @@ Notes:
 - Design sites → `design-sites.html`
 - Dashboards → `dashboards.html`
 - Chart cards → `chart-cards.html`
+- Addictive story → `addictive-story.html`
 
 **Motion** (desktop two-column flyout, mobile group):
 
