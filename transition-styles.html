@@ -232,6 +232,16 @@
     .phone-col { grid-column: 3; grid-row: 1; margin-top: 0; }
   }
 
+  /* ≤600px: the number stays with the title. Body copy uses the full
+     content width so the rail does not squeeze the line. */
+  @media (max-width: 600px) {
+    .study .copy > p:not(.api) {
+      width: calc(100% + var(--rail) + var(--gutter));
+      max-width: none;
+      margin-left: calc(-1 * (var(--rail) + var(--gutter)));
+    }
+  }
+
   .index {
     grid-column: 1 / -1;
     margin-top: 1.5rem;
@@ -243,14 +253,22 @@
     display: grid;
     grid-template-columns: var(--rail) minmax(0, 1fr);
     column-gap: var(--gutter);
-    align-items: center;
+    align-items: start;
     min-height: 3rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
     color: inherit;
     text-decoration: none;
     border-radius: 0.5rem;
   }
 
-  .index .num { padding-top: 0; }
+  /* Same first-line box as the job, so a wrap cannot drop the number. */
+  .index .num {
+    align-self: start;
+    padding-top: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
   .index .job {
     display: flex;
     flex-wrap: wrap;
