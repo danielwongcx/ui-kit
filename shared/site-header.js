@@ -61,7 +61,6 @@
         { id: 'collapsing-header', label: 'Collapsing header', href: 'collapsing-header.html', group: 'Playgrounds' },
         { id: 'microinteractions', label: 'Microinteractions', href: 'microinteractions.html', group: 'Playgrounds' },
         { id: 'moving-ui', label: 'Moving UI', href: 'moving-ui.html', group: 'Playgrounds' },
-        { id: 'transitions', label: 'Transitions', href: 'transitions.html', group: 'Playgrounds' },
         { id: 'mesh-gradients', label: 'Mesh gradients', href: 'mesh-gradients.html', group: 'Playgrounds' },
         { id: 'motion-craft', label: 'Motion craft', href: 'motion-craft.html', group: 'Playgrounds' },
         { id: 'dolomites-flora', label: 'Dolomites Flora', href: 'dolomites-flora.html', group: 'Playgrounds' },
