@@ -242,6 +242,43 @@
     }
   }
 
+  .shell .code-copy {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    margin: 1rem 0 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(28, 25, 21, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .shell .code-copy:hover { border-color: var(--ink); }
+
+  .shell .code-copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .shell .code-copy.is-fail {
+    background: #8c2f2a;
+    border-color: #8c2f2a;
+    color: var(--primary-ink);
+  }
+
+  @media (max-width: 600px) {
+    .study .code-copy {
+      margin-left: calc(-1 * (var(--rail) + var(--gutter)));
+    }
+  }
+
   .index {
     grid-column: 1 / -1;
     margin-top: 1.5rem;
@@ -1010,6 +1047,7 @@
       <p>Use it for a list that opens a detail, or any drill down a hierarchy.</p>
       <p>The new screen slides in from the right. The old one shifts by about 30% and dims.</p>
       <p>It should feel like a native push. Do not use it for tabs or a modal.</p>
+      <button type="button" class="code-copy" data-snippet="slide" data-name="Slide" aria-label="Copy the Slide code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="slide">
@@ -1052,6 +1090,7 @@
       <p>Use it for tabs, a settings page, or any change that stays on the same level.</p>
       <p>The two views crossfade in 220ms. Nothing moves, so the change has no direction.</p>
       <p>Do not use it to drill in. A fade past 250ms feels slow.</p>
+      <button type="button" class="code-copy" data-snippet="fade" data-name="Fade" aria-label="Copy the Fade code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="fade">
@@ -1090,6 +1129,7 @@
       <p>Use it when a grid of cards or photos opens into the one you tapped.</p>
       <p>That card grows from its own rectangle to the full screen in 300ms, and the rest fades.</p>
       <p>Start from the card you touched, never from the center of the frame.</p>
+      <button type="button" class="code-copy" data-snippet="zoom" data-name="Zoom" aria-label="Copy the Zoom code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="zoom">
@@ -1126,6 +1166,7 @@
       <p>Use it when the same product image, avatar, or hero sits on both screens.</p>
       <p>That element flies from one rectangle to the other. The screen behind it fades.</p>
       <p>A shared view-transition-name does this, and the flight still runs without that API.</p>
+      <button type="button" class="code-copy" data-snippet="shared" data-name="Shared element" aria-label="Copy the Shared element code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="shared">
@@ -1162,6 +1203,7 @@
       <p>Use it for a short task you finish and dismiss, such as a filter or a share sheet.</p>
       <p>The sheet slides up to about 90% height, with a rounded top and a backdrop at 40%.</p>
       <p>Swipe down or press Done. Do not keep drilling inside it.</p>
+      <button type="button" class="code-copy" data-snippet="sheet" data-name="Modal sheet" aria-label="Copy the Modal sheet code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="sheet">
@@ -1201,6 +1243,7 @@
       <p>Use it only when the thing is a card with a real front and a real back.</p>
       <p>It turns on the vertical axis, through a right angle, and lands on the other side.</p>
       <p>Anywhere else the turn reads as a trick.</p>
+      <button type="button" class="code-copy" data-snippet="flip" data-name="Flip" aria-label="Copy the Flip code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="flip">
@@ -1239,6 +1282,7 @@
       <p>Use it when the next screen starts from a button, such as a floating action.</p>
       <p>A circle grows from that tap until it covers the phone. The feel is playful.</p>
       <p>The origin is the button, not the middle of the screen.</p>
+      <button type="button" class="code-copy" data-snippet="circle" data-name="Circle reveal" aria-label="Copy the Circle reveal code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="circle">
@@ -1274,6 +1318,7 @@
       <p>Use it when more than one sheet is open, as in a wallet or a stacked map.</p>
       <p>The new card slides over the old one. The card behind scales to 0.93 and dims by about 10%.</p>
       <p>You can still see the stack behind the card in front.</p>
+      <button type="button" class="code-copy" data-snippet="stack" data-name="Card stack" aria-label="Copy the Card stack code">Copy code</button>
     </div>
     <div class="phone-col">
       <div class="phone" data-demo="stack">
@@ -1323,6 +1368,7 @@
   <footer class="block colophon">
     <p class="credit">DESIGN NOTES / UI by @ale.uiux</p>
   </footer>
+  <p class="sr" id="copy-status" role="status" aria-live="polite"></p>
 </main>
 <script>
 (function () {
@@ -1897,6 +1943,549 @@
       if (phone.classList.contains("is-open") || phone.classList.contains("is-detail") || phone.classList.contains("is-flipped")) {
         phone._dismiss();
       }
+    });
+  });
+})();
+</script>
+<script type="text/plain" id="snippet-slide">
+/* Slide. The new screen enters from the right. The old one
+   shifts about 30% and dims. 340ms. Reduced motion fades
+   in 220ms and does not travel.
+   Markup: .stage > .slide-list + .slide-dim + .slide-detail */
+.stage { position: relative; overflow: hidden; }
+.slide-list,
+.slide-detail { position: absolute; inset: 0; }
+.slide-list { transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-detail {
+  z-index: 2;
+  transform: translateX(100%);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.slide-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(20, 16, 12, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 340ms linear;
+}
+.stage.is-open .slide-list { transform: translateX(-30%); }
+.stage.is-open .slide-detail { transform: none; pointer-events: auto; }
+.stage.is-open .slide-dim { opacity: 1; }
+.stage.is-dragging .slide-list,
+.stage.is-dragging .slide-detail,
+.stage.is-dragging .slide-dim { transition: none; }
+
+html[data-motion="reduce"] .slide-list,
+html[data-motion="reduce"] .slide-detail,
+html[data-motion="reduce"] .slide-dim {
+  transform: none !important;
+  transition: opacity 220ms linear;
+}
+html[data-motion="reduce"] .slide-dim { opacity: 0 !important; }
+html[data-motion="reduce"] .slide-detail { opacity: 0; }
+html[data-motion="reduce"] .stage.is-open .slide-list { opacity: 0; }
+html[data-motion="reduce"] .stage.is-open .slide-detail { opacity: 1; }
+
+function reduced() {
+  return document.documentElement.getAttribute("data-motion") === "reduce";
+}
+
+function openSlide(stage, open) {
+  stage.classList.toggle("is-open", open);
+}
+
+/* Swipe the detail to the right. Release past 30% of the width to go back. */
+function swipeSlideBack(stage, detail, list, dim) {
+  var drag = null;
+  detail.addEventListener("pointerdown", function (e) {
+    if (!stage.classList.contains("is-open") || e.button) return;
+    if (e.target.closest("button")) return;
+    drag = { id: e.pointerId, x: e.clientX, dx: 0, on: false };
+  });
+  detail.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x;
+    if (!drag.on) {
+      if (drag.dx < 8) return;
+      drag.on = true;
+      stage.classList.add("is-dragging");
+      try { detail.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (reduced()) return;
+    var w = stage.clientWidth || 1;
+    var p = Math.max(0, Math.min(1, drag.dx / w));
+    detail.style.transform = "translateX(" + drag.dx + "px)";
+    list.style.transform = "translateX(" + (-30 * (1 - p)) + "%)";
+    dim.style.opacity = String(1 - p);
+  });
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = drag.dx;
+    var claimed = drag.on;
+    drag = null;
+    stage.classList.remove("is-dragging");
+    detail.style.transform = "";
+    list.style.transform = "";
+    dim.style.opacity = "";
+    if (claimed && dx > (stage.clientWidth || 1) * 0.3) openSlide(stage, false);
+  }
+  detail.addEventListener("pointerup", end);
+  detail.addEventListener("pointercancel", end);
+}
+</script>
+<script type="text/plain" id="snippet-fade">
+/* Fade. Same-level views crossfade. Nothing moves.
+   220ms, under 250ms. Reduced motion is this same fade. */
+.fade-stack { position: relative; }
+.fade-pane {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms linear;
+}
+.fade-stack[data-tab="a"] .fade-pane[data-pane="a"],
+.fade-stack[data-tab="b"] .fade-pane[data-pane="b"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+function showPane(stack, name) {
+  stack.setAttribute("data-tab", name);
+}
+</script>
+<script type="text/plain" id="snippet-zoom">
+/* Zoom. The surface grows from the tapped element's own rect
+   to the stage. 300ms ease-out. Not from the center of the frame.
+   Reduced motion fills the stage at once and fades in 220ms.
+   Markup: .zoom-stage > .zoom-surface, plus the source element. */
+.zoom-stage { position: relative; overflow: hidden; }
+.zoom-surface {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.zoom-stage.is-open .zoom-surface,
+.zoom-stage.is-zooming .zoom-surface {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+function reduced() {
+  return document.documentElement.getAttribute("data-motion") === "reduce";
+}
+
+function rel(parent, el) {
+  var pr = parent.getBoundingClientRect();
+  var er = el.getBoundingClientRect();
+  return { x: er.left - pr.left, y: er.top - pr.top, w: er.width, h: er.height };
+}
+
+function place(surface, box, animate) {
+  var ease = "300ms cubic-bezier(0.16, 1, 0.3, 1)";
+  surface.style.transition = animate && !reduced()
+    ? "left " + ease + ", top " + ease + ", width " + ease + ", height " + ease
+    : "none";
+  surface.style.left = box.x + "px";
+  surface.style.top = box.y + "px";
+  surface.style.width = box.w + "px";
+  surface.style.height = box.h + "px";
+}
+
+function zoomFrom(stage, surface, fromEl) {
+  var full = { x: 0, y: 0, w: stage.clientWidth, h: stage.clientHeight };
+  if (reduced()) {
+    place(surface, full, false);
+    stage.classList.add("is-open");
+    return;
+  }
+  place(surface, rel(stage, fromEl), false);
+  stage.classList.add("is-zooming");
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      stage.classList.add("is-open");
+      place(surface, full, true);
+    });
+  });
+}
+
+function zoomBack(stage, surface, fromEl) {
+  stage.classList.remove("is-open");
+  if (reduced()) {
+    stage.classList.remove("is-zooming");
+    return;
+  }
+  place(surface, rel(stage, fromEl), true);
+  surface.addEventListener("transitionend", function done(e) {
+    if (e.propertyName !== "width") return;
+    surface.removeEventListener("transitionend", done);
+    stage.classList.remove("is-zooming");
+  });
+}
+</script>
+<script type="text/plain" id="snippet-shared">
+/* Shared element. One node flies between two rects. The screens fade.
+   Uses view-transition-name when element.startViewTransition exists.
+   Otherwise a clone morphs left, top, width, and height over 420ms.
+   Reduced motion fades the screens in 220ms and does not fly.
+   Give both copies the same look. Only the visible one keeps the name. */
+.share-screen { position: absolute; inset: 0; transition: opacity 280ms linear; }
+.share-screen.to { opacity: 0; pointer-events: none; }
+.stage.is-detail .share-screen.from { opacity: 0; pointer-events: none; }
+.stage.is-detail .share-screen.to { opacity: 1; pointer-events: auto; }
+.stage:not(.is-detail) .share-from { view-transition-name: shared-hero; }
+.stage.is-detail .share-to { view-transition-name: shared-hero; }
+.stage.is-vt .share-screen { transition: none; }
+
+::view-transition-group(shared-hero) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(shared-hero),
+::view-transition-new(shared-hero) {
+  animation: none;
+  height: 100%;
+  overflow: hidden;
+}
+
+html[data-motion="reduce"] .share-screen { transition-duration: 220ms; }
+
+function reduced() {
+  return document.documentElement.getAttribute("data-motion") === "reduce";
+}
+
+function rel(parent, el) {
+  var a = parent.getBoundingClientRect();
+  var b = el.getBoundingClientRect();
+  return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
+}
+
+function fly(stage, from, to, start) {
+  var ghost = from.cloneNode(true);
+  ghost.style.viewTransitionName = "none";
+  ghost.style.position = "absolute";
+  ghost.style.margin = "0";
+  ghost.style.zIndex = "5";
+  ghost.style.left = start.x + "px";
+  ghost.style.top = start.y + "px";
+  ghost.style.width = start.w + "px";
+  ghost.style.height = start.h + "px";
+  stage.appendChild(ghost);
+  from.style.visibility = "hidden";
+  to.style.visibility = "hidden";
+  var end = rel(stage, to);
+  requestAnimationFrame(function () {
+    var glide = "420ms cubic-bezier(0.22, 1, 0.36, 1)";
+    ghost.style.transition = "left " + glide + ", top " + glide + ", width " + glide + ", height " + glide;
+    ghost.style.left = end.x + "px";
+    ghost.style.top = end.y + "px";
+    ghost.style.width = end.w + "px";
+    ghost.style.height = end.h + "px";
+  });
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    ghost.remove();
+    from.style.visibility = "";
+    to.style.visibility = "";
+  }
+  ghost.addEventListener("transitionend", function (e) {
+    if (e.propertyName === "width") finish();
+  });
+  setTimeout(finish, 500);
+}
+
+function goShared(stage, toDetail) {
+  var from = stage.querySelector(toDetail ? ".share-from" : ".share-to");
+  var to = stage.querySelector(toDetail ? ".share-to" : ".share-from");
+  function apply() { stage.classList.toggle("is-detail", toDetail); }
+  if (reduced()) { apply(); return; }
+  if (typeof stage.startViewTransition === "function") {
+    stage.classList.add("is-vt");
+    var vt = stage.startViewTransition(apply);
+    vt.finished.finally(function () { stage.classList.remove("is-vt"); });
+    return;
+  }
+  var start = rel(stage, from);
+  apply();
+  fly(stage, from, to, start);
+}
+</script>
+<script type="text/plain" id="snippet-sheet">
+/* Modal sheet. Slides up to 90% height, top radius 1.25rem (20px),
+   backdrop dim 40%. Dismiss with Done or a downward swipe.
+   Reduced motion fades the sheet in 220ms and does not slide. */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 16, 12, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 340ms linear;
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90%;
+  border-radius: 1.25rem 1.25rem 0 0;
+  transform: translateY(100%);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  touch-action: none;
+}
+.stage.is-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+.stage.is-open .sheet { transform: none; pointer-events: auto; }
+.stage.is-dragging .sheet,
+.stage.is-dragging .sheet-backdrop { transition: none; }
+
+html[data-motion="reduce"] .sheet {
+  transform: none !important;
+  opacity: 0;
+  transition: opacity 220ms linear;
+}
+html[data-motion="reduce"] .stage.is-open .sheet { opacity: 1; }
+html[data-motion="reduce"] .sheet-backdrop { transition-duration: 220ms; }
+
+function reduced() {
+  return document.documentElement.getAttribute("data-motion") === "reduce";
+}
+
+function setSheet(stage, open) {
+  stage.classList.toggle("is-open", open);
+}
+
+function swipeSheetDown(stage, sheet, backdrop) {
+  var drag = null;
+  sheet.addEventListener("pointerdown", function (e) {
+    if (!stage.classList.contains("is-open") || e.button) return;
+    if (e.target.closest("button, input, label")) return;
+    drag = { id: e.pointerId, y: e.clientY, dy: 0, on: false };
+  });
+  sheet.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (drag.dy < 8) return;
+      drag.on = true;
+      stage.classList.add("is-dragging");
+    }
+    if (reduced()) return;
+    sheet.style.transform = "translateY(" + drag.dy + "px)";
+    backdrop.style.opacity = String(Math.max(0, 1 - drag.dy / (sheet.clientHeight || 1)));
+  });
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dy = drag.dy;
+    var claimed = drag.on;
+    drag = null;
+    stage.classList.remove("is-dragging");
+    sheet.style.transform = "";
+    backdrop.style.opacity = "";
+    if (claimed && dy > (sheet.clientHeight || 1) * 0.22) setSheet(stage, false);
+  }
+  sheet.addEventListener("pointerup", end);
+  sheet.addEventListener("pointercancel", end);
+}
+</script>
+<script type="text/plain" id="snippet-flip">
+/* Flip. A literal card turns on its vertical axis, 0 to 180deg, 400ms.
+   The back face is pre-rotated and hidden until it faces you.
+   Reduced motion crossfades the two faces. No 3D. */
+.flip-scene { perspective: 800px; }
+.flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.is-flipped .flipper { transform: rotateY(180deg); }
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.face.back { transform: rotateY(180deg); }
+
+html[data-motion="reduce"] .flipper { transform: none !important; transition: none; }
+html[data-motion="reduce"] .face {
+  transform: none !important;
+  backface-visibility: visible;
+  transition: opacity 220ms linear;
+}
+html[data-motion="reduce"] .face.back { opacity: 0; }
+html[data-motion="reduce"] .is-flipped .face.front { opacity: 0; }
+html[data-motion="reduce"] .is-flipped .face.back { opacity: 1; }
+
+function flipCard(card) {
+  card.classList.toggle("is-flipped");
+  var on = card.classList.contains("is-flipped");
+  card.setAttribute("aria-pressed", on ? "true" : "false");
+}
+</script>
+<script type="text/plain" id="snippet-circle">
+/* Circle reveal. The next screen opens from the tapped button.
+   clip-path: circle(0% at tap) to circle(150% at tap), 450ms,
+   cubic-bezier(0.4, 0, 0.2, 1).
+   Reduced motion fades the screen in 220ms. No clip. */
+.reveal {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%));
+  transition: clip-path 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+.stage.is-open .reveal {
+  clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%));
+  pointer-events: auto;
+}
+
+html[data-motion="reduce"] .reveal {
+  clip-path: none !important;
+  opacity: 0;
+  transition: opacity 220ms linear;
+}
+html[data-motion="reduce"] .stage.is-open .reveal { opacity: 1; }
+
+function revealFrom(stage, reveal, button, open) {
+  if (open) {
+    var host = stage.getBoundingClientRect();
+    var box = button.getBoundingClientRect();
+    reveal.style.setProperty("--ox", (box.left + box.width / 2 - host.left) + "px");
+    reveal.style.setProperty("--oy", (box.top + box.height / 2 - host.top) + "px");
+    void reveal.offsetWidth;
+  }
+  stage.classList.toggle("is-open", open);
+}
+</script>
+<script type="text/plain" id="snippet-stack">
+/* Card stack. The new card slides over the old one.
+   The card behind scales to 0.93 and drops to 90% brightness.
+   Reduced motion fades the new card in 220ms. No scale, no slide. */
+.stack { position: relative; overflow: hidden; }
+.layer {
+  position: absolute;
+  inset: 0;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), filter 380ms linear;
+}
+.layer.is-off { transform: translateY(110%); pointer-events: none; }
+.layer.is-behind {
+  transform: translateY(-0.75rem) scale(0.93);
+  transform-origin: 50% 0%;
+  filter: brightness(0.9);
+}
+.layer.is-deeper {
+  transform: translateY(-1.5rem) scale(0.86);
+  transform-origin: 50% 0%;
+  filter: brightness(0.8);
+}
+
+html[data-motion="reduce"] .layer {
+  transform: none !important;
+  filter: none !important;
+  transition: opacity 220ms linear;
+}
+html[data-motion="reduce"] .layer.is-off { opacity: 0; }
+
+function renderStack(stack, level) {
+  var layers = stack.querySelectorAll(".layer");
+  for (var i = 0; i < layers.length; i++) {
+    var n = Number(layers[i].getAttribute("data-level"));
+    layers[i].classList.remove("is-off", "is-behind", "is-deeper", "is-front");
+    if (n > level) layers[i].classList.add("is-off");
+    else if (n === level) layers[i].classList.add("is-front");
+    else if (n === level - 1) layers[i].classList.add("is-behind");
+    else layers[i].classList.add("is-deeper");
+  }
+}
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var status = document.getElementById("copy-status");
+
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.setAttribute("aria-hidden", "true");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        try { area.setSelectionRange(0, area.value.length); } catch (err) {}
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  document.querySelectorAll(".code-copy").forEach(function (button) {
+    var label = button.textContent;
+    var name = button.getAttribute("data-name") || "code";
+    var idle = "Copy the " + name + " code";
+    var timer = 0;
+
+    function say(text) {
+      status.textContent = "";
+      status.textContent = text;
+    }
+
+    function reset() {
+      button.textContent = label;
+      button.classList.remove("is-done", "is-fail");
+      button.setAttribute("aria-label", idle);
+    }
+
+    button.addEventListener("click", function () {
+      var id = "snippet-" + button.getAttribute("data-snippet");
+      var node = document.getElementById(id);
+      var text = node ? node.textContent.replace(/^\n/, "").replace(/\s+$/, "") : "";
+      window.clearTimeout(timer);
+      if (!text) {
+        button.textContent = "Failed";
+        button.classList.add("is-fail");
+        button.classList.remove("is-done");
+        button.setAttribute("aria-label", "Could not copy the " + name + " code");
+        say("Could not copy the " + name + " code");
+        timer = window.setTimeout(reset, 1600);
+        return;
+      }
+      copyText(text).then(function () {
+        button.textContent = "Copied";
+        button.classList.add("is-done");
+        button.classList.remove("is-fail");
+        button.setAttribute("aria-label", "Copied the " + name + " code");
+        say("Copied the " + name + " code");
+        timer = window.setTimeout(reset, 1600);
+      }).catch(function () {
+        button.textContent = "Failed";
+        button.classList.add("is-fail");
+        button.classList.remove("is-done");
+        button.setAttribute("aria-label", "Could not copy the " + name + " code");
+        say("Could not copy the " + name + " code");
+        timer = window.setTimeout(reset, 1600);
+      });
     });
   });
 })();
