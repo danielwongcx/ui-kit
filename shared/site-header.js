@@ -555,4 +555,16 @@
   } else {
     mount();
   }
+
+  var headerSrc = document.currentScript && document.currentScript.src;
+  if (!document.querySelector('script[data-copy-ai-prompt]')) {
+    var promptSrc = 'shared/copy-ai-prompt.js?v=54';
+    if (headerSrc) {
+      promptSrc = headerSrc.replace(/site-header\.js(?:\?[^#]*)?/, 'copy-ai-prompt.js?v=54');
+    }
+    var promptScript = document.createElement('script');
+    promptScript.src = promptSrc;
+    promptScript.setAttribute('data-copy-ai-prompt', '');
+    document.head.appendChild(promptScript);
+  }
 })();

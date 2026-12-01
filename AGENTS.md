@@ -159,7 +159,7 @@ Category behavior, owned by the shared header:
 - Mobile panel: the category is a label with its child links listed under it, and the same group labels when the flyout uses them. The category label and the current child both take the active style.
 - Do not list a Guides, Motion, or Stages page again as a top-level link.
 
-**Never** invent a one-off top nav, hardcode `https://danielwongcx.github.io/ui-kit/…` for internal page links, or duplicate header markup in each file. The JS injects the sticky header.
+**Never** invent a one-off top nav, hardcode `https://danielwongcx.github.io/ui-kit/…` for internal page links, or duplicate header markup in each file. The JS injects the sticky header. The header also includes Copy AI prompt (`shared/copy-ai-prompt.js`, loaded by the header script), which copies a skill for the current page and is not a nav item.
 
 ## Section FAB (gallery + taste)
 
