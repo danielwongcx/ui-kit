@@ -27,6 +27,7 @@
         { id: 'underlay-design-system', label: 'Underlay DS', href: 'underlay-design-system.html', group: 'Handbooks' },
         { id: 'premium-feel', label: 'Premium feel', href: 'premium-feel.html', group: 'Handbooks' },
         { id: 'motion-vocab', label: 'Motion vocab', href: 'motion-vocab.html', group: 'Handbooks' },
+        { id: 'transition-styles', label: 'Transition styles', href: 'transition-styles.html', group: 'Handbooks' },
         { id: 'four-rules', label: 'Four rules', href: 'four-rules.html', group: 'Handbooks' },
         { id: 'pill-padding', label: 'Pill padding', href: 'pill-padding.html', group: 'Handbooks' },
         { id: 'typography-readability', label: 'Readability', href: 'typography-readability.html', group: 'Handbooks' },

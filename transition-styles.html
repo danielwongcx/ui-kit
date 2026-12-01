@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transition styles · ui-kit</title>
+<meta name="description" content="Eight mobile page transitions, each in a phone you can tap: slide, fade, zoom, shared element, modal sheet, flip, circle reveal, and card stack.">
+<meta name="theme-color" content="#f3efe6">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="stylesheet" href="shared/site-header.css?v=9">
+<style>
+  /* Page is off-white. Brand is the small mark only.
+     Primary is the control, the link, and the focus ring. */
+  :root {
+    --page: #f3efe6;
+    --screen: #f6f1e8;
+    --card: #f7f4ee;
+    --ink: #1c1915;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 21, 0.14);
+    --primary: #1a3c34;
+    --primary-ink: #f4f0e8;
+    --brand: #b85a32;
+    --bezel: #221f1b;
+    --measure: 32rem;
+    --rail: 2.75rem;
+    --gutter: 1rem;
+    --copy: 34rem;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
+    --fade: 220ms;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", sans-serif;
+  }
+
+  @media (min-width: 960px) {
+    :root {
+      --rail: 3rem;
+      --gutter: 2rem;
+    }
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html {
+    color-scheme: light;
+    background: var(--page);
+    scroll-behavior: smooth;
+  }
+
+  html[data-motion="reduce"] { scroll-behavior: auto; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  h1, h2, h3, p, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+
+  .shell a { color: var(--primary); }
+  .shell a:hover { text-decoration-thickness: 2px; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 6rem;
+  }
+
+  @media (min-width: 601px) {
+    .shell { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .block {
+      grid-template-columns: var(--rail) minmax(0, var(--copy)) 18.5rem;
+    }
+  }
+
+  .tree { margin-top: 4rem; }
+  article.study { margin-top: 6rem; scroll-margin-top: 4rem; }
+  .rules { margin-top: 6rem; scroll-margin-top: 4rem; }
+  .colophon { margin-top: 4rem; }
+
+  .hero .copy,
+  .block-title,
+  .tree .lede,
+  .rules .block-title,
+  .rules ul,
+  .credit { grid-column: 2; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: none;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 7vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .block-title {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .study h2 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .hero p,
+  .copy p,
+  .lede,
+  .rules li {
+    max-width: var(--measure);
+    text-align: left;
+  }
+
+  .lede { margin-top: 0.75rem; }
+
+  .copy p { margin-top: 0.75rem; }
+
+  .copy p.api {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    font-weight: 650;
+    color: var(--muted);
+  }
+
+  .num {
+    margin: 0;
+    padding-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .study .num { grid-column: 1; grid-row: 1; }
+  .study .copy { grid-column: 2; grid-row: 1; min-width: 0; }
+  .phone-col { grid-column: 2; grid-row: 2; margin-top: 1.5rem; min-width: 0; }
+
+  @media (min-width: 960px) {
+    .phone-col { grid-column: 3; grid-row: 1; margin-top: 0; }
+  }
+
+  .index {
+    grid-column: 1 / -1;
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    align-items: center;
+    min-height: 3rem;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 0.5rem;
+  }
+
+  .index .num { padding-top: 0; }
+  .index .job {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .pick { color: var(--primary); font-weight: 700; }
+  .index a:hover .pick { text-decoration: underline; text-underline-offset: 0.15em; }
+
+  .rules ul {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .rules li {
+    position: relative;
+    padding-left: 1rem;
+    line-height: 1.6;
+  }
+
+  .rules li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  .credit {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  /* Phone. Outer 2.25rem = 36px. Border 1px + padding 0.5rem (8px).
+     X = 9px. 36 / 2 = 18. 9 < 18, so the screen is 36 − 9 = 27px = 1.6875rem.
+     Do not snap that radius. */
+  .phone {
+    width: min(100%, 18rem);
+    height: 32rem;
+    padding: 0.5rem;
+    border: 1px solid #3a342c;
+    border-radius: 2.25rem;
+    background: var(--bezel);
+    box-shadow: 0 24px 48px -28px rgba(28, 25, 21, 0.55);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1.6875rem;
+    background: var(--screen);
+    color: var(--ink);
+  }
+
+  .timing {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .screen-pad {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 0;
+  }
+
+  .screen-title {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .detail-line {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .text-btn {
+    min-height: 3rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999rem;
+    background: var(--primary);
+    color: var(--primary-ink);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .btn:hover { background: #14312a; }
+  .btn-block { width: 100%; }
+
+  html[data-motion="reduce"] .btn { transition: none; }
+
+  .rows { display: grid; gap: 0.5rem; width: 100%; }
+
+  /* Rows sit 12px from the screen. Screen radius 27px, X = 12, inner = 15px. */
+  .row, .share-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.9375rem;
+    background: rgba(28, 25, 21, 0.04);
+  }
+
+  .row:hover, .share-row:hover { background: rgba(28, 25, 21, 0.08); }
+
+  .chev {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: auto;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(-45deg);
+    flex: none;
+  }
+
+  /* 01 Slide */
+  .slide-list, .slide-detail {
+    position: absolute;
+    inset: 0;
+    background: var(--screen);
+  }
+
+  .slide-list { z-index: 1; transition: transform 340ms var(--ease-sheet); }
+  .slide-detail {
+    z-index: 3;
+    transform: translateX(100%);
+    transition: transform 340ms var(--ease-sheet);
+    box-shadow: -12px 0 28px -18px rgba(20, 16, 12, 0.55);
+    pointer-events: none;
+    touch-action: pan-y;
+  }
+
+  .slide-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(20, 16, 12, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 340ms linear;
+  }
+
+  .phone.is-open .slide-list { transform: translateX(-30%); }
+  .phone.is-open .slide-detail { transform: translateX(0); pointer-events: auto; }
+  .phone.is-open .slide-dim { opacity: 1; }
+  .phone.is-dragging .slide-list,
+  .phone.is-dragging .slide-detail,
+  .phone.is-dragging .slide-dim { transition: none; }
+
+  html[data-motion="reduce"] .slide-list,
+  html[data-motion="reduce"] .slide-detail,
+  html[data-motion="reduce"] .slide-dim {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity var(--fade) linear;
+  }
+
+  html[data-motion="reduce"] .slide-dim { opacity: 0 !important; }
+  html[data-motion="reduce"] .slide-detail { opacity: 0; }
+  html[data-motion="reduce"] .phone.is-open .slide-list { opacity: 0; }
+  html[data-motion="reduce"] .phone.is-open .slide-detail { opacity: 1; pointer-events: auto; }
+
+  /* 02 Fade. Opacity only, 220ms, under 250ms. */
+  .fade-screen { display: flex; flex-direction: column; }
+  .fade-stack { position: relative; flex: 1; min-height: 0; }
+  .fade-pane {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fade) linear;
+  }
+
+  .fade-screen[data-tab="today"] .fade-pane[data-pane="today"],
+  .fade-screen[data-tab="settings"] .fade-pane[data-pane="settings"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .tabbar {
+    display: flex;
+    flex: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .tabbar button {
+    flex: 1;
+    min-height: 3rem;
+    text-align: center;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .tabbar button[aria-selected="true"] {
+    color: var(--primary);
+    box-shadow: inset 0 -2px 0 var(--primary);
+  }
+
+  .set-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.875rem;
+  }
+
+  /* 03 Zoom. Tiles: 12px inset, screen 27px, inner radius 15px. */
+  .zoom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    width: 100%;
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  .tile {
+    aspect-ratio: 1;
+    min-height: 3rem;
+    padding: 0.75rem;
+    border-radius: 0.9375rem;
+    display: flex;
+    align-items: flex-end;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .phone.is-open .zoom-grid { opacity: 0; pointer-events: none; }
+
+  .zoom-detail {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .phone.is-open .zoom-detail,
+  .phone.is-zooming .zoom-detail { visibility: visible; pointer-events: auto; }
+
+  .zoom-surface {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 1.6875rem;
+  }
+
+  .zoom-copy {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    transform: scale(0.9);
+    transform-origin: 50% 0;
+  }
+
+  .phone.is-open .zoom-copy {
+    opacity: 1;
+    transform: none;
+    transition: opacity 300ms ease-out, transform 300ms var(--ease-out);
+  }
+
+  .zoom-copy .text-btn { color: inherit; }
+
+  .tile.swatch-harbour,
+  .zoom-surface.swatch-harbour { background: linear-gradient(165deg, #2f6a5c, #1a3c34); }
+  .tile.swatch-market,
+  .zoom-surface.swatch-market { background: linear-gradient(165deg, #8f4a34, #6e3828); }
+  .tile.swatch-lantern,
+  .zoom-surface.swatch-lantern { background: linear-gradient(165deg, #f3e2bc, #e6c98a); }
+  .tile.swatch-pier,
+  .zoom-surface.swatch-pier { background: linear-gradient(165deg, #4d6278, #2c3d4e); }
+  .tile.swatch-harbour,
+  .tile.swatch-market,
+  .tile.swatch-pier,
+  .zoom-detail.swatch-harbour,
+  .zoom-detail.swatch-market,
+  .zoom-detail.swatch-pier { color: #f4f0e8; }
+  .tile.swatch-lantern,
+  .zoom-detail.swatch-lantern { color: #1c1915; }
+
+  html[data-motion="reduce"] .zoom-grid,
+  html[data-motion="reduce"] .zoom-copy {
+    transition-duration: var(--fade);
+    transform: none !important;
+  }
+
+  /* 04 Shared element */
+  .share-list, .share-detail {
+    position: absolute;
+    inset: 0;
+    background: var(--screen);
+    transition: opacity 280ms linear;
+  }
+
+  .share-detail {
+    opacity: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone.is-detail .share-list { opacity: 0; pointer-events: none; }
+  .phone.is-detail .share-detail { opacity: 1; pointer-events: auto; }
+  .phone.is-vt .share-list,
+  .phone.is-vt .share-detail { transition: none; }
+
+  .share-detail .screen-pad { height: auto; }
+
+  .share-name { font-weight: 700; }
+
+  /* Thumb: row radius 15px, padding 8px. 8 >= 7.5 and 8 < 30, so hold at 7.5px. */
+  .cup {
+    position: relative;
+    display: block;
+    flex: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, #e2c39a 0%, #8d5a34 72%, #6a4126 100%);
+  }
+
+  .cup::before {
+    content: "";
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    top: 10%;
+    height: 22%;
+    border-radius: 50%;
+    background: #f4f0e8;
+    box-shadow: 0 8px 0 #c4a15a;
+  }
+
+  .hero-from {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.46875rem;
+  }
+
+  .hero-to {
+    width: calc(100% - 1.5rem);
+    height: 12rem;
+    margin: 0.75rem 0.75rem 0;
+    border-radius: 0.9375rem;
+  }
+
+  .phone:not(.is-detail) .hero-from { view-transition-name: ts-hero; }
+  .phone.is-detail .hero-to { view-transition-name: ts-hero; }
+
+  .fly {
+    position: absolute;
+    z-index: 6;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  ::view-transition-group(ts-hero) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-sheet);
+  }
+
+  ::view-transition-old(ts-hero),
+  ::view-transition-new(ts-hero) {
+    animation: none;
+    mix-blend-mode: normal;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html[data-motion="reduce"] .share-list,
+  html[data-motion="reduce"] .share-detail {
+    transition-duration: var(--fade);
+  }
+
+  /* 05 Modal sheet. Top radius 20px (inside 16–24). Backdrop 40%. */
+  .sheet-base { position: absolute; inset: 0; z-index: 1; }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(20, 16, 12, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 340ms linear;
+  }
+
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    background: var(--screen);
+    border-radius: 1.25rem 1.25rem 1.6875rem 1.6875rem;
+    box-shadow: 0 -16px 40px -24px rgba(20, 16, 12, 0.55);
+    transform: translateY(100%);
+    transition: transform 340ms var(--ease-sheet);
+    pointer-events: none;
+    touch-action: none;
+  }
+
+  .phone.is-open .backdrop { opacity: 1; pointer-events: auto; }
+  .phone.is-open .sheet { transform: translateY(0); pointer-events: auto; }
+  .phone.is-dragging .sheet,
+  .phone.is-dragging .backdrop { transition: none; }
+
+  .sheet .screen-pad { flex: 1; height: auto; }
+  .sheet .done { margin-top: auto; }
+
+  .grab {
+    width: 2rem;
+    height: 4px;
+    margin: 0.5rem auto 0;
+    border-radius: 999rem;
+    background: rgba(28, 25, 21, 0.28);
+    flex: none;
+  }
+
+  .opts { display: grid; width: 100%; }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    font-weight: 650;
+  }
+
+  .opt input { width: 1rem; height: 1rem; accent-color: var(--primary); }
+
+  html[data-motion="reduce"] .sheet {
+    transform: none !important;
+    transition: opacity var(--fade) linear;
+    opacity: 0;
+  }
+
+  html[data-motion="reduce"] .phone.is-open .sheet { opacity: 1; }
+  html[data-motion="reduce"] .backdrop { transition-duration: var(--fade); }
+
+  /* 06 Flip. Card inset 24px from a 27px screen: hold at 13.5px.
+     Chip inset 16px from that 13.5px card: hold at 6.75px. */
+  .flip-stage {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .flip-btn { display: block; width: 100%; }
+  .flip-scene { display: block; height: 12rem; perspective: 800px; }
+  .flipper {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .phone.is-flipped .flipper { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+    border-radius: 0.84375rem;
+    backface-visibility: hidden;
+  }
+
+  .front { background: #24312c; color: #f4f0e8; }
+  .back {
+    background: var(--card);
+    color: var(--ink);
+    transform: rotateY(180deg);
+  }
+
+  .chip {
+    width: 2rem;
+    height: 1.5rem;
+    border-radius: 6.75px;
+    background: #e7d3a8;
+  }
+
+  .card-brand { display: block; font-weight: 700; letter-spacing: -0.02em; }
+  .card-num {
+    display: block;
+    margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .card-fine { font-size: 0.875rem; color: var(--muted); }
+
+  html[data-motion="reduce"] .flipper { transform: none !important; transition: none; }
+  html[data-motion="reduce"] .face {
+    transform: none !important;
+    backface-visibility: visible;
+    transition: opacity var(--fade) linear;
+  }
+
+  html[data-motion="reduce"] .back { opacity: 0; }
+  html[data-motion="reduce"] .phone.is-flipped .front { opacity: 0; }
+  html[data-motion="reduce"] .phone.is-flipped .back { opacity: 1; }
+
+  /* 07 Circle reveal */
+  .circle-home { position: relative; height: 100%; }
+  .fab {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-ink);
+    display: grid;
+    place-items: center;
+  }
+
+  .fab-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--primary-ink);
+  }
+
+  .reveal {
+    --ox: calc(100% - 2.5rem);
+    --oy: calc(100% - 2.5rem);
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #14312a;
+    color: var(--primary-ink);
+    clip-path: circle(0% at var(--ox) var(--oy));
+    transition: clip-path 450ms cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .phone.is-open .reveal {
+    clip-path: circle(150% at var(--ox) var(--oy));
+    pointer-events: auto;
+  }
+
+  .reveal .text-btn { color: var(--primary-ink); }
+  .reveal .detail-line { color: #d7e4df; }
+  .reveal:focus-visible, .reveal .text-btn:focus-visible { outline-color: var(--primary-ink); }
+
+  html[data-motion="reduce"] .reveal {
+    clip-path: none !important;
+    opacity: 0;
+    transition: opacity var(--fade) linear;
+  }
+
+  html[data-motion="reduce"] .phone.is-open .reveal { opacity: 1; }
+
+  /* 08 Card stack. The card behind scales to 0.93 and drops to 90% brightness. */
+  .stack-screen { background: #1c1915; }
+
+  .layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--screen);
+    color: var(--ink);
+    transition: transform 380ms var(--ease-sheet), filter 380ms linear;
+  }
+
+  .layer .screen-pad { height: auto; flex: 1; }
+
+  .layer-base {
+    top: 0;
+    bottom: 0;
+    border-radius: 1.6875rem;
+  }
+
+  .layer-sheet {
+    bottom: 0;
+    height: 92%;
+    border-radius: 1.25rem 1.25rem 1.6875rem 1.6875rem;
+    box-shadow: 0 -12px 32px -18px rgba(0, 0, 0, 0.45);
+    touch-action: none;
+  }
+
+  .layer[data-level="0"] { z-index: 1; }
+  .layer[data-level="1"] { z-index: 2; }
+  .layer[data-level="2"] { z-index: 3; }
+
+  .layer.is-off { transform: translateY(110%); pointer-events: none; }
+  .layer.is-front { transform: none; filter: none; }
+  .layer.is-behind {
+    transform: translateY(-0.75rem) scale(0.93);
+    transform-origin: 50% 0%;
+    filter: brightness(0.9);
+  }
+
+  .layer.is-deeper {
+    transform: translateY(-1.5rem) scale(0.86);
+    transform-origin: 50% 0%;
+    filter: brightness(0.8);
+  }
+
+  .pass-card {
+    width: 100%;
+    min-height: 6rem;
+    padding: 1rem;
+    border-radius: 0.84375rem;
+    background: #24312c;
+    color: #f4f0e8;
+    font-weight: 700;
+  }
+
+  html[data-motion="reduce"] .layer {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity var(--fade) linear;
+  }
+
+  html[data-motion="reduce"] .layer.is-off { opacity: 0; }
+  html[data-motion="reduce"] .layer-sheet { height: 100%; border-radius: 1.6875rem; }
+</style>
+</head>
+<body data-page="transition-styles">
+<main class="shell">
+  <header class="block hero">
+    <div class="copy">
+      <p class="kicker"><span class="mark" aria-hidden="true"></span>Handbook</p>
+      <h1>Transition styles</h1>
+      <p class="subtitle">8 ways to move between screens</p>
+      <p>Each phone is a live screen. Tap in, then use Back, swipe, or Done.</p>
+    </div>
+  </header>
+
+  <section class="block tree" aria-labelledby="choose-title">
+    <h2 id="choose-title" class="block-title">Choose</h2>
+    <p class="lede">Match the move to the job, then try it in the phone.</p>
+    <ol class="index">
+      <li>
+        <a href="#slide">
+          <span class="num">01</span>
+          <span class="job">Hierarchical, list to detail <span class="pick">Slide</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#fade">
+          <span class="num">02</span>
+          <span class="job">Same level, tabs <span class="pick">Fade</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#zoom">
+          <span class="num">03</span>
+          <span class="job">From a grid or thumbnail <span class="pick">Zoom</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#shared">
+          <span class="num">04</span>
+          <span class="job">The same image on both screens <span class="pick">Shared element</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#sheet">
+          <span class="num">05</span>
+          <span class="job">A temporary task <span class="pick">Modal sheet</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#flip">
+          <span class="num">06</span>
+          <span class="job">Literally front and back <span class="pick">Flip</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#circle">
+          <span class="num">07</span>
+          <span class="job">Starts from a button <span class="pick">Circle reveal</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#stack">
+          <span class="num">08</span>
+          <span class="job">Multiple sheets stacked <span class="pick">Card stack</span></span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <article class="block study" id="slide">
+    <p class="num">01</p>
+    <div class="copy">
+      <h2>Slide</h2>
+      <p class="api">NavigationLink</p>
+      <p>Use it for a list that opens a detail, or any drill down a hierarchy.</p>
+      <p>The new screen slides in from the right. The old one shifts by about 30% and dims.</p>
+      <p>It should feel like a native push. Do not use it for tabs or a modal.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="slide">
+        <div class="screen">
+          <div class="slide-list">
+            <div class="screen-pad">
+              <h3 class="screen-title">Places</h3>
+              <div class="rows">
+                <button type="button" class="row" data-name="Victoria Peak" data-line="The ridge above the harbour.">
+                  <span>Victoria Peak</span><span class="chev" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="row" data-name="Star Ferry" data-line="A crossing to Kowloon.">
+                  <span>Star Ferry</span><span class="chev" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="row" data-name="Tai O" data-line="Stilt houses on the water.">
+                  <span>Tai O</span><span class="chev" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="slide-dim" aria-hidden="true"></div>
+          <div class="slide-detail">
+            <div class="screen-pad">
+              <button type="button" class="text-btn back">Back</button>
+              <h3 class="screen-title detail-title">Victoria Peak</h3>
+              <p class="detail-line">The ridge above the harbour.</p>
+            </div>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">340ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="fade">
+    <p class="num">02</p>
+    <div class="copy">
+      <h2>Fade</h2>
+      <p>Use it for tabs, a settings page, or any change that stays on the same level.</p>
+      <p>The two views crossfade in 220ms. Nothing moves, so the change has no direction.</p>
+      <p>Do not use it to drill in. A fade past 250ms feels slow.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="fade">
+        <div class="screen fade-screen" data-tab="today">
+          <div class="fade-stack">
+            <div class="fade-pane" id="pane-today" data-pane="today" role="tabpanel" aria-labelledby="tab-today">
+              <div class="screen-pad">
+                <h3 class="screen-title">Today</h3>
+                <p class="detail-line">Two crossings on the board.</p>
+              </div>
+            </div>
+            <div class="fade-pane" id="pane-settings" data-pane="settings" role="tabpanel" aria-labelledby="tab-settings">
+              <div class="screen-pad">
+                <h3 class="screen-title">Settings</h3>
+                <div class="set-row"><span>Theme</span><span>Paper</span></div>
+                <div class="set-row"><span>Alerts</span><span>On</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar" role="tablist" aria-label="Sections">
+            <button type="button" role="tab" id="tab-today" data-tab="today" aria-selected="true" aria-controls="pane-today" tabindex="0">Today</button>
+            <button type="button" role="tab" id="tab-settings" data-tab="settings" aria-selected="false" aria-controls="pane-settings" tabindex="-1">Settings</button>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">220ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="zoom">
+    <p class="num">03</p>
+    <div class="copy">
+      <h2>Zoom</h2>
+      <p class="api">matchedGeometryEffect</p>
+      <p>Use it when a grid of cards or photos opens into the one you tapped.</p>
+      <p>That card grows from its own rectangle to the full screen in 300ms, and the rest fades.</p>
+      <p>Start from the card you touched, never from the center of the frame.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="zoom">
+        <div class="screen">
+          <div class="screen-pad">
+            <h3 class="screen-title">Photos</h3>
+            <div class="zoom-grid">
+              <button type="button" class="tile swatch-harbour" data-swatch="harbour">Harbour</button>
+              <button type="button" class="tile swatch-market" data-swatch="market">Market</button>
+              <button type="button" class="tile swatch-lantern" data-swatch="lantern">Lantern</button>
+              <button type="button" class="tile swatch-pier" data-swatch="pier">Pier</button>
+            </div>
+          </div>
+          <div class="zoom-detail">
+            <div class="zoom-surface"></div>
+            <div class="zoom-copy screen-pad">
+              <button type="button" class="text-btn back">Back</button>
+              <h3 class="screen-title detail-title">Harbour</h3>
+              <p class="detail-line">Opened from this tile.</p>
+            </div>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">300ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="shared">
+    <p class="num">04</p>
+    <div class="copy">
+      <h2>Shared element</h2>
+      <p class="api">SharedElementComposable</p>
+      <p>Use it when the same product image, avatar, or hero sits on both screens.</p>
+      <p>That element flies from one rectangle to the other. The screen behind it fades.</p>
+      <p>A shared view-transition-name does this, and the flight still runs without that API.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="shared">
+        <div class="screen">
+          <div class="share-list">
+            <div class="screen-pad">
+              <h3 class="screen-title">Shop</h3>
+              <button type="button" class="share-row">
+                <span class="cup hero-from"></span>
+                <span class="share-name">Stoneware cup</span>
+              </button>
+            </div>
+          </div>
+          <div class="share-detail">
+            <div class="cup hero-to"></div>
+            <div class="screen-pad">
+              <button type="button" class="text-btn back">Back</button>
+              <h3 class="screen-title">Stoneware cup</h3>
+              <p class="detail-line">The same cup, now large.</p>
+            </div>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">420ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="sheet">
+    <p class="num">05</p>
+    <div class="copy">
+      <h2>Modal sheet</h2>
+      <p class="api">presentationDetents</p>
+      <p>Use it for a short task you finish and dismiss, such as a filter or a share sheet.</p>
+      <p>The sheet slides up to about 90% height, with a rounded top and a backdrop at 40%.</p>
+      <p>Swipe down or press Done. Do not keep drilling inside it.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="sheet">
+        <div class="screen">
+          <div class="sheet-base">
+            <div class="screen-pad">
+              <h3 class="screen-title">Library</h3>
+              <p class="detail-line">Twelve titles on the shelf.</p>
+              <button type="button" class="btn open-sheet" aria-expanded="false" aria-controls="filter-sheet">Filter</button>
+            </div>
+          </div>
+          <div class="backdrop" aria-hidden="true"></div>
+          <div class="sheet" id="filter-sheet" role="dialog" aria-labelledby="filter-title">
+            <div class="grab" aria-hidden="true"></div>
+            <div class="screen-pad">
+              <h3 class="screen-title" id="filter-title">Filter</h3>
+              <p class="detail-line">Swipe down or press Done.</p>
+              <div class="opts">
+                <label class="opt"><input type="checkbox"> Near me</label>
+                <label class="opt"><input type="checkbox"> Open now</label>
+                <label class="opt"><input type="checkbox" checked> Free</label>
+              </div>
+              <button type="button" class="btn btn-block done">Done</button>
+            </div>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">340ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="flip">
+    <p class="num">06</p>
+    <div class="copy">
+      <h2>Flip</h2>
+      <p>Use it only when the thing is a card with a real front and a real back.</p>
+      <p>It turns on the vertical axis, through a right angle, and lands on the other side.</p>
+      <p>Anywhere else the turn reads as a trick.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="flip">
+        <div class="screen">
+          <div class="flip-stage">
+            <button type="button" class="flip-btn" aria-pressed="false">
+              <span class="flip-scene">
+                <span class="flipper">
+                  <span class="face front">
+                    <span class="chip" aria-hidden="true"></span>
+                    <span>
+                      <span class="card-brand">Harbour Card</span>
+                      <span class="card-num">4412 0091</span>
+                    </span>
+                  </span>
+                  <span class="face back" aria-hidden="true">
+                    <span class="card-brand">Balance</span>
+                    <span class="card-num">HK$128.00</span>
+                    <span class="card-fine">Valid through 12/28</span>
+                  </span>
+                </span>
+              </span>
+            </button>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">400ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="circle">
+    <p class="num">07</p>
+    <div class="copy">
+      <h2>Circle reveal</h2>
+      <p>Use it when the next screen starts from a button, such as a floating action.</p>
+      <p>A circle grows from that tap until it covers the phone. The feel is playful.</p>
+      <p>The origin is the button, not the middle of the screen.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="circle">
+        <div class="screen">
+          <div class="circle-home">
+            <div class="screen-pad">
+              <h3 class="screen-title">Notes</h3>
+              <p class="detail-line">A note waits here.</p>
+            </div>
+            <button type="button" class="fab" aria-label="Record">
+              <span class="fab-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="reveal">
+            <div class="screen-pad">
+              <button type="button" class="text-btn back">Close</button>
+              <h3 class="screen-title">Recording</h3>
+              <p class="detail-line">Opened from the button.</p>
+            </div>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">450ms</p>
+    </div>
+  </article>
+
+  <article class="block study" id="stack">
+    <p class="num">08</p>
+    <div class="copy">
+      <h2>Card stack</h2>
+      <p class="api">presentationDetents</p>
+      <p>Use it when more than one sheet is open, as in a wallet or a stacked map.</p>
+      <p>The new card slides over the old one. The card behind scales to 0.93 and dims by about 10%.</p>
+      <p>You can still see the stack behind the card in front.</p>
+    </div>
+    <div class="phone-col">
+      <div class="phone" data-demo="stack">
+        <div class="screen stack-screen">
+          <div class="layer layer-base is-front" data-level="0">
+            <div class="screen-pad">
+              <h3 class="screen-title">Wallet</h3>
+              <div class="pass-card">Star Ferry</div>
+              <button type="button" class="btn push">Show pass</button>
+            </div>
+          </div>
+          <div class="layer layer-sheet is-off" data-level="1">
+            <div class="grab" aria-hidden="true"></div>
+            <div class="screen-pad">
+              <button type="button" class="text-btn back">Back</button>
+              <h3 class="screen-title">Star Ferry</h3>
+              <p class="detail-line">Adult single, gate 3.</p>
+              <button type="button" class="btn push">Receipt</button>
+            </div>
+          </div>
+          <div class="layer layer-sheet is-off" data-level="2">
+            <div class="grab" aria-hidden="true"></div>
+            <div class="screen-pad">
+              <button type="button" class="text-btn back">Back</button>
+              <h3 class="screen-title">Receipt</h3>
+              <p class="detail-line">Paid HK$4.20.</p>
+            </div>
+          </div>
+          <p class="sr" data-live aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="timing">380ms</p>
+    </div>
+  </article>
+
+  <section class="block rules" aria-labelledby="rules-title">
+    <h2 id="rules-title" class="block-title">Rules</h2>
+    <ul>
+      <li>Never use Slide for a modal.</li>
+      <li>Keep Fade under 250ms, or it feels slow.</li>
+      <li>Zoom and Shared element start from the element's own rectangle, or from one shared name.</li>
+      <li>A modal sheet must close by a swipe and by a close or done control.</li>
+      <li>Reduced motion uses Fade for every demo. The reduce flag wins if a motion flag is also set.</li>
+    </ul>
+  </section>
+
+  <footer class="block colophon">
+    <p class="credit">DESIGN NOTES / UI by @ale.uiux</p>
+  </footer>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  function reduced() {
+    return document.documentElement.getAttribute("data-motion") === "reduce";
+  }
+
+  function say(phone, text) {
+    var live = phone.querySelector("[data-live]");
+    if (live) live.textContent = text;
+  }
+
+  function focusEl(el) {
+    if (el && typeof el.focus === "function") el.focus({ preventScroll: true });
+  }
+
+  function trackDrag(target, options) {
+    var drag = null;
+
+    target.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      if (options.ignore && options.ignore(e)) return;
+      if (options.enabled && !options.enabled()) return;
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        dx: 0,
+        dy: 0,
+        claimed: false,
+        lx: e.clientX,
+        ly: e.clientY,
+        lt: performance.now(),
+        v: 0
+      };
+    });
+
+    target.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      var dy = e.clientY - drag.y;
+      var now = performance.now();
+      if (!drag.claimed) {
+        if (Math.hypot(dx, dy) < 8) return;
+        var vertical = Math.abs(dy) > Math.abs(dx);
+        if (options.axis === "y" && (!vertical || dy < 0)) { drag = null; return; }
+        if (options.axis === "x" && (vertical || dx < 0)) { drag = null; return; }
+        drag.claimed = true;
+        try { target.setPointerCapture(e.pointerId); } catch (err) {}
+        if (options.onClaim) options.onClaim();
+      }
+      var dt = now - drag.lt;
+      if (dt > 0) {
+        var delta = options.axis === "y" ? e.clientY - drag.ly : e.clientX - drag.lx;
+        drag.v = delta / dt;
+      }
+      drag.lt = now;
+      drag.lx = e.clientX;
+      drag.ly = e.clientY;
+      drag.dx = dx;
+      drag.dy = dy;
+      if (!reduced() && options.onMove) options.onMove(options.axis === "y" ? dy : dx);
+    });
+
+    function finish(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var claimed = drag.claimed;
+      var delta = options.axis === "y" ? drag.dy : drag.dx;
+      var velocity = drag.v;
+      drag = null;
+      if (!claimed) return;
+      if (options.onEnd) options.onEnd(delta, velocity);
+    }
+
+    target.addEventListener("pointerup", finish);
+    target.addEventListener("pointercancel", finish);
+  }
+
+  function rel(parent, el) {
+    var pr = parent.getBoundingClientRect();
+    var er = el.getBoundingClientRect();
+    return { x: er.left - pr.left, y: er.top - pr.top, w: er.width, h: er.height };
+  }
+
+  function setupSlide(phone) {
+    var list = phone.querySelector(".slide-list");
+    var detail = phone.querySelector(".slide-detail");
+    var dim = phone.querySelector(".slide-dim");
+    var title = phone.querySelector(".detail-title");
+    var line = detail.querySelector(".detail-line");
+    var back = detail.querySelector(".back");
+    var opener = null;
+    detail.inert = true;
+
+    function setOpen(next) {
+      phone.classList.toggle("is-open", next);
+      detail.inert = !next;
+      list.inert = next;
+      say(phone, next ? title.textContent : "Places");
+      if (next) focusEl(back);
+      else if (opener) focusEl(opener);
+    }
+
+    phone.querySelectorAll(".row").forEach(function (row) {
+      row.addEventListener("click", function () {
+        if (phone.classList.contains("is-open")) return;
+        opener = row;
+        title.textContent = row.getAttribute("data-name");
+        line.textContent = row.getAttribute("data-line");
+        setOpen(true);
+      });
+    });
+
+    back.addEventListener("click", function () { setOpen(false); });
+
+    trackDrag(detail, {
+      axis: "x",
+      enabled: function () { return phone.classList.contains("is-open"); },
+      ignore: function (e) { return !!e.target.closest("button"); },
+      onClaim: function () { phone.classList.add("is-dragging"); },
+      onMove: function (dx) {
+        var w = phone.querySelector(".screen").clientWidth || 1;
+        var p = Math.max(0, Math.min(1, dx / w));
+        detail.style.transform = "translateX(" + dx + "px)";
+        list.style.transform = "translateX(" + (-30 * (1 - p)) + "%)";
+        dim.style.opacity = String(1 - p);
+      },
+      onEnd: function (dx) {
+        var w = phone.querySelector(".screen").clientWidth || 1;
+        phone.classList.remove("is-dragging");
+        detail.style.transform = "";
+        list.style.transform = "";
+        dim.style.opacity = "";
+        if (dx > w * 0.3) setOpen(false);
+      }
+    });
+
+    phone._dismiss = function () { if (phone.classList.contains("is-open")) setOpen(false); };
+  }
+
+  function setupFade(phone) {
+    var screen = phone.querySelector(".fade-screen");
+    var tabs = Array.prototype.slice.call(phone.querySelectorAll('[role="tab"]'));
+
+    function select(tab, announce) {
+      var name = tab.getAttribute("data-tab");
+      screen.setAttribute("data-tab", name);
+      tabs.forEach(function (item) {
+        var on = item === tab;
+        item.setAttribute("aria-selected", on ? "true" : "false");
+        item.tabIndex = on ? 0 : -1;
+        var pane = document.getElementById(item.getAttribute("aria-controls"));
+        if (pane) pane.inert = !on;
+      });
+      if (announce) say(phone, tab.textContent);
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { select(tab, true); });
+      tab.addEventListener("keydown", function (e) {
+        var next = null;
+        if (e.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+        else if (e.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (e.key === "Home") next = tabs[0];
+        else if (e.key === "End") next = tabs[tabs.length - 1];
+        if (!next) return;
+        e.preventDefault();
+        select(next, true);
+        focusEl(next);
+      });
+    });
+
+    select(tabs[0], false);
+  }
+
+  function setupZoom(phone) {
+    var screen = phone.querySelector(".screen");
+    var detail = phone.querySelector(".zoom-detail");
+    var surface = phone.querySelector(".zoom-surface");
+    var title = detail.querySelector(".detail-title");
+    var back = detail.querySelector(".back");
+    var grid = phone.querySelector(".zoom-grid");
+    var current = null;
+    var generation = 0;
+    var ease = "300ms cubic-bezier(0.16, 1, 0.3, 1)";
+    detail.inert = true;
+
+    function place(box, animate) {
+      surface.style.transition = animate && !reduced()
+        ? "left " + ease + ", top " + ease + ", width " + ease + ", height " + ease + ", border-radius " + ease
+        : "none";
+      surface.style.left = box.x + "px";
+      surface.style.top = box.y + "px";
+      surface.style.width = box.w + "px";
+      surface.style.height = box.h + "px";
+      surface.style.borderRadius = animate ? "1.6875rem" : "0.9375rem";
+    }
+
+    function fullBox() {
+      return { x: 0, y: 0, w: screen.clientWidth, h: screen.clientHeight };
+    }
+
+    function openFrom(tile) {
+      var gen = ++generation;
+      current = tile;
+      var swatch = tile.getAttribute("data-swatch");
+      surface.className = "zoom-surface swatch-" + swatch;
+      detail.className = "zoom-detail swatch-" + swatch;
+      title.textContent = tile.textContent;
+      detail.inert = false;
+      grid.inert = true;
+      if (reduced()) {
+        place(fullBox(), false);
+        surface.style.borderRadius = "1.6875rem";
+        phone.classList.add("is-open");
+        say(phone, tile.textContent);
+        focusEl(back);
+        return;
+      }
+      place(rel(screen, tile), false);
+      phone.classList.add("is-zooming");
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (gen !== generation) return;
+          phone.classList.add("is-open");
+          place(fullBox(), true);
+          say(phone, tile.textContent);
+          focusEl(back);
+        });
+      });
+    }
+
+    function close() {
+      if (!current) return;
+      var gen = ++generation;
+      var tile = current;
+      phone.classList.remove("is-open");
+      say(phone, "Photos");
+      if (reduced()) {
+        phone.classList.remove("is-zooming");
+        detail.inert = true;
+        grid.inert = false;
+        focusEl(tile);
+        return;
+      }
+      place(rel(screen, tile), true);
+      surface.style.borderRadius = "0.9375rem";
+      var done = false;
+      function finish(e) {
+        if (e && e.propertyName !== "width") return;
+        if (done || gen !== generation) return;
+        done = true;
+        phone.classList.remove("is-zooming");
+        detail.inert = true;
+        grid.inert = false;
+        focusEl(tile);
+      }
+      surface.addEventListener("transitionend", finish);
+      setTimeout(finish, 360);
+    }
+
+    phone.querySelectorAll(".tile").forEach(function (tile) {
+      tile.addEventListener("click", function () {
+        if (phone.classList.contains("is-open") || phone.classList.contains("is-zooming")) return;
+        openFrom(tile);
+      });
+    });
+
+    back.addEventListener("click", close);
+    phone._dismiss = function () {
+      if (phone.classList.contains("is-open") || phone.classList.contains("is-zooming")) close();
+    };
+  }
+
+  function setupShared(phone) {
+    var screen = phone.querySelector(".screen");
+    var row = phone.querySelector(".share-row");
+    var back = phone.querySelector(".share-detail .back");
+    var fromHome = phone.querySelector(".hero-from");
+    var toHome = phone.querySelector(".hero-to");
+    phone.querySelector(".share-detail").inert = true;
+
+    function apply(toDetail) {
+      phone.classList.toggle("is-detail", toDetail);
+      phone.querySelector(".share-list").inert = toDetail;
+      phone.querySelector(".share-detail").inert = !toDetail;
+      say(phone, toDetail ? "Stoneware cup" : "Shop");
+      focusEl(toDetail ? back : row);
+    }
+
+    function flipMove(toDetail) {
+      var from = toDetail ? fromHome : toHome;
+      var to = toDetail ? toHome : fromHome;
+      var start = rel(screen, from);
+      var fly = from.cloneNode(true);
+      fly.classList.add("fly");
+      fly.style.viewTransitionName = "none";
+      fly.style.left = start.x + "px";
+      fly.style.top = start.y + "px";
+      fly.style.width = start.w + "px";
+      fly.style.height = start.h + "px";
+      fly.style.borderRadius = getComputedStyle(from).borderRadius;
+      screen.appendChild(fly);
+      from.style.visibility = "hidden";
+      to.style.visibility = "hidden";
+      apply(toDetail);
+      var end = rel(screen, to);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var glide = "420ms cubic-bezier(0.22, 1, 0.36, 1)";
+          fly.style.transition = "left " + glide + ", top " + glide + ", width " + glide + ", height " + glide + ", border-radius " + glide;
+          fly.style.left = end.x + "px";
+          fly.style.top = end.y + "px";
+          fly.style.width = end.w + "px";
+          fly.style.height = end.h + "px";
+          fly.style.borderRadius = getComputedStyle(to).borderRadius;
+        });
+      });
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        fly.remove();
+        from.style.visibility = "";
+        to.style.visibility = "";
+      }
+      fly.addEventListener("transitionend", function (e) {
+        if (e.propertyName === "width") finish();
+      });
+      setTimeout(finish, 500);
+    }
+
+    function go(toDetail) {
+      if (phone.classList.contains("is-detail") === toDetail) return;
+      if (reduced()) { apply(toDetail); return; }
+      var from = toDetail ? fromHome : toHome;
+      var to = toDetail ? toHome : fromHome;
+      var starter = typeof screen.startViewTransition === "function" ? screen.startViewTransition.bind(screen) : null;
+      if (!starter) {
+        phone.dataset.engine = "flip";
+        flipMove(toDetail);
+        return;
+      }
+      phone.classList.add("is-vt");
+      phone.dataset.engine = "view-transition";
+      try {
+        var vt = starter(function () { apply(toDetail); });
+        vt.finished.finally(function () { phone.classList.remove("is-vt"); });
+      } catch (err) {
+        phone.classList.remove("is-vt");
+        phone.dataset.engine = "flip";
+        flipMove(toDetail);
+      }
+    }
+
+    row.addEventListener("click", function () { go(true); });
+    back.addEventListener("click", function () { go(false); });
+    phone._dismiss = function () { go(false); };
+  }
+
+  function setupSheet(phone) {
+    var opener = phone.querySelector(".open-sheet");
+    var sheet = phone.querySelector(".sheet");
+    var backdrop = phone.querySelector(".backdrop");
+    var done = phone.querySelector(".done");
+    var base = phone.querySelector(".sheet-base");
+    sheet.inert = true;
+
+    function setOpen(next) {
+      phone.classList.toggle("is-open", next);
+      sheet.inert = !next;
+      base.inert = next;
+      opener.setAttribute("aria-expanded", next ? "true" : "false");
+      sheet.setAttribute("aria-hidden", next ? "false" : "true");
+      say(phone, next ? "Filter" : "Library");
+      focusEl(next ? done : opener);
+    }
+
+    opener.addEventListener("click", function () { setOpen(true); });
+    done.addEventListener("click", function () { setOpen(false); });
+    backdrop.addEventListener("click", function () {
+      if (phone.classList.contains("is-open")) setOpen(false);
+    });
+
+    trackDrag(sheet, {
+      axis: "y",
+      enabled: function () { return phone.classList.contains("is-open"); },
+      ignore: function (e) { return !!e.target.closest("button, input, label"); },
+      onClaim: function () { phone.classList.add("is-dragging"); },
+      onMove: function (dy) {
+        sheet.style.transform = "translateY(" + dy + "px)";
+        var h = sheet.clientHeight || 1;
+        backdrop.style.opacity = String(Math.max(0, 1 - dy / h));
+      },
+      onEnd: function (dy, velocity) {
+        var h = sheet.clientHeight || 1;
+        var close = dy > h * 0.22 || (dy > 24 && velocity > 0.5);
+        if (reduced()) {
+          phone.classList.remove("is-dragging");
+          sheet.style.transform = "";
+          backdrop.style.opacity = "";
+          if (close) setOpen(false);
+          return;
+        }
+        sheet.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
+        backdrop.style.transition = "opacity 280ms linear";
+        sheet.style.transform = close ? "translateY(100%)" : "translateY(0px)";
+        backdrop.style.opacity = close ? "0" : "";
+        var cleaned = false;
+        function cleanup() {
+          if (cleaned) return;
+          cleaned = true;
+          phone.classList.remove("is-dragging");
+          if (close) phone.classList.remove("is-open");
+          sheet.style.transition = "";
+          sheet.style.transform = "";
+          backdrop.style.transition = "";
+          backdrop.style.opacity = "";
+          if (close) setOpen(false);
+        }
+        sheet.addEventListener("transitionend", cleanup, { once: true });
+        setTimeout(cleanup, 360);
+      }
+    });
+
+    sheet.setAttribute("aria-hidden", "true");
+    phone._dismiss = function () { if (phone.classList.contains("is-open")) setOpen(false); };
+  }
+
+  function setupFlip(phone) {
+    var btn = phone.querySelector(".flip-btn");
+    var front = phone.querySelector(".front");
+    var back = phone.querySelector(".back");
+
+    function paint() {
+      var on = phone.classList.contains("is-flipped");
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      front.setAttribute("aria-hidden", on ? "true" : "false");
+      back.setAttribute("aria-hidden", on ? "false" : "true");
+      say(phone, on ? "Card back" : "Card front");
+    }
+
+    btn.addEventListener("click", function () {
+      phone.classList.toggle("is-flipped");
+      paint();
+    });
+
+    phone._dismiss = function () {
+      if (!phone.classList.contains("is-flipped")) return;
+      phone.classList.remove("is-flipped");
+      paint();
+    };
+  }
+
+  function setupCircle(phone) {
+    var fab = phone.querySelector(".fab");
+    var reveal = phone.querySelector(".reveal");
+    var back = reveal.querySelector(".back");
+    var home = phone.querySelector(".circle-home");
+    reveal.inert = true;
+
+    function origin() {
+      var screen = phone.querySelector(".screen").getBoundingClientRect();
+      var box = fab.getBoundingClientRect();
+      reveal.style.setProperty("--ox", (box.left + box.width / 2 - screen.left) + "px");
+      reveal.style.setProperty("--oy", (box.top + box.height / 2 - screen.top) + "px");
+    }
+
+    function setOpen(next) {
+      if (next) origin();
+      if (next) void reveal.offsetWidth;
+      phone.classList.toggle("is-open", next);
+      reveal.inert = !next;
+      home.inert = next;
+      say(phone, next ? "Recording" : "Notes");
+      focusEl(next ? back : fab);
+    }
+
+    fab.addEventListener("click", function () { setOpen(true); });
+    back.addEventListener("click", function () { setOpen(false); });
+    phone._dismiss = function () { if (phone.classList.contains("is-open")) setOpen(false); };
+  }
+
+  function setupStack(phone) {
+    var level = 0;
+    var layers = Array.prototype.slice.call(phone.querySelectorAll(".layer"));
+
+    function render(focus) {
+      layers.forEach(function (layer) {
+        var n = Number(layer.getAttribute("data-level"));
+        layer.classList.remove("is-off", "is-behind", "is-deeper", "is-front");
+        if (n > level) layer.classList.add("is-off");
+        else if (n === level) layer.classList.add("is-front");
+        else if (n === level - 1) layer.classList.add("is-behind");
+        else layer.classList.add("is-deeper");
+        layer.inert = n !== level;
+      });
+      phone.classList.toggle("is-open", level > 0);
+      phone.setAttribute("data-level", String(level));
+      var names = ["Wallet", "Star Ferry", "Receipt"];
+      say(phone, names[level] || "Wallet");
+      if (!focus) return;
+      var front = phone.querySelector('.layer[data-level="' + level + '"]');
+      var target = level === 0 ? front.querySelector(".push") : front.querySelector(".back");
+      focusEl(target);
+    }
+
+    phone.querySelectorAll(".push").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (level >= 2) return;
+        level += 1;
+        render(true);
+      });
+    });
+
+    phone.querySelectorAll(".layer .back").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (level <= 0) return;
+        level -= 1;
+        render(true);
+      });
+    });
+
+    layers.forEach(function (layer) {
+      if (!layer.classList.contains("layer-sheet")) return;
+      trackDrag(layer, {
+        axis: "y",
+        enabled: function () {
+          return Number(layer.getAttribute("data-level")) === level && level > 0;
+        },
+        ignore: function (e) { return !!e.target.closest("button"); },
+        onClaim: function () { phone.classList.add("is-dragging"); layer.style.transition = "none"; },
+        onMove: function (dy) { layer.style.transform = "translateY(" + dy + "px)"; },
+        onEnd: function (dy, velocity) {
+          phone.classList.remove("is-dragging");
+          layer.style.transition = "";
+          layer.style.transform = "";
+          if (dy > 72 || (dy > 24 && velocity > 0.5)) {
+            level -= 1;
+            render(true);
+          }
+        }
+      });
+    });
+
+    render(false);
+    phone._dismiss = function () {
+      if (level <= 0) return;
+      level -= 1;
+      render(true);
+    };
+  }
+
+  document.querySelectorAll(".phone").forEach(function (phone) {
+    var kind = phone.getAttribute("data-demo");
+    if (kind === "slide") setupSlide(phone);
+    else if (kind === "fade") setupFade(phone);
+    else if (kind === "zoom") setupZoom(phone);
+    else if (kind === "shared") setupShared(phone);
+    else if (kind === "sheet") setupSheet(phone);
+    else if (kind === "flip") setupFlip(phone);
+    else if (kind === "circle") setupCircle(phone);
+    else if (kind === "stack") setupStack(phone);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(".phone").forEach(function (phone) {
+      if (!phone._dismiss) return;
+      if (phone.classList.contains("is-open") || phone.classList.contains("is-detail") || phone.classList.contains("is-flipped")) {
+        phone._dismiss();
+      }
+    });
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=52" defer></script>
+</body>
+</html>
