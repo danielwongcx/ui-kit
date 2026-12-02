@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear vs spring · ui-kit</title>
+<meta name="description" content="Same look, different physics = 180° different feeling. A ZERO100 lab of one switch, one button, and one sheet, run with a 220ms linear clock and with a spring.">
+<meta name="theme-color" content="#F3F1EC">
+<!-- Same look, different physics. Linear is a 220ms clock. Spring integrates m·x'' + c·x' + k(x − x₀) = 0. The switch uses stiffness 600, damping 14, mass 1, and squashes the knob from velocity. The button uses stiffness 500, damping 12, mass 1, conserves area with Sx·Sy = 1, then emits six particles. The sheet uses stiffness 350, damping 22, mass 1.2, and waits 0.09s so the start reads as weight. prefers-reduced-motion and ?reduce=1 skip overshoot, squash, particles, and that delay. ?motion=1 plays unless ?reduce=1 is also set. -->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var askedMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try {
+    if (forceReduce) sessionStorage.setItem("lvs-reduce", "1");
+    else if (askedMotion) sessionStorage.removeItem("lvs-reduce");
+    var stored = sessionStorage.getItem("lvs-reduce") === "1";
+    var os = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (forceReduce) reduce = true;
+    else if (askedMotion) reduce = false;
+    else reduce = stored || os;
+  } catch (e) {
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e2) {}
+  }
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --bg: #F3F1EC;
+    --card: #FBFAF5;
+    --ink: #1c1c22;
+    --muted: #3f3d38;
+    --orange: #FF4D12;
+    --orange-ink: #9E2B00;
+    --gray: #E8E8E8;
+    --line: rgba(28, 28, 34, 0.1);
+    --mono: ui-monospace, "SFMono-Regular", "Roboto Mono", Menlo, Consolas, monospace;
+    --knob-off: 6px;
+    --knob-on: 98px;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #efe2d4;
+    color: var(--ink);
+  }
+
+  main {
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  p,
+  li,
+  article {
+    max-width: 65ch;
+    text-align: left;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+
+  .intro {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .kicker {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .lede {
+    margin: 0;
+  }
+
+  .lede b,
+  .jp b {
+    color: var(--orange-ink);
+    font-weight: 700;
+  }
+
+  .lab-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2rem 0 0.75rem;
+  }
+
+  .study:first-of-type .lab-head {
+    margin-top: 1.5rem;
+  }
+
+  .lab-brand,
+  .lab-head h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  .lab-head h2 {
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin: 0 0 1rem;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+    overflow: visible;
+  }
+
+  .label {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  .label-gray {
+    background: var(--gray);
+    color: #111;
+  }
+
+  .switch-track {
+    position: relative;
+    display: block;
+    width: 140px;
+    height: 48px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--orange);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color 200ms linear;
+  }
+
+  .switch-track.off {
+    background: var(--gray);
+  }
+
+  .switch-knob {
+    position: absolute;
+    top: 6px;
+    left: var(--knob-off);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  /* The knob is the child. A compound .switch-track.on.knob-linear never matches it. */
+  .switch-track.on .knob-linear {
+    left: var(--knob-on);
+    transition: left 220ms linear;
+  }
+
+  .switch-track.off .knob-linear {
+    left: var(--knob-off);
+    transition: left 220ms linear;
+  }
+
+  .like-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 10rem;
+    min-height: 2.75rem;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid #eee;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+    transform-origin: center;
+  }
+
+  .like-btn .heart {
+    color: var(--orange);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .like-btn .count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--orange);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .sheet-area {
+    position: relative;
+    height: 90px;
+    overflow: hidden;
+  }
+
+  .sheet {
+    position: absolute;
+    top: 10px;
+    left: 4%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 92%;
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .sheet.linear {
+    transform: translateY(100px);
+  }
+
+  .sheet.linear.show {
+    transform: translateY(0);
+    transition: transform 220ms linear;
+  }
+
+  .sheet .icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sheet-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .sheet-kicker,
+  .sheet-title {
+    margin: 0;
+  }
+
+  .sheet-kicker {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+
+  .sheet-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sheet .badge {
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .sheet-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+
+  .sheet-btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .sheet-btn-spring {
+    border-color: #111;
+    background: #111;
+    color: #fff;
+  }
+
+  .sheet-btn-spring:focus-visible {
+    outline-color: #fff;
+  }
+
+  .jp {
+    margin: 1rem 0 0;
+  }
+
+  .formula,
+  .credit {
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .formula {
+    margin-top: 2rem;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background: #eee;
+    color: var(--ink);
+  }
+
+  .credit {
+    margin-top: 0.75rem;
+  }
+
+  @media (max-width: 599px) {
+    .sheet {
+      left: 0;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) .switch-track,
+    html:not([data-motion="on"]) .switch-track .knob-linear,
+    html:not([data-motion="on"]) .sheet.linear.show {
+      transition: none;
+    }
+  }
+
+  html[data-motion="reduce"] .switch-track,
+  html[data-motion="reduce"] .switch-track .knob-linear,
+  html[data-motion="reduce"] .sheet.linear.show {
+    transition: none;
+  }
+</style>
+</head>
+<body data-page="linear-vs-spring">
+<main>
+  <header class="intro">
+    <p class="kicker">Motion playground</p>
+    <h1>Linear vs spring</h1>
+    <p class="lede">Same look, different physics = 180° different feeling.</p>
+    <p class="lede" lang="ja">見た目は同じ、違うのは<b>物理</b>だけ。</p>
+  </header>
+
+  <section class="study" id="switch" aria-labelledby="switch-title">
+    <header class="lab-head">
+      <p class="lab-brand">ZERO100 // UI MOTION LAB</p>
+      <h2 id="switch-title">01 / SWITCH</h2>
+    </header>
+
+    <article class="card">
+      <p class="label label-gray">LINEAR</p>
+      <button type="button" class="switch-track off" id="switchLinear" aria-pressed="false" aria-label="Linear switch">
+        <span class="switch-knob knob-linear"></span>
+      </button>
+    </article>
+
+    <article class="card">
+      <p class="label">SPRING</p>
+      <button type="button" class="switch-track off" id="switchSpring" aria-pressed="false" aria-label="Spring switch">
+        <span class="switch-knob" id="knobSpring"></span>
+      </button>
+      <p class="jp" lang="ja">見た目は同じ、違うのは<b>物理</b>だけ。</p>
+    </article>
+  </section>
+
+  <section class="study" id="button" aria-labelledby="button-title">
+    <header class="lab-head">
+      <h2 id="button-title">02 / BUTTON</h2>
+    </header>
+
+    <article class="card">
+      <p class="label label-gray">LINEAR</p>
+      <button type="button" class="like-btn" id="likeLinear" aria-label="Like, 2,500">
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="count">2,500</span>
+      </button>
+    </article>
+
+    <article class="card">
+      <p class="label">SPRING</p>
+      <button type="button" class="like-btn" id="likeSpring" aria-label="Like, 2,500">
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="count">2,500</span>
+      </button>
+      <p class="jp" lang="ja">瞬に潰れて戻ると、指に<b>触感</b>が残る。</p>
+    </article>
+  </section>
+
+  <section class="study" id="sheet" aria-labelledby="sheet-title">
+    <header class="lab-head">
+      <h2 id="sheet-title">03 / SHEET</h2>
+    </header>
+
+    <article class="card">
+      <p class="label label-gray">LINEAR</p>
+      <div class="sheet-area">
+        <div class="sheet linear" id="sheetLinear" aria-hidden="true">
+          <div class="icon" aria-hidden="true">✓</div>
+          <div class="sheet-copy">
+            <p class="sheet-kicker">ORDER COMPLETED</p>
+            <p class="sheet-title" lang="ja">決済が完了しました</p>
+          </div>
+          <div class="badge">発送準備中</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn" id="showLinear" aria-controls="sheetLinear">SHOW LINEAR</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <p class="label">SPRING</p>
+      <div class="sheet-area">
+        <div class="sheet" id="sheetSpring" style="transform: translateY(100px)" aria-hidden="true">
+          <div class="icon" aria-hidden="true">✓</div>
+          <div class="sheet-copy">
+            <p class="sheet-kicker">ORDER COMPLETED</p>
+            <p class="sheet-title" lang="ja">決済が完了しました</p>
+          </div>
+          <div class="badge">発送準備中</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn sheet-btn-spring" id="showSpring" aria-controls="sheetSpring">SHOW SPRING</button>
+      </div>
+      <p class="jp" lang="ja">0.09秒の<b>遅れ</b>が、本物の重さになる。</p>
+    </article>
+  </section>
+
+  <p class="formula">m·x'' + c·x' + k(x - x₀) = 0 | Area Conservation: Sx·Sy = 1</p>
+  <p class="credit">ZERO100 motion lab.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var KNOB_OFF = 6;
+  var KNOB_ON = 98;
+  var SHEET_DELAY = 90;
+  var sheetTimer = 0;
+
+  function reduced() {
+    return document.documentElement.getAttribute("data-motion") === "reduce";
+  }
+
+  function springAnimate(opts) {
+    var x = opts.from;
+    var v = 0;
+    var target = opts.to;
+    var stiffness = opts.stiffness == null ? 400 : opts.stiffness;
+    var damping = opts.damping == null ? 15 : opts.damping;
+    var mass = opts.mass == null ? 1 : opts.mass;
+    var token = {};
+    if (opts.owner) opts.owner._spring = token;
+    var last = performance.now();
+
+    function tick(now) {
+      if (opts.owner && opts.owner._spring !== token) return;
+      var dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      var force = -stiffness * (x - target) - damping * v;
+      var a = force / mass;
+      v += a * dt;
+      x += v * dt;
+      opts.onUpdate(x, v);
+      if (Math.abs(x - target) < 0.1 && Math.abs(v) < 0.1) {
+        opts.onUpdate(target, 0);
+        if (opts.onDone) opts.onDone();
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  function setPressed(el, on) {
+    el.classList.toggle("on", on);
+    el.classList.toggle("off", !on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  function toggleLinear(el) {
+    setPressed(el, el.getAttribute("aria-pressed") !== "true");
+  }
+
+  function toggleSpring(el) {
+    var on = el.getAttribute("aria-pressed") !== "true";
+    var knob = document.getElementById("knobSpring");
+    setPressed(el, on);
+    var end = on ? KNOB_ON : KNOB_OFF;
+    var start = typeof knob._x === "number" ? knob._x : KNOB_OFF;
+    if (reduced()) {
+      knob._spring = {};
+      knob._x = end;
+      knob.style.left = end + "px";
+      knob.style.transform = "none";
+      return;
+    }
+    springAnimate({
+      owner: knob,
+      from: start,
+      to: end,
+      stiffness: 600,
+      damping: 14,
+      mass: 1,
+      onUpdate: function (x, v) {
+        knob._x = x;
+        knob.style.left = x + "px";
+        var squash = Math.min(Math.abs(v) / 5500, 0.3);
+        knob.style.transform = "scaleX(" + (1 + squash) + ") scaleY(" + (1 - squash * 0.5) + ")";
+      },
+      onDone: function () {
+        knob._x = end;
+        knob.style.left = end + "px";
+        knob.style.transform = "scaleX(1) scaleY(1)";
+      }
+    });
+  }
+
+  function bumpCount(btn) {
+    var count = btn.querySelector(".count");
+    var val = parseInt(count.textContent.replace(/,/g, ""), 10) + 1;
+    var text = val.toLocaleString("en-US");
+    count.textContent = text;
+    btn.setAttribute("aria-label", "Like, " + text);
+  }
+
+  function likeLinear(btn) {
+    bumpCount(btn);
+  }
+
+  function applyButtonScale(btn, p) {
+    var scaleX;
+    if (p < 0.5) {
+      var press = Math.sin(p * Math.PI) * 0.3;
+      scaleX = 1 - press;
+    } else {
+      var overshoot = (p - 0.5) * 0.6;
+      scaleX = 1 + overshoot * 0.2;
+    }
+    if (scaleX < 0.4) scaleX = 0.4;
+    var scaleY = 1 / scaleX;
+    btn.style.transform = "scaleX(" + scaleX + ") scaleY(" + scaleY + ")";
+  }
+
+  function spawnParticles(btn) {
+    var i;
+    for (i = 0; i < 6; i++) {
+      var particle = document.createElement("span");
+      particle.className = "particle";
+      particle.setAttribute("aria-hidden", "true");
+      btn.appendChild(particle);
+      var ang = Math.random() * Math.PI - Math.PI / 2;
+      var dist = 30 + Math.random() * 30;
+      var dx = Math.cos(ang) * dist;
+      var dy = Math.sin(ang) * dist;
+      particle.style.left = "50%";
+      particle.style.top = "50%";
+      particle.style.opacity = "1";
+      if (typeof particle.animate !== "function") {
+        particle.remove();
+        continue;
+      }
+      (function (node) {
+        var anim = node.animate([
+          { transform: "translate(-50%, -50%)", opacity: 1 },
+          { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))", opacity: 0 }
+        ], {
+          duration: 400 + Math.random() * 200,
+          easing: "cubic-bezier(.2, .8, .3, 1)",
+          fill: "forwards"
+        });
+        anim.onfinish = function () { node.remove(); };
+      })(particle);
+    }
+  }
+
+  function likeSpring(btn) {
+    bumpCount(btn);
+    if (reduced()) {
+      btn._spring = {};
+      btn.style.transform = "none";
+      return;
+    }
+    springAnimate({
+      owner: btn,
+      from: 0,
+      to: 1,
+      stiffness: 500,
+      damping: 12,
+      mass: 1,
+      onUpdate: function (p) {
+        applyButtonScale(btn, p);
+      },
+      onDone: function () {
+        btn.style.transform = "scale(1)";
+        spawnParticles(btn);
+      }
+    });
+  }
+
+  function showLinearSheet() {
+    var sheet = document.getElementById("sheetLinear");
+    sheet.classList.remove("show");
+    void sheet.offsetWidth;
+    sheet.classList.add("show");
+    sheet.removeAttribute("aria-hidden");
+  }
+
+  function showSpringSheet() {
+    var sheet = document.getElementById("sheetSpring");
+    window.clearTimeout(sheetTimer);
+    sheet._spring = {};
+    if (reduced()) {
+      sheet.style.transform = "translateY(0px)";
+      sheet.removeAttribute("aria-hidden");
+      return;
+    }
+    sheet.style.transform = "translateY(100px)";
+    sheet.setAttribute("aria-hidden", "true");
+    sheetTimer = window.setTimeout(function () {
+      sheet.removeAttribute("aria-hidden");
+      springAnimate({
+        owner: sheet,
+        from: 100,
+        to: 0,
+        stiffness: 350,
+        damping: 22,
+        mass: 1.2,
+        onUpdate: function (x) {
+          sheet.style.transform = "translateY(" + x + "px)";
+        }
+      });
+    }, SHEET_DELAY);
+  }
+
+  document.getElementById("switchLinear").addEventListener("click", function () {
+    toggleLinear(this);
+  });
+  document.getElementById("switchSpring").addEventListener("click", function () {
+    toggleSpring(this);
+  });
+  document.getElementById("likeLinear").addEventListener("click", function () {
+    likeLinear(this);
+  });
+  document.getElementById("likeSpring").addEventListener("click", function () {
+    likeSpring(this);
+  });
+  document.getElementById("showLinear").addEventListener("click", showLinearSheet);
+  document.getElementById("showSpring").addEventListener("click", showSpringSheet);
+})();
+</script>
+<script src="shared/site-header.js?v=55" defer></script>
+</body>
+</html>
