@@ -18,7 +18,8 @@
         { id: 'gallery', label: 'All studies', href: 'index.html' },
         { id: 'material-you-slider', label: 'Material You', href: 'material-you-slider.html' },
         { id: 'floating-input', label: 'Floating input', href: 'floating-input.html' },
-        { id: 'eight-words', label: 'Eight words', href: 'eight-words.html' }
+        { id: 'eight-words', label: 'Eight words', href: 'eight-words.html' },
+        { id: 'continuous-transition', label: 'Continuous transition', href: 'continuous-transition.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
