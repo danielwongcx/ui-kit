@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make it fast · ui-kit</title>
+<meta name="description" content="Thirty-one speed rules in five groups, plus a copyable master prompt.">
+<meta name="theme-color" content="#f3f0e8">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --card: #fbfaf5;
+    --code: #241f1c;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  ::selection { background: #e4efe9; color: var(--ink); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .shell {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+  [id] { scroll-margin-top: 4.5rem; }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+    max-width: 18ch;
+  }
+  @media (min-width: 1024px) { h1 { font-size: 3.25rem; } }
+  .shell > p, article p, article li {
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+  .lede { margin-top: 0.75rem; }
+  .credit { margin-top: 0.75rem; font-size: 0.75rem; color: var(--muted); }
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pills a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pills a:hover { background: rgba(28, 25, 22, 0.05); }
+  article { max-width: 65ch; margin-top: 3rem; }
+  @media (min-width: 600px) {
+    article {
+      max-width: calc(65ch + 2rem);
+      padding: 1.5rem 1rem;
+      background: var(--card);
+      border-radius: 1rem;
+    }
+  }
+  .range {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  h2 {
+    margin-top: 0.35rem;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.02rem;
+    font-weight: 700;
+  }
+  ol { list-style: none; margin: 1rem 0 0; padding: 0; }
+  li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--line);
+  }
+  li::before {
+    content: counter(rule);
+    counter-increment: rule;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.875em;
+  }
+  .copy {
+    min-height: 2.75rem;
+    margin-top: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .copy.is-done { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+  .copy.is-fail { background: #8c2f2a; border-color: #8c2f2a; color: var(--primary-ink); }
+  pre {
+    width: 100%;
+    max-width: 65ch;
+    margin: 1rem 0 0;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: var(--code);
+    color: #f3f0e8;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body data-page="performance-checklist">
+<main class="shell">
+  <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Handbook · 31 rules</p>
+  <h1>Make it fast</h1>
+  <p class="lede">Five groups stay apart, from perceived speed to the last mile.</p>
+  <p class="credit">@breakingbreach</p>
+  <nav class="pills" aria-label="Sections">
+    <a href="#speed">Perceived speed</a>
+    <a href="#network">Network</a>
+    <a href="#realtime">Real-time</a>
+    <a href="#backend">Backend</a>
+    <a href="#mile">Last mile</a>
+    <a href="#prompt">Prompt</a>
+  </nav>
+
+    <article id="speed">
+      <p class="range">1–5</p>
+      <h2>Frontend perceived speed</h2>
+      <ol style="counter-reset: rule 0">
+        <li><span>Add skeleton loading screens — not just a spinning circle on desktop + mobile</span></li>
+        <li><span>Serve images in WebP or AVIF — http://photo.png vs http://photo.webp — same look, lighter file</span></li>
+        <li><span>Prevent duplicate API calls — Header, Profile, Sidebar all calling GET /user — make it 1 shared request</span></li>
+        <li><span>Debounce search and autocomplete — Wait for PAUSE in keystrokes, don&#x27;t call on every keystroke</span></li>
+        <li><span>Paginate API results — Don&#x27;t load 25k rows at once — Page 1, 2, 3...</span></li>
+      </ol>
+    </article>
+
+    <article id="network">
+      <p class="range">6–12</p>
+      <h2>Network &amp; delivery</h2>
+      <ol style="counter-reset: rule 5">
+        <li><span>Serve static files through a CDN — Origin -&gt; Edge near you</span></li>
+        <li><span>Move slow tasks to a background job queue — Export PDF, Emails, Resize — Put in Job Queue + Worker, show &quot;Export queued&quot;</span></li>
+        <li><span>Fix N+1 queries — 100 posts = 100 queries? -&gt; Make it 1 batched query</span></li>
+        <li><span>Enable Brotli or Gzip compression — Server -&gt; Browser, smaller payload</span></li>
+        <li><span>Cache frequently accessed data with Redis — GET popular items -&gt; Redis cache, skip DB</span></li>
+        <li><span>Remove unused dependencies — router, ui-kit, charts, forms, icons, old-polyfills — they all inflate http://bundle.js</span></li>
+        <li><span>Set timeouts for external API calls — Checkout &gt; Shipping Rates &gt; External API — Add 2.5s limit + Retry</span></li>
+      </ol>
+    </article>
+
+    <article id="realtime">
+      <p class="range">13–16</p>
+      <h2>AI &amp; real-time UX</h2>
+      <ol style="counter-reset: rule 12">
+        <li><span>Stream AI responses token by token — Don&#x27;t wait for full answer, show Streaming...</span></li>
+        <li><span>Update the UI before the server responds — Optimistic UI — Heart 128 -&gt; 129 instantly, show &quot;Saving...&quot; in background</span></li>
+        <li><span>Lazy-load images below the screen — Only load what is in SCREEN viewport, rest = load zone</span></li>
+        <li><span>Run independent requests in parallel — /user, /orders, /recs — not one after another — http://Promise.all()</span></li>
+      </ol>
+    </article>
+
+    <article id="backend">
+      <p class="range">17–26</p>
+      <h2>Database &amp; backend</h2>
+      <ol style="counter-reset: rule 16">
+        <li><span>Add database indexes for common queries — WHERE email = mia@example.com — Checks every row -&gt; Add INDEX (a-d, e-k, l-n...)</span></li>
+        <li><span>Trace slow backend requests with OpenTelemetry — TRACE GET /checkout -&gt; request, auth, http://db.query, inventory API, render — Find slowest span</span></li>
+        <li><span>Place server close to the database — Same AWS region, not Region A -&gt; Region B</span></li>
+        <li><span>Render pages on the server or at build time — Server or Build -&gt; Content first, not waiting for JS</span></li>
+        <li><span>Load third-party scripts after the page — Chat widget, Analytics, Ads — Don&#x27;t block page load</span></li>
+        <li><span>Split JavaScript by page — http://app.js -&gt; http://home.js, http://cart.js, http://profile.js, http://settings.js — Only load what you need</span></li>
+        <li><span>Virtualize long lists — 10,000 items -&gt; Only visible rows render in viewport</span></li>
+        <li><span>Select only the columns you need — SELECT name, avatar not SELECT * — USERS TABLE id, name, avatar, email, address, history</span></li>
+        <li><span>Use database connection pooling — Pool: 4 connections, not new connection per request</span></li>
+        <li><span>Prevent unnecessary re-renders — Shop: Only badge updates when you add, not whole page</span></li>
+      </ol>
+    </article>
+
+    <article id="mile">
+      <p class="range">27–31</p>
+      <h2>Infrastructure &amp; final mile</h2>
+      <ol style="counter-reset: rule 26">
+        <li><span>Enable browser caching for static files — http://logo.svg, http://app.js, http://styles.css -&gt; BROWSER CACHE still valid</span></li>
+        <li><span>Load-balance traffic across multiple app instances — Load balancer -&gt; App1, App2, App3 — Skip unhealthy</span></li>
+        <li><span>Self-host fonts and limit font weights — Font host -&gt; Your domain — Only 400 + 700, not 6 weights</span></li>
+        <li><span>Track real-user speed with performance monitoring — Wi-Fi, 5G, 4G, 3G — Real-user speed chart: good / needs work / poor</span></li>
+        <li><span>Test on slow phones and networks — TEST SETUP: CPU slowed down, Network Slow 3G</span></li>
+      </ol>
+    </article>
+  <article id="prompt">
+    <p class="range">Prompt</p>
+    <h2>Master prompt</h2>
+    <p>Copy the performance prompt. It checks a codebase against the 31 rules.</p>
+    <button type="button" class="copy" id="copy-prompt">Copy prompt</button>
+    <pre id="prompt-text">You are a Staff Performance Engineer. Your vibe-coded app &quot;Trailmate&quot; is slow and losing users. You must implement all 31 performance optimizations. Block launch if any fail.
+
+PERFORMANCE RULESET 31/31 - MAKE IT FAST
+
+[PHASE 1 - PERCEIVED PERFORMANCE]
+1. Skeleton loaders: Replace all `Loading...` spinners with skeleton UI components for lists, cards, phones. Create &lt;SkeletonCard/&gt; component.
+2. Image optimization: Find all.png/.jpg imports. Convert to WebP/AVIF using sharp. Use &lt;picture&gt; with srcset. Keep same visual quality, &lt;50% file size.
+3. Prevent duplicate fetches: Implement SWR/React-Query. If Header, Profile, Sidebar all need GET /user, use one shared cache key &#x27;user&#x27;. Deduplicate.
+4. Debounce: For all search inputs: wait 300ms after last keystroke before API call. Show PAUSE indicator. Use useDebounce().
+5. Pagination: For any list API returning &gt;50 items, enforce ?page=1&amp;limit=20. Add pagination UI.
+
+[PHASE 2 - NETWORK]
+6. CDN: Move all /static, /images to CDN. Set CDN_URL env var. Use CloudFront / Cloudflare.
+7. Background jobs: Any task &gt;500ms (Email, PDF Export, Image Resize) -&gt; Push to Job Queue (BullMQ / Inngest). Return 202 &quot;Queued&quot; immediately. Worker processes async.
+8. Fix N+1: Audit all Prisma/ORM queries. If you see loop with `findById`, replace with `findMany where id in (...)` or include. 1 batched query only.
+9. Compression: Enable Brotli + Gzip on server: app.use(compression()). Ensure Content-Encoding header.
+10. Redis caching: For GET /popular-items or frequent reads: Check Redis first: `GET cache:popular`. If miss, query DB then SET with TTL 60s.
+11. Bundle size: Run `npm run analyze`. Remove unused deps: router, ui-kit, charts not used. Drop old-polyfills. Target bundle.js &lt;200kb.
+12. Timeouts: All fetch(externalApi) must have AbortController with timeout 2500ms. If timeout, show &quot;Rates unavailable - Retry&quot; and allow retry.
+
+[PHASE 3 - REALTIME UX]
+13. Stream AI: For LLM endpoints: Use streaming. `res.write(chunk)` token-by-token. Frontend renders as it arrives. No waiting for full response.
+14. Optimistic UI: On like button click: Increment 128-&gt;129 instantly in UI. Then POST /like. If fails, rollback. Show &quot;Saving...&quot; badge.
+15. Lazy-load: All images below fold: Add loading=&quot;lazy&quot; + IntersectionObserver. Only load when in load zone.
+16. Parallel requests: Replace sequential `await a; await b; await c;` with `await Promise.all([a,b,c])` for independent calls (/user, /orders, /recs).
+
+[PHASE 4 - BACKEND]
+17. Add DB indexes: For every WHERE email, WHERE user_id, ORDER BY: CREATE INDEX. Log slow queries &gt;100ms.
+18. Tracing: Install OpenTelemetry. Create trace for GET /checkout with spans: auth, db.query, inventory API, render. Export to Jaeger/Honeycomb. Find slowest span.
+19. Colocation: App server and Database must be in SAME AWS REGION. Check env var. If not, warn and recommend moving.
+20. SSR/SSG: Convert content pages (Trail guide etc) to Server-Side Rendered or Static at Build time. Content first, no &quot;waiting for JS&quot;.
+21. Third-party defer: All chat widget, analytics, ads scripts: Add `defer` or load `afterLoad` event. Must not block LCP.
+22. Code splitting: Split app.js into route-based chunks: home.js, cart.js, profile.js. Use dynamic import() / React.lazy.
+23. Virtualize: For lists &gt;100 rows: Use react-window / virtual-list. Only visible rows render in viewport.
+24. Select columns: Replace `SELECT *` / `findMany()` with `select: {name, avatar}`. Only query columns used in UI.
+25. Connection pooling: Use pg Pool or Prisma pool size 4-10. Reuse connections. Don&#x27;t open new per request.
+26. Prevent re-renders: Memoize components. Shop page: When adding item, only badge should update, not entire grid. Use React.memo, useMemo.
+
+[PHASE 5 - INFRA]
+27. Browser cache: Set Cache-Control: `public, max-age=31536000, immutable` for static files (logo.svg, app.js, styles.css). Browser reuses.
+28. Load balancing: Setup Load Balancer in front of App1, App2, App3. Health check /health. Route only to healthy.
+29. Self-host fonts: Download fonts from Google. Host on your domain. Only include weights 400 and 700. Add font-display: swap.
+30. RUM monitoring: Install Vercel Speed Insights / Web Vitals. Track real-user speed segmented by Wi-Fi / 5G / 4G / 3G. Alert if LCP &gt;2.5s.
+31. Test slow: Run Lighthouse with throttling: CPU 4x slowdown, Network Slow 3G. Your app must still be usable.
+
+OUTPUT:
+- Generate file `PERFORMANCE_REPORT.md` with 31/31 PASS/FAIL, bundle size before/after, LCP improvement, DB query count.
+- If any FAIL, auto-fix the code now.
+- Do NOT say &quot;it&#x27;s fast enough&quot;. Measure and prove with metrics.
+Now audit my codebase and implement all 31 fixes.</pre>
+  </article>
+</main>
+<p class="sr" id="copy-status" role="status"></p>
+<script>
+(function () {
+  var button = document.getElementById("copy-prompt");
+  var node = document.getElementById("prompt-text");
+  var status = document.getElementById("copy-status");
+  var idle = button.textContent;
+  var timer = 0;
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve(); else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+  button.addEventListener("click", function () {
+    var text = node.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    window.clearTimeout(timer);
+    copyText(text).then(function () {
+      button.textContent = "Copied";
+      button.classList.add("is-done");
+      button.classList.remove("is-fail");
+      status.textContent = "Copied the prompt.";
+      timer = window.setTimeout(reset, 1600);
+    }, function () {
+      button.textContent = "Failed";
+      button.classList.add("is-fail");
+      status.textContent = "Could not copy the prompt.";
+      timer = window.setTimeout(reset, 1600);
+    });
+  });
+  function reset() {
+    button.textContent = idle;
+    button.classList.remove("is-done", "is-fail");
+  }
+})();
+</script>
+<script src="shared/site-header.js?v=56" defer></script>
+</body>
+</html>

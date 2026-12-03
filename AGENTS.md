@@ -7,6 +7,11 @@ Rules for AI agents editing this repository.
 Multi-page **static** UI kit published on GitHub Pages from the `main` branch root:
 
 - Gallery: https://danielwongcx.github.io/ui-kit/ (`index.html`, mirrored by `ui-combo.html`) — Digits · Buttons · Cards · Nested radius · Palettes · Off-white (`#off-white`, nine tinted page surfaces, click a hex to copy) · Brand ≠ Primary (`#brand-primary`, brand color is not the product primary) · Select · Glow border · Folder · Spacing · Hierarchy · Color combos · Transition keywords (`#transition-keywords`, awe0 page-transition and text-motion terms) · Background keywords (`#background-keywords`, awe0 background-effect terms) · Nudging notifications (`#nudging-notifications`, Android-style stack nudge, pure CSS `:has()`) · Prompting UI (`#prompting-ui`, icon size equals line-height, and better-button prompts) · Design tokens (`#design-tokens`, primitive → semantic token study) · iPhone polish (`#iphone-polish`, six ON/OFF polish rules with exact px) · iOS habits (`#ios-habits`, ten ON/OFF interaction habits: skeleton loaders, optimistic UI, tabular numbers, squircle corners, swipe to dismiss, shared-element transition, one-time-code, undo, balanced line breaks, blur placeholders) · Premium composer (`#premium-composer`, four layers and five states: focus ring, in-place upload pills, `field-sizing: content`, sticky toolbar, one send/stop node) · Interface as world (`#app-as-world`, eight fictional app studies of huashu-design 3.4: interface is the world, signature object, time has a shape, one semantic palette, content is the lead, AI lands on the object, roles carry state, accessibility sets the form); keep index unchanged when adding other pages. `index.html` and `ui-combo.html` stay byte-identical, including Color combos. Hierarchy (`#hierarchy`) owns visual rank, including the harbour ladder. Spacing links there and stays on the scale.
+- Material You slider: https://danielwongcx.github.io/ui-kit/material-you-slider.html (`material-you-slider.html`) — Gallery. One custom property `--v` runs the active track, the 6px gap, the inactive track and its stop, and the 4×44px handle. Hold narrows the handle to a 2px core plus a 2px border. `prefers-reduced-motion` and `?reduce=1` skip the 150ms change; `?motion=1` plays unless `?reduce=1` is also set. No build step.
+- Floating input: https://danielwongcx.github.io/ui-kit/floating-input.html (`floating-input.html`) — Gallery. Google's filled field, CSS only: the label translates up 18px and shrinks to 12px, and a 2px line scales from the center or from the left. The label stays up after typing. `prefers-reduced-motion` and `?reduce=1` skip the motion; `?motion=1` plays unless `?reduce=1` is also set. No build step.
+- Eight words: https://danielwongcx.github.io/ui-kit/eight-words.html (`eight-words.html`) — Gallery. Eight live studies from @ux.amish: hierarchy, proximity, optical alignment, tabular numbers, skeleton, empty state, optimistic UI, and progressive disclosure. Copy copies each prompt, the cheat sheet, and the make-it-pop-fixer text. `prefers-reduced-motion` and `?reduce=1` skip the pulse, the press, and the price fade; `?motion=1` plays unless `?reduce=1` is also set. No build step.
+- Launch checklist: https://danielwongcx.github.io/ui-kit/launch-checklist.html (`launch-checklist.html`) — Guides. Thirty-five launch rules in seven groups, plus the lawyer-review note. Copy copies the launch-safe master prompt. Discreet credit to @breakingbreach. No build step.
+- Performance checklist: https://danielwongcx.github.io/ui-kit/performance-checklist.html (`performance-checklist.html`) — Guides. Thirty-one speed rules in five groups. Copy copies the performance master prompt. Discreet credit to @breakingbreach. No build step.
 - Digest: https://danielwongcx.github.io/ui-kit/digest.html
 - Taste: https://danielwongcx.github.io/ui-kit/taste.html (`taste.html`) — motion / app-data / buttons+ / states / forms / cards+ patterns from taste-skill study
 - Refactor UI: https://danielwongcx.github.io/ui-kit/refactor-ui.html (`refactor-ui.html`) — Guides. Interactive handbook of the Refactoring UI framework: nine parts, short original lessons, and live before/after demos. Inspired by Adam Wathan and Steve Schoger; not the book.
@@ -78,6 +83,13 @@ Page links live **ONLY** in `shared/site-header.js` → `PAGE_LINKS`.
 
 Top-level, in order: Gallery, Taste, Digest, Guides, Motion, Stages.
 
+**Gallery** (desktop dropdown, mobile group):
+
+- All studies → `index.html`
+- Material You → `material-you-slider.html`
+- Floating input → `floating-input.html`
+- Eight words → `eight-words.html`
+
 **Guides** (desktop two-column flyout, mobile group). `group` splits the children:
 
 Handbooks:
@@ -98,6 +110,8 @@ Handbooks:
 - Product fonts → `product-fonts.html`
 - 60-30-10 → `color-60-30-10.html`
 - Continuity → `continuity-ui.html`
+- Launch checklist → `launch-checklist.html`
+- Performance checklist → `performance-checklist.html`
 
 Notes:
 

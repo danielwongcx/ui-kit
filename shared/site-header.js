@@ -11,7 +11,16 @@
   'use strict';
 
   var PAGE_LINKS = [
-    { id: 'gallery', label: 'Gallery', href: 'index.html' },
+    {
+      id: 'gallery',
+      label: 'Gallery',
+      children: [
+        { id: 'gallery', label: 'All studies', href: 'index.html' },
+        { id: 'material-you-slider', label: 'Material You', href: 'material-you-slider.html' },
+        { id: 'floating-input', label: 'Floating input', href: 'floating-input.html' },
+        { id: 'eight-words', label: 'Eight words', href: 'eight-words.html' }
+      ]
+    },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
     { id: 'digest', label: 'Digest', href: 'digest.html' },
     {
@@ -34,6 +43,8 @@
         { id: 'product-fonts', label: 'Product fonts', href: 'product-fonts.html', group: 'Handbooks' },
         { id: 'color-60-30-10', label: '60-30-10', href: 'color-60-30-10.html', group: 'Handbooks' },
         { id: 'continuity-ui', label: 'Continuity', href: 'continuity-ui.html', group: 'Handbooks' },
+        { id: 'launch-checklist', label: 'Launch checklist', href: 'launch-checklist.html', group: 'Handbooks' },
+        { id: 'performance-checklist', label: 'Performance checklist', href: 'performance-checklist.html', group: 'Handbooks' },
         { id: 'one-prompt', label: 'One prompt', href: 'one-prompt.html', group: 'Notes' },
         { id: 'motion-studio', label: 'Motion studio', href: 'motion-studio.html', group: 'Notes' },
         { id: 'fix-life', label: 'Fix your life', href: 'fix-life.html', group: 'Notes' },
