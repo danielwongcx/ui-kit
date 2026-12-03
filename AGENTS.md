@@ -10,6 +10,7 @@ Multi-page **static** UI kit published on GitHub Pages from the `main` branch ro
 - Material You slider: https://danielwongcx.github.io/ui-kit/material-you-slider.html (`material-you-slider.html`) — Gallery. One custom property `--v` runs the active track, the 6px gap, the inactive track and its stop, and the 4×44px handle. Hold narrows the handle to a 2px core plus a 2px border. `prefers-reduced-motion` and `?reduce=1` skip the 150ms change; `?motion=1` plays unless `?reduce=1` is also set. No build step.
 - Floating input: https://danielwongcx.github.io/ui-kit/floating-input.html (`floating-input.html`) — Gallery. Google's filled field, CSS only: the label translates up 18px and shrinks to 12px, and a 2px line scales from the center or from the left. The label stays up after typing. `prefers-reduced-motion` and `?reduce=1` skip the motion; `?motion=1` plays unless `?reduce=1` is also set. No build step.
 - Eight words: https://danielwongcx.github.io/ui-kit/eight-words.html (`eight-words.html`) — Gallery. Eight live studies from @ux.amish: hierarchy, proximity, optical alignment, tabular numbers, skeleton, empty state, optimistic UI, and progressive disclosure. Copy copies each prompt, the cheat sheet, and the make-it-pop-fixer text. `prefers-reduced-motion` and `?reduce=1` skip the pulse, the press, and the price fade; `?motion=1` plays unless `?reduce=1` is also set. No build step.
+- Continuous transition: https://danielwongcx.github.io/ui-kit/continuous-transition.html (`continuous-transition.html`) — Gallery. Shelf, one listening library, runs the eight continuous-transition patterns from 雷电芽衣 (@ZacharyZhang), expanding 枯白 (@Kubai087) tip 015: page, card, mini player, search, chart, menu, tab pill, and list reflow. Shared elements move with FLIP on transform and opacity. Pull follows the pointer and the card scales to 0.82. `prefers-reduced-motion` and `?reduce=1` snap; `?motion=1` plays unless `?reduce=1` is also set. No build step.
 - Launch checklist: https://danielwongcx.github.io/ui-kit/launch-checklist.html (`launch-checklist.html`) — Guides. Thirty-five launch rules in seven groups, plus the lawyer-review note. Copy copies the launch-safe master prompt. Discreet credit to @breakingbreach. No build step.
 - Performance checklist: https://danielwongcx.github.io/ui-kit/performance-checklist.html (`performance-checklist.html`) — Guides. Thirty-one speed rules in five groups. Copy copies the performance master prompt. Discreet credit to @breakingbreach. No build step.
 - Digest: https://danielwongcx.github.io/ui-kit/digest.html
@@ -89,6 +90,7 @@ Top-level, in order: Gallery, Taste, Digest, Guides, Motion, Stages.
 - Material You → `material-you-slider.html`
 - Floating input → `floating-input.html`
 - Eight words → `eight-words.html`
+- Continuous transition → `continuous-transition.html`
 
 **Guides** (desktop two-column flyout, mobile group). `group` splits the children:
 
