@@ -19,7 +19,9 @@
         { id: 'material-you-slider', label: 'Material You', href: 'material-you-slider.html' },
         { id: 'floating-input', label: 'Floating input', href: 'floating-input.html' },
         { id: 'eight-words', label: 'Eight words', href: 'eight-words.html' },
-        { id: 'continuous-transition', label: 'Continuous transition', href: 'continuous-transition.html' }
+        { id: 'continuous-transition', label: 'Continuous transition', href: 'continuous-transition.html' },
+        { id: 'kid-learning', label: 'Kid learning', href: 'kid-learning.html' },
+        { id: 'kid-learning-libs', label: 'Kid learning (libraries)', href: 'kid-learning-libs.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
