@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid glass · ui-kit</title>
+<meta name="description" content="A canvas displacement map and an SVG feDisplacementMap bend the picture at the glass. Drag the card. Scale 60 and power 2 are the demo.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /* Page chrome is warm paper. #fff is not a page or stage fill.
+     The glass wash is the material. Taught glass sizes stay in px. */
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --card: #fbfaf5;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p { margin: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+
+  .shell p,
+  .shell li,
+  .notes article {
+    max-width: 65ch;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede { margin-top: 0.75rem; line-height: 1.6; }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  html[data-motion="on"] .pills a,
+  html[data-motion="on"] .seg button {
+    transition: background 150ms linear, border-color 150ms linear, color 150ms linear;
+  }
+
+  .pills a:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .tune-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tune-row::-webkit-scrollbar { display: none; }
+
+  .seg {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .seg-label {
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .seg button {
+    flex: 0 0 auto;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .seg button:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .seg button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .seg button[aria-checked="true"]:hover { background: var(--primary); }
+
+  .status {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* Bounded stage so notes below stay in the page scroll. */
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 56rem;
+    height: min(32rem, 70dvh);
+    min-height: 20rem;
+    margin-top: 1rem;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    box-shadow: inset 0 0 0 1px rgba(28, 25, 22, 0.16);
+    touch-action: auto;
+  }
+
+  .bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bands {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      #f6d7b0 0 22%,
+      #f4efe4 22% 50%,
+      #cfe3d4 50% 74%,
+      #f3c1b8 74% 100%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px rgba(28, 25, 22, 0.35);
+  }
+
+  .o1 {
+    width: 9rem;
+    height: 9rem;
+    left: 8%;
+    top: 12%;
+    background: #f0a05a;
+  }
+
+  .o2 {
+    width: 7rem;
+    height: 7rem;
+    left: 34%;
+    bottom: 14%;
+    background: #d7b0e0;
+  }
+
+  .o3 {
+    width: 8rem;
+    height: 8rem;
+    right: 12%;
+    bottom: 12%;
+    background: #8fd0c2;
+  }
+
+  .word {
+    position: absolute;
+    left: 6%;
+    bottom: 8%;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.04rem;
+  }
+
+  .word span {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.12rem;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 800px) {
+    .word { font-size: 6rem; }
+    .word span { font-size: 1.25rem; }
+  }
+
+  .ticket {
+    position: absolute;
+    top: 8%;
+    right: 5%;
+    width: 7.5rem;
+    margin: 0;
+    padding: 0.75rem;
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 1px rgba(28, 25, 22, 0.22);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.04rem;
+  }
+
+  .hatch {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 26%;
+    background: repeating-linear-gradient(
+      -32deg,
+      transparent 0 10px,
+      rgba(28, 25, 22, 0.4) 10px 12px
+    );
+  }
+
+  .grid {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(28, 25, 22, 0.78) 0 2px, transparent 2px 12px),
+      repeating-linear-gradient(0deg, rgba(28, 25, 22, 0.45) 0 2px, transparent 2px 12px);
+  }
+
+  .spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% + 6.25rem);
+    width: 6px;
+    background: var(--ink);
+  }
+
+  /* Taught specimen: 320×180, radius 32px, blur 2px, white wash.
+     The words sit above the filter so they stay readable. */
+  .glass {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    width: 320px;
+    height: 180px;
+    border-radius: 32px;
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .glass-lens {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    filter: url(#liquid);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    touch-action: none;
+  }
+
+  html[data-motion="reduce"] .glass-lens { filter: none; }
+
+  .glass-name {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08rem;
+    line-height: 1.2;
+    color: var(--ink);
+    text-shadow:
+      0 0 0.25rem rgba(244, 239, 228, 0.95),
+      0 1px 0 rgba(244, 239, 228, 0.95);
+  }
+
+  .glass.is-dragging { cursor: grabbing; }
+
+  .filter-svg {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .map-canvas { display: none; }
+
+  .notes {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .notes h2 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.02rem;
+    font-weight: 700;
+  }
+
+  .notes p,
+  .notes li {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .notes ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .key {
+    max-width: 65ch;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    border-radius: 0.75rem;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .key code { font: inherit; font-size: inherit; }
+</style>
+</head>
+<body data-page="liquid-glass">
+<main class="shell">
+  <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Gallery</p>
+  <h1>Liquid glass</h1>
+  <p class="lede">Drag the card. The picture bends. A 2px blur does not do that on its own.</p>
+
+  <nav class="pills" aria-label="On this page">
+    <a href="#stage">Stage</a>
+    <a href="#tune">Tune</a>
+    <a href="#map">Map</a>
+    <a href="#strength">Scale</a>
+    <a href="#bend">Filter</a>
+  </nav>
+
+  <div class="tune-row" id="tune">
+    <div class="seg" role="radiogroup" aria-labelledby="scale-label">
+      <span class="seg-label" id="scale-label">Scale</span>
+      <button type="button" role="radio" data-scale="20" aria-checked="false">20</button>
+      <button type="button" role="radio" data-scale="60" aria-checked="true">60</button>
+      <button type="button" role="radio" data-scale="80" aria-checked="false">80</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-labelledby="power-label">
+      <span class="seg-label" id="power-label">Edge</span>
+      <button type="button" role="radio" data-power="2" aria-checked="true">2</button>
+      <button type="button" role="radio" data-power="3" aria-checked="false">3</button>
+    </div>
+  </div>
+  <p class="status" id="tune-status" aria-live="polite">Scale 60. Edge power 2.</p>
+
+  <div class="scene" id="stage" role="region" aria-label="Refraction stage">
+    <div class="bg" aria-hidden="true">
+      <div class="bands"></div>
+      <div class="hatch"></div>
+      <div class="grid"></div>
+      <div class="spine"></div>
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+      <p class="word">Halo<span>window</span></p>
+      <p class="ticket">APRICOT 12<br>FIG 48<br>PLUM 7</p>
+    </div>
+    <div class="glass" id="glass" tabindex="0" role="group" aria-label="Liquid glass. Drag to move it. Arrow keys nudge it.">
+      <span class="glass-lens" aria-hidden="true"></span>
+      <span class="glass-name">LIQUID GLASS</span>
+    </div>
+  </div>
+
+  <div class="notes">
+    <article id="map">
+      <h2>Map</h2>
+      <p>The canvas creates a displacement map. The red channel is the shift in X. The green channel is the shift in Y. Gray, the value 128, is no shift. Color in those channels pushes pixels outward.</p>
+      <p>This map is strongest near the middle and falls back to gray at a radius of 160, so the rim of the lens is quiet and the picture inside bows out. The single center pixel is gray only because it has no direction.</p>
+      <p class="key"><code>img.data[i] = 128 + shiftX</code></p>
+    </article>
+    <article id="strength">
+      <h2>Scale</h2>
+      <p><code>feDisplacementMap scale="60"</code> is the strength. Change it to 20 for a subtle glass, or to 100 for a hard magnifying lens. This page defaults to 60. The same number is baked into the map, then written on the filter.</p>
+      <p class="key"><code>feDisplacementMap scale="60" xChannelSelector="R" yChannelSelector="G"</code></p>
+    </article>
+    <article id="bend">
+      <h2>Filter</h2>
+      <p><code>filter: url(#liquid)</code> bends the pixels behind the card. The card also wears <code>backdrop-filter: blur(2px)</code> and a white wash at 12% opacity. The words sit above the filter so they stay readable while the picture bends.</p>
+      <p class="key"><code>filter: url(#liquid);</code></p>
+    </article>
+    <article id="tune-notes">
+      <h2>Tune</h2>
+      <ul>
+        <li><code>radius</code> is the glass size. Here it is 160 on a 400 by 400 map.</li>
+        <li><code>Math.pow(factor, 2)</code> is the default. Power 3 tightens that falloff into a sharper edge.</li>
+        <li>Scale 20 to 30 suits a product UI. Scale 60 to 80 is the demo.</li>
+      </ul>
+      <p>On a desktop this stays near 60fps. On a phone, a card under 400px is nearer 30fps. A static 512 by 512 PNG map would cost no script. This page keeps the live canvas so the scale and the power stay editable.</p>
+      <p>Reduced motion and <code>?reduce=1</code> set the displacement scale to 0. <code>?motion=1</code> brings the bend back unless <code>?reduce=1</code> is also set. Dragging still moves the card. An explicit query flag wins over a later system preference change.</p>
+      <p>Chromium applies this data-URL map. Safari and Firefox sometimes ignore <code>feImage</code> inside a CSS filter, so those browsers may show the wash and the blur without the bend.</p>
+    </article>
+  </div>
+</main>
+
+<svg class="filter-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feImage id="feMap" result="map" preserveAspectRatio="none"></feImage>
+    <feDisplacementMap id="liquidDisp" in="SourceGraphic" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+</svg>
+<canvas class="map-canvas" id="mapCanvas" width="400" height="400" hidden aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById("mapCanvas");
+  var ctx = canvas.getContext("2d", { willReadFrequently: true });
+  var feImage = document.getElementById("feMap");
+  var disp = document.getElementById("liquidDisp");
+  var glass = document.getElementById("glass");
+  var lens = glass.querySelector(".glass-lens");
+  var scene = document.getElementById("stage");
+  var status = document.getElementById("tune-status");
+  var scale = 60;
+  var exponent = 2;
+  var dragging = false;
+
+  function queryMode() {
+    var q = location.search || "";
+    if (/(?:^|[?&])reduce=1(?:&|$)/.test(q)) return "reduce";
+    if (/(?:^|[?&])motion=1(?:&|$)/.test(q)) return "on";
+    return "";
+  }
+
+  function reduced() {
+    var mode = queryMode();
+    if (mode === "reduce") return true;
+    if (mode === "on") return false;
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    catch (err) { return false; }
+  }
+
+  function buildMap() {
+    var w = canvas.width;
+    var h = canvas.height;
+    var img = ctx.createImageData(w, h);
+    var cx = w / 2;
+    var cy = h / 2;
+    var radius = 160;
+    var data = img.data;
+
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4;
+        var dx = x - cx;
+        var dy = y - cy;
+        var dist = Math.hypot(dx, dy);
+        var factor = Math.max(0, 1 - dist / radius);
+        factor = Math.pow(factor, exponent);
+        var shiftX = (dx / dist || 0) * factor * scale;
+        var shiftY = (dy / dist || 0) * factor * scale;
+        data[i] = 128 + shiftX;
+        data[i + 1] = 128 + shiftY;
+        data[i + 2] = 128;
+        data[i + 3] = 255;
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    var url = canvas.toDataURL("image/png");
+    feImage.setAttribute("href", url);
+    feImage.setAttributeNS("http://www.w3.org/1999/xlink", "href", url);
+
+    var live = reduced() ? 0 : scale;
+    disp.setAttribute("scale", String(live));
+    document.documentElement.setAttribute("data-motion", reduced() ? "reduce" : "on");
+
+    lens.style.filter = "none";
+    void lens.offsetWidth;
+    lens.style.filter = reduced() ? "none" : "url(#liquid)";
+
+    status.textContent = reduced()
+      ? "Scale " + scale + " is set. Edge power " + exponent + ". Reduced motion keeps the bend off. Drag still moves the glass."
+      : "Scale " + scale + ". Edge power " + exponent + ".";
+  }
+
+  function selectGroup(group, attr, value) {
+    var buttons = group.querySelectorAll('[role="radio"]');
+    for (var i = 0; i < buttons.length; i++) {
+      var on = buttons[i].getAttribute(attr) === String(value);
+      buttons[i].setAttribute("aria-checked", on ? "true" : "false");
+    }
+  }
+
+  function bindRadios(group, attr, apply) {
+    var buttons = group.querySelectorAll('[role="radio"]');
+    group.addEventListener("keydown", function (e) {
+      var list = Array.prototype.slice.call(buttons);
+      var index = list.indexOf(document.activeElement);
+      if (index < 0) return;
+      var next = index;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (index + 1) % list.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (index - 1 + list.length) % list.length;
+      else return;
+      e.preventDefault();
+      list[next].focus();
+      list[next].click();
+    });
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (e) {
+        apply(Number(e.currentTarget.getAttribute(attr)));
+        selectGroup(group, attr, e.currentTarget.getAttribute(attr));
+        buildMap();
+      });
+    }
+  }
+
+  var groups = document.querySelectorAll("#tune .seg");
+  bindRadios(groups[0], "data-scale", function (value) { scale = value; });
+  bindRadios(groups[1], "data-power", function (value) { exponent = value; });
+
+  function place(clientX, clientY) {
+    var rect = scene.getBoundingClientRect();
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x > rect.width) x = rect.width;
+    if (y > rect.height) y = rect.height;
+    glass.style.left = x + "px";
+    glass.style.top = y + "px";
+    glass.style.transform = "translate(-50%, -50%)";
+  }
+
+  glass.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    dragging = true;
+    glass.classList.add("is-dragging");
+    try { glass.setPointerCapture(e.pointerId); } catch (err) {}
+    place(e.clientX, e.clientY);
+  });
+
+  glass.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    place(e.clientX, e.clientY);
+  });
+
+  function endDrag() {
+    dragging = false;
+    glass.classList.remove("is-dragging");
+  }
+
+  glass.addEventListener("pointerup", endDrag);
+  glass.addEventListener("pointercancel", endDrag);
+  window.addEventListener("pointerup", endDrag);
+
+  glass.addEventListener("keydown", function (e) {
+    var step = e.shiftKey ? 32 : 16;
+    var dx = 0;
+    var dy = 0;
+    if (e.key === "ArrowLeft") dx = -step;
+    else if (e.key === "ArrowRight") dx = step;
+    else if (e.key === "ArrowUp") dy = -step;
+    else if (e.key === "ArrowDown") dy = step;
+    else return;
+    e.preventDefault();
+    var sceneRect = scene.getBoundingClientRect();
+    var glassRect = glass.getBoundingClientRect();
+    var x = glassRect.left + glassRect.width / 2 - sceneRect.left + dx;
+    var y = glassRect.top + glassRect.height / 2 - sceneRect.top + dy;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x > sceneRect.width) x = sceneRect.width;
+    if (y > sceneRect.height) y = sceneRect.height;
+    glass.style.left = x + "px";
+    glass.style.top = y + "px";
+    glass.style.transform = "translate(-50%, -50%)";
+  });
+
+  var media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function onMedia() {
+    if (queryMode()) return;
+    buildMap();
+  }
+  if (media.addEventListener) media.addEventListener("change", onMedia);
+  else if (media.addListener) media.addListener(onMedia);
+
+  buildMap();
+})();
+</script>
+<script src="shared/site-header.js?v=59" defer></script>
+</body>
+</html>

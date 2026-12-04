@@ -21,7 +21,8 @@
         { id: 'eight-words', label: 'Eight words', href: 'eight-words.html' },
         { id: 'continuous-transition', label: 'Continuous transition', href: 'continuous-transition.html' },
         { id: 'kid-learning', label: 'Kid learning', href: 'kid-learning.html' },
-        { id: 'kid-learning-libs', label: 'Kid learning (libraries)', href: 'kid-learning-libs.html' }
+        { id: 'kid-learning-libs', label: 'Kid learning (libraries)', href: 'kid-learning-libs.html' },
+        { id: 'liquid-glass', label: 'Liquid glass', href: 'liquid-glass.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
