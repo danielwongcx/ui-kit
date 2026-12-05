@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft delete · ui-kit</title>
+<meta name="description" content="Weekend task list. Delete fades the row for 200ms, collapses its measured height in 350ms, then offers Undo for 4s.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --card: #fbfaf5;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --primary: #1e3a32;
+    --delete: #5c1e1e;
+    --line: rgba(28, 25, 22, 0.12);
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p, ol { margin: 0; }
+
+  p, li, article { max-width: 65ch; }
+
+  p, li { line-height: 1.6; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .shell {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  @media (min-width: 800px) {
+    .shell { padding: 3rem 1.5rem 6rem; }
+  }
+
+  .kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .lede { margin-top: 0.75rem; }
+
+  .stage {
+    width: 100%;
+    max-width: 23.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(28, 25, 22, 0.08);
+  }
+
+  .head { padding: 20px 20px 12px; }
+
+  .head small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  #count { font-variant-numeric: tabular-nums; }
+
+  .head h2 {
+    margin-top: 0.25rem;
+    font-size: 1.625rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .list { position: relative; }
+
+  .row-wrap {
+    overflow: hidden;
+    max-height: none;
+  }
+
+  .swipe {
+    position: relative;
+    background: var(--delete);
+    overflow: hidden;
+  }
+
+  .row-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-motion="on"] .row-inner {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out;
+  }
+
+  html[data-motion="on"] .row-inner.dragging { transition: none; }
+
+  /* Descendant combinator: the fade is the row, and the height stays. */
+  html[data-motion="on"] .row-wrap.removing .row-inner {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+  }
+
+  html[data-motion="on"] .row-wrap.collapsing {
+    transition: max-height 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .row-wrap.is-deleting { pointer-events: none; }
+
+  .circle {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border: 1.5px solid rgba(28, 25, 22, 0.35);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .row-copy { min-width: 0; }
+
+  .row-copy b,
+  .row-copy span { display: block; }
+
+  .row-copy b {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .row-copy span {
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--muted);
+    overflow-wrap: break-word;
+  }
+
+  .delete-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    width: 92px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--delete);
+    color: #fff;
+    font: 500 0.875rem/1 var(--sans);
+    cursor: pointer;
+  }
+
+  .delete-btn:focus-visible {
+    outline: 2px solid var(--card);
+    outline-offset: -4px;
+  }
+
+  .hint {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .note {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .note h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .note ol {
+    margin-top: 0.75rem;
+    padding-left: 1.5rem;
+  }
+
+  .note li + li { margin-top: 0.5rem; }
+
+  .note p { margin-top: 0.75rem; }
+
+  .snackbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 1.5rem;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: calc(100% - 2rem);
+    max-width: 21.25rem;
+    margin-inline: auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(28, 25, 22, 0.16);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 16px 40px rgba(28, 25, 22, 0.18);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transform: translateY(16px);
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  html[data-motion="on"] .snackbar {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 300ms;
+  }
+
+  .snackbar.is-show {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  html[data-motion="on"] .snackbar.is-show {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  }
+
+  #snack-text { font-weight: 500; }
+
+  .snackbar button {
+    margin: 0;
+    padding: 0.5rem 0.25rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font: 600 0.875rem/1 var(--sans);
+    cursor: pointer;
+  }
+
+  .snackbar button:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+
+  .snack-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--primary);
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+
+  .snackbar.is-show .snack-progress {
+    animation: sd-timer 4s linear forwards;
+  }
+
+  @keyframes sd-timer {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+
+  @media (forced-colors: active) {
+    .delete-btn { border: 1px solid ButtonText; }
+    .snackbar { border: 1px solid CanvasText; }
+  }
+</style>
+</head>
+<body data-page="soft-delete">
+<main class="shell">
+  <p class="kicker">Gallery</p>
+  <h1>You delete one.</h1>
+  <p class="lede">Fade the row, then collapse the list, then Undo.</p>
+
+  <div class="stage">
+    <div class="card">
+      <div class="head">
+        <small><span id="count">7</span> TASKS</small>
+        <h2>Weekend</h2>
+      </div>
+      <div class="list" id="list" role="list" aria-describedby="swipe-hint">
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Book the train</b><span>Saturday, 9:30</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Call the dentist</b><span>Before noon</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Return the jacket</b><span>Receipt in the drawer</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Buy oat milk</b><span>Corner shop</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Water the plants</b><span>Balcony too</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Pay the phone bill</b><span>Due Monday</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" role="listitem">
+          <div class="swipe">
+            <button type="button" class="delete-btn">Delete</button>
+            <div class="row-inner" tabindex="0">
+              <div class="circle" aria-hidden="true"></div>
+              <div class="row-copy"><b>Pick up the parcel</b><span>Front desk</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="swipe-hint">← Swipe any row left → tap Delete</p>
+  </div>
+
+  <article class="note" id="steps">
+    <h2>Three steps</h2>
+    <ol>
+      <li>Fade, 200ms ease-out. Opacity goes from 1 to 0 and the row moves translateX(−8px). The height stays through the fade.</li>
+      <li>Slide, 350ms, cubic-bezier(0.22, 1, 0.36, 1). Measure the row, set max-height to that height, then to 0. The height, padding, and border collapse together. The count changes when the collapse starts.</li>
+      <li>Undo. The snackbar moves from translateY(16px) to 0 in 300ms on the same curve, then leaves after 4s. A bar shows the time left. Undo expands that same slot, then brings the row back.</li>
+    </ol>
+    <p>Arrow Left opens Delete. Escape closes the row. Reduced motion, or ?reduce=1, removes the row at once. Undo still returns it to the same index. ?reduce=1 wins over ?motion=1.</p>
+  </article>
+</main>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite" aria-hidden="true">
+  <span id="snack-text"></span>
+  <button type="button" id="undo-btn">Undo</button>
+  <span class="snack-progress" aria-hidden="true"></span>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var REVEAL = 92;
+  var OPEN_AT = -46;
+  var EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+  var list = document.getElementById("list");
+  var countEl = document.getElementById("count");
+  var snackbar = document.getElementById("snackbar");
+  var snackText = document.getElementById("snack-text");
+  var undoBtn = document.getElementById("undo-btn");
+  var openInner = null;
+  var pendingWrap = null;
+  var animating = false;
+  var undoTimer = 0;
+
+  function motionOn() {
+    return document.documentElement.getAttribute("data-motion") === "on";
+  }
+
+  function readX(el) {
+    var value = el.style.transform || "";
+    var match = /translateX\(\s*(-?[\d.]+)px\s*\)/.exec(value);
+    return match ? parseFloat(match[1]) : 0;
+  }
+
+  function syncCount() {
+    countEl.textContent = String(list.querySelectorAll(".row-wrap:not(.is-pending)").length);
+  }
+
+  function showSnackbar() {
+    window.clearTimeout(undoTimer);
+    snackbar.classList.remove("is-show");
+    void snackbar.offsetWidth;
+    snackText.textContent = "Task deleted";
+    snackbar.setAttribute("aria-hidden", "false");
+    snackbar.classList.add("is-show");
+    undoTimer = window.setTimeout(expireUndo, 4000);
+  }
+
+  function hideSnackbar() {
+    window.clearTimeout(undoTimer);
+    undoTimer = 0;
+    snackbar.classList.remove("is-show");
+    snackbar.setAttribute("aria-hidden", "true");
+    snackText.textContent = "";
+  }
+
+  function commit(wrap) {
+    if (pendingWrap === wrap) pendingWrap = null;
+    if (openInner && wrap.contains(openInner)) openInner = null;
+    if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+  }
+
+  function expireUndo() {
+    var wrap = pendingWrap;
+    hideSnackbar();
+    if (wrap) commit(wrap);
+  }
+
+  function closeSwipe(inner) {
+    if (!inner) return;
+    var wrap = inner.closest(".row-wrap");
+    if (wrap && wrap.classList.contains("is-deleting")) return;
+    var btn = inner.parentElement.querySelector(".delete-btn");
+    var x = readX(inner);
+    inner.classList.remove("dragging");
+    if (document.activeElement === btn) inner.focus();
+    btn.tabIndex = -1;
+    if (!motionOn()) {
+      inner.style.transition = "none";
+      inner.style.transform = "";
+    } else {
+      inner.style.transition = "transform 250ms " + EASE;
+      inner.style.transform = "translateX(" + x + "px)";
+      void inner.offsetWidth;
+      inner.style.transform = "translateX(0px)";
+    }
+    if (openInner === inner) openInner = null;
+  }
+
+  function openSwipe(inner) {
+    var wrap = inner.closest(".row-wrap");
+    if (wrap.classList.contains("is-deleting") || wrap.classList.contains("is-pending")) return;
+    if (openInner && openInner !== inner) closeSwipe(openInner);
+    var btn = inner.parentElement.querySelector(".delete-btn");
+    var x = readX(inner);
+    inner.classList.remove("dragging");
+    if (!motionOn()) {
+      inner.style.transition = "none";
+    } else {
+      inner.style.transition = "transform 250ms " + EASE;
+      inner.style.transform = "translateX(" + x + "px)";
+      void inner.offsetWidth;
+    }
+    inner.style.transform = "translateX(-" + REVEAL + "px)";
+    openInner = inner;
+    btn.tabIndex = 0;
+  }
+
+  function beginDelete(wrap) {
+    if (animating || wrap.classList.contains("is-pending") || wrap.classList.contains("is-deleting")) return;
+    if (pendingWrap && pendingWrap !== wrap) commit(pendingWrap);
+    var inner = wrap.querySelector(".row-inner");
+    wrap.classList.add("is-deleting");
+    if (openInner && openInner !== inner) closeSwipe(openInner);
+
+    if (!motionOn()) {
+      wrap.classList.add("removing", "is-pending");
+      wrap.style.maxHeight = "0px";
+      wrap.inert = true;
+      wrap.setAttribute("aria-hidden", "true");
+      if (openInner === inner) openInner = null;
+      pendingWrap = wrap;
+      syncCount();
+      showSnackbar();
+      return;
+    }
+
+    animating = true;
+    fadeThenCollapse(wrap, inner);
+  }
+
+  function fadeThenCollapse(wrap, inner) {
+    var from = readX(inner);
+    inner.classList.remove("dragging");
+    inner.style.transition = "none";
+    inner.style.transform = "translateX(" + from + "px)";
+    inner.style.opacity = "1";
+    void inner.offsetWidth;
+
+    inner.style.transition = "opacity 200ms ease-out, transform 200ms ease-out";
+    void inner.offsetWidth;
+
+    wrap.classList.add("removing");
+    inner.style.opacity = "0";
+    inner.style.transform = "translateX(-8px)";
+
+    var started = false;
+    function startCollapse() {
+      if (started) return;
+      started = true;
+      inner.removeEventListener("transitionend", onFadeEnd);
+      collapse(wrap, inner);
+    }
+    function onFadeEnd(event) {
+      if (event.target !== inner || event.propertyName !== "opacity") return;
+      startCollapse();
+    }
+    inner.addEventListener("transitionend", onFadeEnd);
+    window.setTimeout(startCollapse, 260);
+  }
+
+  function collapse(wrap, inner) {
+    var height = wrap.getBoundingClientRect().height;
+    wrap.style.transition = "none";
+    wrap.style.maxHeight = height + "px";
+    void wrap.offsetHeight;
+
+    wrap.classList.add("is-pending", "collapsing");
+    wrap.inert = true;
+    wrap.setAttribute("aria-hidden", "true");
+    if (openInner === inner) openInner = null;
+    pendingWrap = wrap;
+    syncCount();
+
+    wrap.style.transition = "max-height 350ms " + EASE;
+    void wrap.offsetHeight;
+    wrap.style.maxHeight = "0px";
+
+    var ended = false;
+    function finish() {
+      if (ended) return;
+      ended = true;
+      wrap.removeEventListener("transitionend", onEnd);
+      animating = false;
+      if (pendingWrap === wrap) showSnackbar();
+    }
+    function onEnd(event) {
+      if (event.target !== wrap || event.propertyName !== "max-height") return;
+      finish();
+    }
+    wrap.addEventListener("transitionend", onEnd);
+    window.setTimeout(finish, 430);
+  }
+
+  function restore(wrap) {
+    var inner = wrap.querySelector(".row-inner");
+    wrap.classList.remove("is-pending");
+    syncCount();
+
+    if (!motionOn()) {
+      wrap.classList.remove("removing", "collapsing", "is-deleting");
+      wrap.style.transition = "";
+      wrap.style.maxHeight = "";
+      inner.style.transition = "";
+      inner.style.opacity = "";
+      inner.style.transform = "";
+      wrap.inert = false;
+      wrap.setAttribute("aria-hidden", "false");
+      return;
+    }
+
+    animating = true;
+    wrap.style.transition = "none";
+    inner.style.transition = "none";
+    wrap.style.maxHeight = "none";
+    var height = wrap.getBoundingClientRect().height;
+    wrap.style.maxHeight = "0px";
+    inner.style.opacity = "0";
+    inner.style.transform = "translateX(-8px)";
+    void wrap.offsetHeight;
+
+    wrap.style.transition = "max-height 350ms " + EASE;
+    void wrap.offsetHeight;
+    wrap.style.maxHeight = height + "px";
+
+    var grown = false;
+    function growDone() {
+      if (grown) return;
+      grown = true;
+      wrap.removeEventListener("transitionend", onGrow);
+      fadeBack(wrap, inner);
+    }
+    function onGrow(event) {
+      if (event.target !== wrap || event.propertyName !== "max-height") return;
+      growDone();
+    }
+    wrap.addEventListener("transitionend", onGrow);
+    window.setTimeout(growDone, 430);
+  }
+
+  function fadeBack(wrap, inner) {
+    inner.style.transition = "none";
+    inner.style.opacity = "0";
+    inner.style.transform = "translateX(-8px)";
+    void inner.offsetWidth;
+    inner.style.transition = "opacity 200ms ease-out, transform 200ms ease-out";
+    void inner.offsetWidth;
+    inner.style.opacity = "1";
+    inner.style.transform = "translateX(0px)";
+
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      inner.removeEventListener("transitionend", onEnd);
+      wrap.classList.remove("removing", "collapsing", "is-deleting");
+      wrap.style.transition = "";
+      wrap.style.maxHeight = "";
+      inner.style.transition = "";
+      inner.style.opacity = "";
+      inner.style.transform = "";
+      wrap.inert = false;
+      wrap.setAttribute("aria-hidden", "false");
+      animating = false;
+    }
+    function onEnd(event) {
+      if (event.target !== inner || event.propertyName !== "opacity") return;
+      finish();
+    }
+    inner.addEventListener("transitionend", onEnd);
+    window.setTimeout(finish, 280);
+  }
+
+  function undo() {
+    var wrap = pendingWrap;
+    if (!wrap) return;
+    pendingWrap = null;
+    hideSnackbar();
+    restore(wrap);
+  }
+
+  function bind(wrap) {
+    var inner = wrap.querySelector(".row-inner");
+    var btn = wrap.querySelector(".delete-btn");
+    var title = wrap.querySelector("b").textContent;
+    var pointer = null;
+    var ignoreClick = false;
+
+    btn.setAttribute("aria-label", "Delete " + title);
+    btn.tabIndex = -1;
+
+    inner.addEventListener("pointerdown", function (event) {
+      if (event.button != null && event.button !== 0) return;
+      if (wrap.classList.contains("is-deleting") || wrap.classList.contains("is-pending") || animating) return;
+      pointer = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        origin: readX(inner),
+        dragging: false
+      };
+    });
+
+    inner.addEventListener("pointermove", function (event) {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      var dx = event.clientX - pointer.x;
+      var dy = event.clientY - pointer.y;
+      if (!pointer.dragging) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          pointer = null;
+          return;
+        }
+        pointer.dragging = true;
+        inner.classList.add("dragging");
+        inner.style.transition = "none";
+        try { inner.setPointerCapture(event.pointerId); } catch (err) {}
+        if (openInner && openInner !== inner) closeSwipe(openInner);
+      }
+      var x = pointer.origin + dx;
+      if (x > 0) x = 0;
+      if (x < -REVEAL) x = -REVEAL;
+      inner.style.transform = "translateX(" + x + "px)";
+    });
+
+    function endPointer(event) {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      var dragging = pointer.dragging;
+      pointer = null;
+      if (!dragging) return;
+      ignoreClick = true;
+      inner.classList.remove("dragging");
+      if (readX(inner) < OPEN_AT) openSwipe(inner);
+      else closeSwipe(inner);
+    }
+
+    inner.addEventListener("pointerup", endPointer);
+    inner.addEventListener("pointercancel", endPointer);
+
+    inner.addEventListener("click", function () {
+      if (ignoreClick) {
+        ignoreClick = false;
+        return;
+      }
+      if (openInner === inner) closeSwipe(inner);
+    });
+
+    inner.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        openSwipe(inner);
+        btn.focus();
+      } else if ((event.key === "Escape" || event.key === "ArrowRight") && openInner === inner) {
+        event.preventDefault();
+        closeSwipe(inner);
+      }
+    });
+
+    btn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      beginDelete(wrap);
+    });
+
+    btn.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeSwipe(inner);
+    });
+  }
+
+  Array.prototype.forEach.call(list.children, bind);
+
+  undoBtn.addEventListener("click", undo);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !openInner) return;
+    closeSwipe(openInner);
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=62" defer></script>
+</body>
+</html>
