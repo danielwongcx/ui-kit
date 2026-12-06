@@ -52,6 +52,7 @@
         { id: 'launch-checklist', label: 'Launch checklist', href: 'launch-checklist.html', group: 'Handbooks' },
         { id: 'performance-checklist', label: 'Performance checklist', href: 'performance-checklist.html', group: 'Handbooks' },
         { id: 'google-design-skills', label: 'Google design skills', href: 'google-design-skills.html', group: 'Handbooks' },
+        { id: 'design-rules', label: 'Design rules', href: 'design-rules.html', group: 'Handbooks' },
         { id: 'one-prompt', label: 'One prompt', href: 'one-prompt.html', group: 'Notes' },
         { id: 'motion-studio', label: 'Motion studio', href: 'motion-studio.html', group: 'Notes' },
         { id: 'fix-life', label: 'Fix your life', href: 'fix-life.html', group: 'Notes' },
