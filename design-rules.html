@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design rules · ui-kit</title>
+<meta name="description" content="Version 1.0 of Daniel's locked design rules, 7 Dec 2026: color, spacing, radius, type, units, responsive layout, motion, and 齊大分留.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /* Page #f3f0e8, cards #fbfaf5. --primary is buttons, links, and focus.
+     --brand is the kicker mark only. Nest examples keep their px math.
+     Specimen radii are not floored and not snapped to a 4px ladder. */
+  :root {
+    --page: #f3f0e8;
+    --card: #fbfaf5;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-press: #142820;
+    --well: #e7e2d6;
+    --fail: #8c2f2a;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, dl, dd, pre { margin: 0; }
+
+  p, li, article { max-width: 65ch; }
+
+  h1, h2, h3, h4 { max-width: 65ch; text-wrap: balance; }
+
+  button, input { font: inherit; color: inherit; }
+
+  button { cursor: pointer; }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+  a:visited { color: var(--primary); }
+  a:hover { color: var(--primary-press); }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #d7ebe3; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: min(100% - 2rem, 68.75rem);
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+    min-width: 0;
+  }
+
+  @media (max-width: 600px) {
+    .shell {
+      width: 100%;
+      padding: 1.5rem 1rem 3rem;
+    }
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  h3 {
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  h4 {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .lede,
+  .changelog,
+  .block > p,
+  .phase > p,
+  .product > p,
+  .compare p,
+  .pair p,
+  .frame > p,
+  .motion-grid > div > p,
+  .stack-note {
+    margin-top: 0.75rem;
+  }
+
+  .changelog { color: var(--muted); }
+
+  .edition {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--primary);
+    border-radius: 0.5rem;
+  }
+
+  .edition p { max-width: 65ch; }
+
+  .edition strong,
+  .edition time {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .edition-iso {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .actions { margin-top: 1.5rem; }
+
+  .copy,
+  .replay {
+    min-height: 3rem;
+    padding: 0.5rem 1.5rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .copy:hover,
+  .replay:hover,
+  .copy:active,
+  .replay:active { background: var(--primary-press); }
+
+  .copy.is-fail { background: var(--fail); }
+
+  .lib-nav,
+  .filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .lib-nav { margin-top: 1.5rem; }
+
+  .lib-nav a,
+  .filters button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lib-nav a:hover,
+  .filters button:hover { background: var(--well); }
+
+  .filters button[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  .filters button[aria-pressed="true"]:hover { background: var(--primary-press); }
+
+  .block {
+    margin-top: 3rem;
+    scroll-margin-top: 4rem;
+  }
+
+  .rules {
+    margin-top: 0.75rem;
+    padding-left: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  code, pre { font-family: var(--mono); }
+
+  code { font-size: 0.875rem; }
+
+  pre {
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .products,
+  .phases,
+  .compare,
+  .split,
+  .previews,
+  .motion-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  .products,
+  .phases,
+  .compare,
+  .previews,
+  .motion-grid { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+
+  .products > *,
+  .phases > *,
+  .compare > *,
+  .previews > *,
+  .motion-grid > *,
+  .split > * { min-width: 0; }
+
+  .product,
+  .phase,
+  .compare-col,
+  .card,
+  .swatch {
+    min-width: 0;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .product h3,
+  .phase h3,
+  .compare-col h3,
+  .pair h3,
+  .motion-grid h3 { margin-top: 0; }
+
+  .loud { margin-top: 1rem; }
+
+  .ratio-bar {
+    display: flex;
+    height: 3rem;
+    margin-top: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .ratio-bar span { display: block; min-width: 0; }
+
+  .specs {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .specs div {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    align-items: center;
+  }
+
+  .specs dt,
+  .specs dd { margin: 0; }
+
+  .specs dt {
+    grid-column: 2;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .specs dd {
+    grid-column: 2;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .dot {
+    grid-row: 1 / span 2;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .swatch {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding: 0.75rem;
+  }
+
+  .swatch-chip {
+    height: 3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+
+  .swatch-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .swatch-hex,
+  .swatch-use {
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .swatch-hex { font-family: var(--mono); }
+
+  .swatch p { margin-top: 0; }
+
+  .fake {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .fake-brand { background: #FFE01B; color: #1c1916; }
+
+  .fake-product { background: #007C89; color: #ffffff; }
+
+  .lockup {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+
+  .logo-mark {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 2px;
+    background: #FFE01B;
+    flex: 0 0 auto;
+  }
+
+  @media (min-width: 800px) {
+    .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  }
+
+  .ladder {
+    list-style: none;
+    margin-top: 0.75rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ladder li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--primary);
+    flex: 0 0 auto;
+  }
+
+  .form-card {
+    display: grid;
+    gap: 2rem;
+    max-width: 20rem;
+    padding: 2rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .cluster { display: grid; gap: 0.5rem; }
+
+  .cluster label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  .cluster input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--page);
+  }
+
+  .asym {
+    justify-self: start;
+    min-height: 3rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  /* Worked nest math stays in px: 12 − 1 − 4 = 7; 28 / 2 = 14; own radius 8. */
+  .nest-share,
+  .nest-hold,
+  .nest-own { max-width: 16rem; }
+
+  .nest-share {
+    display: grid;
+    padding: 4px;
+    border: 1px solid var(--ink);
+    border-radius: 12px;
+    background: #d7ebe3;
+  }
+
+  .nest-share .nest-in {
+    border-radius: 7px;
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .nest-hold {
+    padding: 16px;
+    border-radius: 28px;
+    background: #d9ebe3;
+  }
+
+  .nest-hold .nest-in {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .nest-own {
+    padding: 24px;
+    border-radius: 12px;
+    background: #e7e2d6;
+  }
+
+  .nest-own .nest-in {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .nest-in {
+    display: grid;
+    gap: 0.25rem;
+    min-height: 4rem;
+    padding: 0.75rem 1rem;
+    align-content: center;
+  }
+
+  .nest-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nest-eq {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .icon-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .icon-row svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 auto;
+    display: block;
+  }
+
+  .icon-row.is-dont { gap: 0.25rem; }
+
+  .icon-row.is-dont svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .pair {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 800px) {
+    .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+
+  .stage-narrow {
+    width: 18rem;
+    max-width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .frame {
+    width: 12rem;
+    max-width: 100%;
+    min-width: 8rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    overflow: auto;
+    resize: horizontal;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+
+  @media (min-width: 800px) {
+    .frame { width: 18rem; }
+  }
+
+  .fit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .fit span {
+    padding: 0.5rem;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .clamp-sample {
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .ratio-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5rem;
+    background: var(--primary);
+  }
+
+  .frame-cq { container-type: inline-size; }
+
+  .cq-card {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .cq-media {
+    height: 3rem;
+    border-radius: 0.5rem;
+    background: var(--primary);
+  }
+
+  @container (min-width: 14rem) {
+    .cq-card {
+      grid-template-columns: 4rem minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .cq-media { height: 4rem; }
+  }
+
+  .band {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .band p { margin-top: 0; }
+
+  .seq-stage {
+    position: relative;
+    height: 12rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #e7e2d6;
+  }
+
+  .seq-scrim {
+    position: absolute;
+    inset: 0;
+    background: #1c1916;
+    opacity: 0.28;
+  }
+
+  .seq-hero,
+  .seq-controls,
+  .seq-chrome { position: absolute; z-index: 1; }
+
+  .seq-hero {
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    padding-inline: 1rem;
+    background: var(--card);
+    border-radius: 0.75rem;
+    font-weight: 700;
+  }
+
+  .seq-controls {
+    top: 5.5rem;
+    left: 1rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .seq-controls span {
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+
+  .seq-chrome {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+
+  html[data-motion="on"] .seq.is-play .seq-scrim {
+    animation: scrim 400ms var(--ease) both;
+  }
+
+  html[data-motion="on"] .seq.is-play .seq-chrome {
+    animation: chrome 400ms var(--ease) 80ms both;
+  }
+
+  html[data-motion="on"] .seq.is-play .seq-hero {
+    animation: hero 400ms var(--ease) 160ms both;
+  }
+
+  html[data-motion="on"] .seq.is-play .seq-controls {
+    animation: controls 400ms var(--ease) 240ms both;
+  }
+
+  @keyframes scrim {
+    from { opacity: 0; }
+    to { opacity: 0.28; }
+  }
+
+  @keyframes chrome {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(2rem); }
+  }
+
+  @keyframes hero {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes controls {
+    from { opacity: 0; transform: translateY(1rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .entries {
+    list-style: none;
+    margin-top: 0.75rem;
+    padding: 1rem;
+    display: grid;
+    gap: 0.5rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  html[data-motion="on"] .entry {
+    animation: rise 750ms var(--ease) both;
+  }
+
+  html[data-motion="on"] .entry:nth-child(2) { animation-delay: 60ms; }
+  html[data-motion="on"] .entry:nth-child(3) { animation-delay: 120ms; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(1rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .lift {
+    margin-top: 0.75rem;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    transition: transform 200ms var(--ease);
+  }
+
+  .lift p { margin-top: 0; }
+
+  .lift p + p { margin-top: 0.5rem; color: var(--muted); font-size: 0.875rem; }
+
+  html[data-motion="on"] .lift:hover,
+  html[data-motion="on"] .lift:focus-visible {
+    transform: translateY(-0.25rem);
+  }
+
+  .when-reduce { display: none; }
+
+  html[data-motion="reduce"] .when-on { display: none; }
+  html[data-motion="reduce"] .when-reduce { display: inline; }
+
+  .replay { margin-top: 0.75rem; }
+
+  .plate {
+    width: 100%;
+    max-width: 22rem;
+    margin-top: 1rem;
+    padding: 2rem;
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    background: #1c1916;
+    color: #f3f0e8;
+    border-radius: 1rem;
+  }
+
+  .plate p {
+    margin: 0;
+    color: inherit;
+  }
+
+  .plate-date {
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .zone {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    padding-block: 0.75rem;
+  }
+
+  .zone-a { background: #1e3a32; }
+  .zone-b { background: #3d3428; }
+
+  .kind,
+  .month {
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .fact {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+
+  .unit {
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) .entry,
+    html:not([data-motion="on"]) .seq.is-play .seq-scrim,
+    html:not([data-motion="on"]) .seq.is-play .seq-chrome,
+    html:not([data-motion="on"]) .seq.is-play .seq-hero,
+    html:not([data-motion="on"]) .seq.is-play .seq-controls {
+      animation: none;
+    }
+
+    html:not([data-motion="on"]) .lift { transition: none; }
+  }
+</style>
+</head>
+<body data-page="design-rules">
+<main class="shell">
+  <header class="intro">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Handbook</p>
+    <h1>Design rules</h1>
+    <div class="edition">
+      <p class="edition-ver"><strong>Version 1.0</strong></p>
+      <p><time datetime="2026-12-07">7 Dec 2026</time></p>
+      <p class="edition-iso">2026-12-07, Hong Kong</p>
+    </div>
+    <p class="changelog">v1.0 — first compiled edition, 7 Dec 2026.</p>
+    <p class="lede">Locked rules for color, spacing, radius, type, units, responsive layout, motion, and graphics. This page uses the same rules.</p>
+    <div class="actions">
+      <button type="button" class="copy" id="copy-rules">Copy rules</button>
+    </div>
+    <nav class="lib-nav" aria-label="Contents">
+      <a href="#color">Color</a>
+      <a href="#spacing">Spacing</a>
+      <a href="#radius">Radius</a>
+      <a href="#typography">Typography</a>
+      <a href="#units">Units</a>
+      <a href="#responsive">Responsive</a>
+      <a href="#motion">Motion</a>
+      <a href="#qi"><span lang="zh-Hant">齊大分留</span></a>
+      <a href="#craft">Craft</a>
+    </nav>
+  </header>
+
+  <section class="block" id="color">
+    <h2>Color</h2>
+
+    <h3>60-30-10</h3>
+    <p>60% main, 30% second, 10% loud. Loud over about 15% is a warning. The accent is the loud 10%, not the product primary. The plates are on <a href="color-60-30-10.html">60-30-10</a>.</p>
+    <div class="products">
+      <div class="product">
+        <h3>FOTARO</h3>
+        <div class="ratio-bar" aria-hidden="true">
+          <span style="background:#F0E8D8;flex:6"></span>
+          <span style="background:#1B3350;flex:3"></span>
+          <span style="background:#F03A2A;flex:1"></span>
+        </div>
+        <dl class="specs">
+          <div>
+            <span class="dot" style="background:#F0E8D8"></span>
+            <dt>Ricotta Cream</dt>
+            <dd>#F0E8D8 · 60% main</dd>
+          </div>
+          <div>
+            <span class="dot" style="background:#1B3350"></span>
+            <dt>Prussian Blue</dt>
+            <dd>#1B3350 · 30% second</dd>
+          </div>
+          <div>
+            <span class="dot" style="background:#F03A2A"></span>
+            <dt>Lobster Red</dt>
+            <dd>#F03A2A · 10% loud</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="product">
+        <h3>TAKTO</h3>
+        <div class="ratio-bar" aria-hidden="true">
+          <span style="background:#162828;flex:6"></span>
+          <span style="background:#9FB3AB;flex:3"></span>
+          <span style="background:#FF8A1F;flex:1"></span>
+        </div>
+        <dl class="specs">
+          <div>
+            <span class="dot" style="background:#162828"></span>
+            <dt>Raven Teal</dt>
+            <dd>#162828 · 60% main</dd>
+          </div>
+          <div>
+            <span class="dot" style="background:#9FB3AB"></span>
+            <dt>Seagrass Grey</dt>
+            <dd>#9FB3AB · 30% second</dd>
+          </div>
+          <div>
+            <span class="dot" style="background:#FF8A1F"></span>
+            <dt>Apricot Flare</dt>
+            <dd>#FF8A1F · 10% loud</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="product">
+        <h3>VANTRO</h3>
+        <div class="ratio-bar" aria-hidden="true">
+          <span style="background:#CF9A2B;flex:6"></span>
+          <span style="background:#1E1F24;flex:3"></span>
+          <span style="background:#2448FF;flex:1"></span>
+        </div>
+        <dl class="specs">
+          <div>
+            <span class="dot" style="background:#CF9A2B"></span>
+            <dt>Butterscotch Gold</dt>
+            <dd>#CF9A2B · 60% main</dd>
+          </div>
+          <div>
+            <span class="dot" style="background:#1E1F24"></span>
+            <dt>Graphite Ink</dt>
+            <dd>#1E1F24 · 30% second</dd>
+          </div>
+          <div>
+            <span class="dot" style="background:#2448FF"></span>
+            <dt>Hyper Cobalt</dt>
+            <dd>#2448FF · 10% loud</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    <div class="product loud">
+      <h3>Loud over 15%</h3>
+      <div class="ratio-bar" aria-hidden="true">
+        <span style="background:#F0E8D8;flex:6"></span>
+        <span style="background:#1B3350;flex:3"></span>
+        <span style="background:#F03A2A;flex:6"></span>
+      </div>
+      <p>FOTARO colors. Loud is 6 of 15, about 40%. Reduce the accent.</p>
+    </div>
+
+    <h3>Off-white</h3>
+    <p>Never use <code>#FFFFFF</code> as a page background. Tint white 2–3% with the brand color. This page is <code>#f3f0e8</code>. Cards are <code>#fbfaf5</code>. <code>#FFFFFF</code> may be text on a dark fill.</p>
+    <h4>Nine named whites</h4>
+    <div class="swatches">
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FCF8F7"></div>
+        <p class="swatch-name">Vista White</p>
+        <p class="swatch-hex">#FCF8F7</p>
+        <p class="swatch-use">Warm pinkish</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FFFFF0"></div>
+        <p class="swatch-name">Ivory</p>
+        <p class="swatch-hex">#FFFFF0</p>
+        <p class="swatch-use">Slight yellow</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F4F1F8"></div>
+        <p class="swatch-name">Lavender</p>
+        <p class="swatch-hex">#F4F1F8</p>
+        <p class="swatch-use">Purple tint</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FBFCFD"></div>
+        <p class="swatch-name">Bold White</p>
+        <p class="swatch-hex">#FBFCFD</p>
+        <p class="swatch-use">Blue tint</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FFFAFA"></div>
+        <p class="swatch-name">Snow</p>
+        <p class="swatch-hex">#FFFAFA</p>
+        <p class="swatch-use">Reddish</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F8F8FF"></div>
+        <p class="swatch-name">Ghost White</p>
+        <p class="swatch-hex">#F8F8FF</p>
+        <p class="swatch-use">Blueish</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FBFAF5"></div>
+        <p class="swatch-name">Casual White</p>
+        <p class="swatch-hex">#FBFAF5</p>
+        <p class="swatch-use">Beige warm</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F0F1F6"></div>
+        <p class="swatch-name">Sporty White</p>
+        <p class="swatch-hex">#F0F1F6</p>
+        <p class="swatch-use">Cool gray-blue</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F2F2F2"></div>
+        <p class="swatch-name">Alabaster</p>
+        <p class="swatch-hex">#F2F2F2</p>
+        <p class="swatch-use">Neutral gray</p>
+      </div>
+    </div>
+    <h4>This page</h4>
+    <div class="swatches">
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F3F0E8"></div>
+        <p class="swatch-name">Page</p>
+        <p class="swatch-hex">#F3F0E8</p>
+        <p class="swatch-use">Ground</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FBFAF5"></div>
+        <p class="swatch-name">Card</p>
+        <p class="swatch-hex">#FBFAF5</p>
+        <p class="swatch-use">Surface</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FFFFFF"></div>
+        <p class="swatch-name">Pure white</p>
+        <p class="swatch-hex">#FFFFFF</p>
+        <p class="swatch-use">Not the page</p>
+      </div>
+    </div>
+    <p><a href="design-md.html">DESIGN.md</a> keeps Heritage limestone <code>#F7F5F2</code> and a <code>#FFFFFF</code> card. Those are that specimen’s tokens.</p>
+
+    <h3>Brand ≠ Primary</h3>
+    <p>Brand color is for the logo, illustration, marketing, and empty states, about 10% of the screen. Buttons, links, and focus use a product primary that passes WCAG AA, 4.5:1 with white <code>#FFFFFF</code>. When you derive one, darken the brand until it clears 5:1, or pick a high-contrast complement. Mailchimp brand <code>#FFE01B</code>, product <code>#007C89</code>. This page’s primary is <code>#1e3a32</code>, 12.31:1 with white.</p>
+    <div class="compare">
+      <div class="compare-col">
+        <h3>Don’t</h3>
+        <p class="lockup"><span class="logo-mark" aria-hidden="true"></span> Mailchimp</p>
+        <div class="fake fake-brand">Send campaign</div>
+        <p>Brand <code>#FFE01B</code> is the button fill. White on this yellow is 1.32:1 and fails AA, so the label stays ink, 13.27:1.</p>
+      </div>
+      <div class="compare-col">
+        <h3>Do</h3>
+        <p class="lockup"><span class="logo-mark" aria-hidden="true"></span> Mailchimp</p>
+        <div class="fake fake-product">Send campaign</div>
+        <p>Product <code>#007C89</code>. White on this fill is 4.95:1 and passes 4.5:1. The yellow stays on the mark.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="spacing">
+    <h2>Spacing</h2>
+    <p>Padding, margin, and gap use 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. In rem: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8. From 16 the steps are non-linear, and neighbors stay at least about 25% apart. 10px and 20px are off the ladder. 8, 16, and 24 are a subset you may use on a tight form. 4, 12, 32, and 48 stay available.</p>
+    <div class="split">
+      <ol class="ladder">
+        <li><span class="bar" style="width:0.25rem"></span> 4 · 0.25rem</li>
+        <li><span class="bar" style="width:0.5rem"></span> 8 · 0.5rem</li>
+        <li><span class="bar" style="width:0.75rem"></span> 12 · 0.75rem</li>
+        <li><span class="bar" style="width:1rem"></span> 16 · 1rem</li>
+        <li><span class="bar" style="width:1.5rem"></span> 24 · 1.5rem</li>
+        <li><span class="bar" style="width:2rem"></span> 32 · 2rem</li>
+        <li><span class="bar" style="width:3rem"></span> 48 · 3rem</li>
+        <li><span class="bar" style="width:4rem"></span> 64 · 4rem</li>
+        <li><span class="bar" style="width:6rem"></span> 96 · 6rem</li>
+        <li><span class="bar" style="width:8rem"></span> 128 · 8rem</li>
+      </ol>
+      <div>
+        <div class="form-card">
+          <div class="cluster">
+            <label for="sample-name">Name</label>
+            <input id="sample-name" type="text" value="Harbour" autocomplete="off">
+          </div>
+          <div class="cluster">
+            <label for="sample-note">Note</label>
+            <input id="sample-note" type="text" value="Intra 8" autocomplete="off">
+          </div>
+          <p class="asym">Save</p>
+        </div>
+        <p class="stack-note">Cluster gap 8. Between groups, 32. Card padding 32. Inner 8 ≤ outer 32. The button is 8 by 24. 24 is the other inter-group step. <a href="pill-padding.html">Pill padding</a> corrects the curve of a pill.</p>
+      </div>
+    </div>
+    <ul class="rules">
+      <li>Inner ≤ outer. The gap inside a cluster is less than or equal to the container padding.</li>
+      <li>Start at 24 or 32, or 48 on a sparse page, then tighten inward.</li>
+      <li>Inside a group, 8, or 4 or 12. Between groups, 24 or 32.</li>
+      <li>Button padding is about 2–3× wider than it is tall, on the ladder. Equal padding on all sides is for cards.</li>
+      <li>A card may use equal padding, still on the ladder, still inner ≤ outer.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="radius">
+    <h2>Radius</h2>
+    <p>Concentric corners follow the @ariakitjs rule. <code>X = border + padding</code>, plus any extra gap when the child is not flush. Same-level children share one radius. Run it again on the next nest. Do not floor the result to 4, and do not snap it to the 4px ladder. <a href="frontend.html#law-4">Law 4</a> plots the same three phases.</p>
+    <div class="phases">
+      <div class="phase">
+        <h3>Share the center</h3>
+        <div class="nest-share">
+          <div class="nest-in">
+            <span class="nest-num">7</span>
+            <span class="nest-eq">12 − 1 − 4</span>
+          </div>
+        </div>
+        <p>X is 5. Outer/2 is 6. X is under half, so inner = outer − X = 7.</p>
+      </div>
+      <div class="phase">
+        <h3>Hold at half</h3>
+        <div class="nest-hold">
+          <div class="nest-in">
+            <span class="nest-num">14</span>
+            <span class="nest-eq">28 / 2, not 12</span>
+          </div>
+        </div>
+        <p>Outer 28, padding 16, border 0. X is 16. Half is 14. 2×outer is 56. Hold at 14.</p>
+      </div>
+      <div class="phase">
+        <h3>Own radius</h3>
+        <div class="nest-own">
+          <div class="nest-in">
+            <span class="nest-num">8</span>
+            <span class="nest-eq">own radius</span>
+          </div>
+        </div>
+        <p>Outer 12, padding 24. X is 24, which equals 2×outer. The child keeps its own 8. The corners no longer interact.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="typography">
+    <h2>Typography</h2>
+    <ul class="rules">
+      <li>Body lines stay in 45–75 characters. The sweet spot is 65. Over 75 fails. Count characters, not pixels.</li>
+      <li><code>max-width: 65ch</code> goes on <code>p</code>, <code>li</code>, and <code>article</code>. Never on <code>body</code>. The shell stays a layout width.</li>
+      <li>Line-height 1.4 at 45–65 characters. Near 75, use 1.6.</li>
+      <li>Left align. Body text is not justified.</li>
+      <li>At 600px and below, keep 1rem (16px) on the left and the right. This page does that with <code>@media (max-width: 600px)</code>.</li>
+    </ul>
+    <div class="band">
+      <p>This paragraph is capped at 65 characters. The band behind it is the shell. On a wide window the line stops before the band ends. Line-height here is 1.4. The side padding of the shell is at least 1rem.</p>
+    </div>
+    <pre><code>p, li, article { max-width: 65ch; }</code></pre>
+    <p>The shell is <code>min(100% - 2rem, 68.75rem)</code> above 600px. That cap is a layout width, not 65ch. The <a href="typography-readability.html">readability</a> page measures the line.</p>
+  </section>
+
+  <section class="block" id="units">
+    <h2>Units</h2>
+    <ul class="rules">
+      <li>Type, spacing, and text-tied icons use rem. The root font-size stays the browser default.</li>
+      <li>Layout uses %, fr, flex, and grid. A container is <code>width: 100%</code> plus a rem max-width.</li>
+      <li><code>clamp()</code> only when the size must track the viewport. One rem is enough for a fixed step.</li>
+      <li>A full-viewport stage uses <code>100dvh</code>. Width uses 100%, not <code>100vw</code>.</li>
+      <li>Hairlines, shadows, and small radii use px. A growing radius may use rem or %.</li>
+      <li>A breakpoint may stay in px. <code>@media</code> is part of the page.</li>
+    </ul>
+    <div class="pair">
+      <div>
+        <h3>Do</h3>
+        <p class="icon-row">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+          </svg>
+          <span>Saved</span>
+        </p>
+        <p>14px type, 20px line-height, 20px icon, 8px gap. In rem: 0.875, 1.25, 1.25, and 0.5.</p>
+      </div>
+      <div>
+        <h3>Don’t</h3>
+        <p class="icon-row is-dont">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+          </svg>
+          <span>Saved</span>
+        </p>
+        <p>The gap is 4px and the icon is 12px inside a 20px line.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="responsive">
+    <h2>Responsive</h2>
+    <p>These sit with the locks above. They do not replace the ladder, the 65ch text cap, or the one-line rows.</p>
+    <ul class="rules">
+      <li>Auto-fit grid: <code>repeat(auto-fit, minmax(…, 1fr))</code>. Gap is 12 or 16, on the ladder.</li>
+      <li>Fluid type uses <code>clamp()</code> when a heading should track the viewport. <code>text-wrap: balance</code> is fine on headings.</li>
+      <li>Media uses <code>aspect-ratio</code>. 16/9, 4/3, or 1/1.</li>
+      <li>Generic clusters may wrap. Filter, pill, chip, and contents rows stay one line: <code>flex-wrap: nowrap</code> and <code>overflow-x: auto</code>. The right edge clips on purpose.</li>
+      <li>A card may use <code>container-type: inline-size</code> and <code>@container</code>.</li>
+      <li>A centered shell may use <code>min(100% - 2rem, a layout max)</code> and <code>margin-inline: auto</code>. 65ch is not that max.</li>
+    </ul>
+    <h3>Filter row</h3>
+    <div class="stage-narrow">
+      <div class="filters" role="toolbar" aria-label="Filters">
+        <button type="button" aria-pressed="true">All</button>
+        <button type="button" aria-pressed="false">Handbooks</button>
+        <button type="button" aria-pressed="false">Notes</button>
+        <button type="button" aria-pressed="false">Color</button>
+        <button type="button" aria-pressed="false">Type</button>
+        <button type="button" aria-pressed="false">Spacing</button>
+        <button type="button" aria-pressed="false">Radius</button>
+        <button type="button" aria-pressed="false">Motion</button>
+        <button type="button" aria-pressed="false">Craft</button>
+      </div>
+    </div>
+    <p id="filter-status" role="status">Selected: All. The 18rem stage keeps one line.</p>
+    <div class="previews">
+      <div>
+        <h3>Auto-fit</h3>
+        <div class="frame">
+          <div class="fit">
+            <span>One</span>
+            <span>Two</span>
+            <span>Three</span>
+            <span>Four</span>
+          </div>
+        </div>
+        <p>Gap 12. Minimum track 6rem. Drag the corner.</p>
+      </div>
+      <div>
+        <h3>Clamp</h3>
+        <div class="frame">
+          <p class="clamp-sample">Track the viewport</p>
+        </div>
+        <p><code>clamp(1rem, 2vw + 0.5rem, 1.5rem)</code>. The corner changes the frame. The size follows the window.</p>
+      </div>
+      <div>
+        <h3>Aspect ratio</h3>
+        <div class="frame">
+          <div class="ratio-box" aria-hidden="true"></div>
+        </div>
+        <p>16 / 9. The box uses <code>aspect-ratio</code>.</p>
+      </div>
+      <div>
+        <h3>Container</h3>
+        <div class="frame frame-cq">
+          <div class="cq-card">
+            <div class="cq-media" aria-hidden="true"></div>
+            <p>Row at 14rem of this frame.</p>
+          </div>
+        </div>
+        <p><code>@container (min-width: 14rem)</code>. The card follows its frame, not the window.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="motion">
+    <h2>Motion</h2>
+    <h3>Hierarchy</h3>
+    <p>Do not start every layer together. Stagger about 80ms.</p>
+    <ol class="rules">
+      <li>Blur the background.</li>
+      <li>Slide out chrome, such as the tab bar.</li>
+      <li>Scale and fade the hero.</li>
+      <li>Fade and slide in the controls.</li>
+    </ol>
+    <div class="motion-grid">
+      <div>
+        <div class="seq-stage" id="seq">
+          <div class="seq-scrim"></div>
+          <div class="seq-hero">Card</div>
+          <div class="seq-controls"><span>Pay</span><span>Details</span></div>
+          <div class="seq-chrome">Tabs</div>
+        </div>
+        <p>Settled state. The live run uses transform and opacity. The dim stands in for the blur step.</p>
+        <button type="button" class="replay" id="replay">Replay sequence</button>
+        <p id="motion-status"><span class="when-on">Motion on.</span><span class="when-reduce">Motion held.</span></p>
+      </div>
+      <div>
+        <h3>Scroll</h3>
+        <ul class="entries">
+          <li class="entry">Entry · y 16 to 0</li>
+          <li class="entry">750ms</li>
+          <li class="entry">Stagger 60ms</li>
+        </ul>
+        <div class="lift" tabindex="0">
+          <p>Hover</p>
+          <p>translateY −4px</p>
+        </div>
+      </div>
+    </div>
+    <h3>Reduced motion</h3>
+    <p><code>prefers-reduced-motion</code>, <code>?reduce=1</code>, and <code>?motion=1</code>. Reduce wins. If a query flag is present, a later system change does not override it. <a href="linear-vs-spring.html">Linear vs spring</a>, <a href="transition-styles.html">transition styles</a>, and <a href="soft-delete.html">soft delete</a> use the same flags.</p>
+  </section>
+
+  <section class="block" id="qi">
+    <h2><span lang="zh-Hant">齊大分留</span></h2>
+    <p>For a graphic, a layout, or an infographic. <a href="four-rules.html">Four rules</a> runs the full plate.</p>
+    <figure class="plate">
+      <p class="plate-date">7 Dec 2026</p>
+      <div class="zone zone-a">
+        <p class="kind">Harbour</p>
+        <p class="fact">48 <span class="unit">min</span></p>
+      </div>
+      <div class="zone zone-b">
+        <p class="kind">Guideway</p>
+        <p class="fact">12 <span class="unit">min</span></p>
+      </div>
+      <p class="month">October</p>
+    </figure>
+    <ul class="rules">
+      <li><span lang="zh-Hant">齊</span> Align. Dates, labels, and numbers share one vertical line. The date is not repeated.</li>
+      <li><span lang="zh-Hant">大</span> Enlarge. One or two facts grow to 150–200%. Secondary type shrinks to about 50%.</li>
+      <li><span lang="zh-Hant">分</span> Separate. Months, types, and importance split into rows, zones, or color blocks.</li>
+      <li><span lang="zh-Hant">留</span> Leave space. Keep the gaps on the spacing ladder.</li>
+    </ul>
+    <p>Layout sample. The minutes are not a timetable. 48 and 12 are at 2rem. The labels are at 0.5rem.</p>
+  </section>
+
+  <section class="block" id="craft">
+    <h2>Craft</h2>
+    <ul class="rules">
+      <li>A handbook page is HTML, CSS, and JS.</li>
+      <li>Inter loads from Google Fonts.</li>
+      <li>The UI on this page is English.</li>
+      <li>Copy rules copies the names, the short statements, Version 1.0, and the date.</li>
+    </ul>
+    <p>Related pages: <a href="color-60-30-10.html">60-30-10</a>, <a href="typography-readability.html">readability</a>, <a href="pill-padding.html">pill padding</a>, <a href="frontend.html#law-4">Law 4</a>, <a href="four-rules.html">four rules</a>, <a href="linear-vs-spring.html">linear vs spring</a>, <a href="transition-styles.html">transition styles</a>, <a href="design-md.html">DESIGN.md</a>, <a href="soft-delete.html">soft delete</a>, <a href="google-design-skills.html">Google design skills</a>.</p>
+    <p class="changelog">v1.0 — first compiled edition, 7 Dec 2026.</p>
+  </section>
+
+  <p class="sr" id="copy-status" role="status"></p>
+  <pre id="rules-plain" hidden>Design rules
+Version 1.0
+7 Dec 2026
+2026-12-07, Hong Kong
+
+60-30-10. Use 60% main, 30% second, and 10% loud. If loud passes about 15%, reduce it. Brand is the loud 10%, not the product primary.
+Off-white. Never use #FFFFFF as a page background. Tint white 2–3% with the brand. This site uses page #f3f0e8 and cards #fbfaf5.
+Brand ≠ Primary. Brand color is for the logo, illustration, marketing, and empty states. Product primary is for buttons, links, and focus, and it passes WCAG AA at 4.5:1 with white #FFFFFF. Mailchimp brand #FFE01B, product #007C89.
+Spacing ladder. Padding, margin, and gap use 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. In rem: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8. 8, 16, and 24 are a subset, not a replacement. 10px and 20px are off the ladder.
+Inner ≤ Outer. The gap inside a cluster is less than or equal to the container padding.
+Start generous. Open at 24 or 32, or 48 on a sparse page, then tighten inward.
+Intra and inter. Inside a group use 8, or 4 or 12. Between groups use 24 or 32.
+Asymmetric buttons. Horizontal padding is about 2–3× the vertical padding, on the ladder. Equal padding is for cards.
+Concentric radius. X = border + padding. If X &lt; outer/2, inner = outer − X (12 − 1 − 4 = 7). If outer/2 ≤ X &lt; 2×outer, inner = outer/2 (outer 28, padding 16, inner 14, not 12). If X ≥ 2×outer, inner = its own radius. Do not floor to 4. Do not snap to the 4px ladder.
+Readability. Keep body lines in 45–75 characters, sweet spot 65. Put max-width: 65ch on p, li, and article, never on body or the shell.
+Line-height. Use 1.4 at 45–65 characters, and 1.6 near 75.
+Align left. Left-align body text.
+Mobile gutter. At 600px and below, keep 1rem (16px) on the left and the right. A @media (max-width: 600px) query is allowed for that.
+CSS units. Use rem for type, spacing, and text-tied icons. Use %, fr, flex, and grid for layout. Use clamp() only when the size must track the viewport. Use 100dvh for a full-viewport height. Use px for hairlines, shadows, and small radii.
+Icon and label. The icon box equals the line-height. The gap is 0.5rem (8px).
+Responsive. auto-fit grids, clamp() for fluid type, aspect-ratio, container queries, and min(100% - 2rem, a layout max) are allowed. Filter, pill, chip, and contents rows stay one scrolling line.
+Motion hierarchy. Stagger about 80ms: blur the background, slide out the chrome, scale and fade the hero, then fade and slide in the controls.
+Scroll motion. Entry moves from 16px to 0 in 750ms with a 60ms stagger. Hover lifts about 4px.
+Reduced motion. Honor prefers-reduced-motion, ?reduce=1, and ?motion=1. Reduce wins. A query flag locks out a later system change. Animate transform and opacity.
+齊 Align. Put dates, labels, and numbers on one vertical line. Do not repeat a date.
+大 Enlarge. Grow one or two facts to 150–200%. Shrink secondary type to about 50%.
+分 Separate. Split months, types, or importance into rows, zones, or color blocks.
+留 Leave space. Keep generous space on the spacing ladder.
+Craft. Handbook pages are HTML, CSS, and JS. Inter comes from Google Fonts.
+
+v1.0 — first compiled edition, 7 Dec 2026.
+</pre>
+</main>
+<script>
+(function () {
+  var button = document.getElementById("copy-rules");
+  var status = document.getElementById("copy-status");
+  var source = document.getElementById("rules-plain");
+  var idle = button.textContent;
+  var timer = 0;
+
+  function rulesText() {
+    return source.textContent.replace(/^\s+|\s+$/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  }
+
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve(); else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  button.addEventListener("click", function () {
+    window.clearTimeout(timer);
+    copyText(rulesText()).then(function () {
+      button.textContent = "Copied";
+      button.classList.remove("is-fail");
+      status.textContent = "Copied the rules.";
+      timer = window.setTimeout(reset, 1600);
+    }, function () {
+      button.textContent = "Copy failed";
+      button.classList.add("is-fail");
+      status.textContent = "Could not copy the rules.";
+      timer = window.setTimeout(reset, 1600);
+    });
+  });
+
+  function reset() {
+    button.textContent = idle;
+    button.classList.remove("is-fail");
+  }
+
+  var filters = document.querySelectorAll(".filters button");
+  var filterStatus = document.getElementById("filter-status");
+  filters.forEach(function (item) {
+    item.addEventListener("click", function () {
+      filters.forEach(function (other) { other.setAttribute("aria-pressed", "false"); });
+      item.setAttribute("aria-pressed", "true");
+      filterStatus.textContent = "Selected: " + item.textContent + ". The 18rem stage keeps one line.";
+    });
+  });
+
+  var seq = document.getElementById("seq");
+  var replay = document.getElementById("replay");
+  var motionStatus = document.getElementById("motion-status");
+
+  function motionOn() {
+    return document.documentElement.getAttribute("data-motion") === "on";
+  }
+
+  function play() {
+    if (!motionOn()) {
+      motionStatus.textContent = "Motion held.";
+      return;
+    }
+    seq.classList.remove("is-play");
+    void seq.offsetWidth;
+    seq.classList.add("is-play");
+  }
+
+  replay.addEventListener("click", play);
+
+  if (motionOn() && "IntersectionObserver" in window) {
+    var once = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting || once || !motionOn()) return;
+      once = true;
+      play();
+      io.disconnect();
+    }, { threshold: 0.45 });
+    io.observe(seq);
+  }
+})();
+</script>
+<script src="shared/site-header.js?v=63" defer></script>
+</body>
+</html>
