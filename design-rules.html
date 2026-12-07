@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design rules · ui-kit</title>
-<meta name="description" content="Version 1.0 of Daniel's locked design rules, 7 Dec 2026: color, spacing, radius, type, units, responsive layout, motion, and 齊大分留.">
+<meta name="description" content="Version 1.1 of Daniel's locked design rules, 7 Dec 2026: color, spacing, radius, type, units, responsive layout, motion, and 齊大分留. The dinggao comparison is not a lock.">
 <meta name="theme-color" content="#f3f0e8">
 <script>
 (function () {
@@ -182,6 +182,8 @@
   }
 
   .changelog { color: var(--muted); }
+
+  .changelog + .changelog { margin-top: 0.25rem; }
 
   .edition {
     display: grid;
@@ -938,12 +940,244 @@
     line-height: 1.4;
   }
 
+  /* Comparison plates. The page ground stays --page. Pure white is a chip only. */
+  .cmp-notes {
+    margin-top: 0.75rem;
+    padding-left: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .cmp-figure { margin-top: 0.75rem; }
+
+  .cmp-figure figcaption,
+  .cmp-label {
+    max-width: 65ch;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .cmp-figure figcaption { margin-top: 0.5rem; }
+
+  .cmp-label {
+    margin-top: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .cmp-bezel {
+    position: relative;
+    width: 8rem;
+    height: 8rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--card);
+  }
+
+  .cmp-bezel::after {
+    content: "";
+    position: absolute;
+    inset: 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+
+  .cmp-tick {
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 0.45rem;
+    width: 2px;
+    height: 1.15rem;
+    background: linear-gradient(var(--ink), var(--ink) 0.5rem, transparent 0.5rem);
+    transform-origin: 1px 3.55rem;
+    transform: rotate(calc(var(--i) * 30deg));
+  }
+
+  .cmp-tick.is-long { background: var(--ink); }
+
+  .cmp-hub {
+    position: absolute;
+    left: calc(50% - 0.25rem);
+    top: calc(50% - 0.25rem);
+    z-index: 1;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  .cmp-grounds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    max-width: 36rem;
+  }
+
+  .cmp-grounds > div {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .cmp-ground {
+    position: relative;
+    height: 6rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .cmp-ground-quiet { background: #f3f0e8; }
+
+  .cmp-ground-dark {
+    background: #1c1916;
+    border-color: rgba(243, 240, 232, 0.28);
+  }
+
+  .cmp-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .cmp-mark-cobalt { background: #2a62e0; }
+
+  .cmp-mark-ice { background: #d7e6ff; }
+
+  .cmp-ticks {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: 22rem;
+    min-height: 3.5rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    background: #1c1916;
+    border: 1px solid rgba(243, 240, 232, 0.28);
+    border-radius: 1rem;
+  }
+
+  .cmp-ticks span {
+    width: 2px;
+    height: var(--h);
+    background: #f3f0e8;
+    opacity: var(--o);
+    flex: 0 0 auto;
+  }
+
+  .cmp-stage {
+    position: relative;
+    width: 100%;
+    max-width: 22rem;
+    height: 6rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #e7e2d6;
+    touch-action: pan-y;
+  }
+
+  .cmp-follower {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--primary);
+    transform: translate(-50%, -50%);
+  }
+
+  .cmp-halo {
+    position: relative;
+    width: 100%;
+    max-width: 22rem;
+    height: 6rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #1a2330;
+  }
+
+  .cmp-wash {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    background: linear-gradient(90deg,
+      #1a2330 0%,
+      #e4edf6 25%,
+      #1a2330 50%,
+      #e4edf6 75%,
+      #1a2330 100%);
+  }
+
+  html[data-motion="on"] .cmp-wash {
+    animation: cmp-wash 8s linear infinite;
+  }
+
+  @keyframes cmp-wash {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .cmp-halo-read {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .cmp-halo-read::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8.5rem;
+    height: 4.75rem;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side,
+      rgba(12, 16, 22, 0.94) 0%,
+      rgba(12, 16, 22, 0.9) 58%,
+      rgba(12, 16, 22, 0) 100%);
+  }
+
+  .cmp-halo-num {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #fbfaf5;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-shadow:
+      0 0 0.2rem rgba(12, 16, 22, 0.95),
+      0 0 0.75rem rgba(12, 16, 22, 0.9);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html:not([data-motion="on"]) .entry,
     html:not([data-motion="on"]) .seq.is-play .seq-scrim,
     html:not([data-motion="on"]) .seq.is-play .seq-chrome,
     html:not([data-motion="on"]) .seq.is-play .seq-hero,
-    html:not([data-motion="on"]) .seq.is-play .seq-controls {
+    html:not([data-motion="on"]) .seq.is-play .seq-controls,
+    html:not([data-motion="on"]) .cmp-wash {
       animation: none;
     }
 
@@ -957,10 +1191,11 @@
     <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Handbook</p>
     <h1>Design rules</h1>
     <div class="edition">
-      <p class="edition-ver"><strong>Version 1.0</strong></p>
+      <p class="edition-ver"><strong>Version 1.1</strong></p>
       <p><time datetime="2026-12-07">7 Dec 2026</time></p>
       <p class="edition-iso">2026-12-07, Hong Kong</p>
     </div>
+    <p class="changelog">v1.1 — dinggao (<span lang="zh-Hans">定稿</span>) comparison added, 7 Dec 2026.</p>
     <p class="changelog">v1.0 — first compiled edition, 7 Dec 2026.</p>
     <p class="lede">Locked rules for color, spacing, radius, type, units, responsive layout, motion, and graphics. This page uses the same rules.</p>
     <div class="actions">
@@ -976,6 +1211,7 @@
       <a href="#motion">Motion</a>
       <a href="#qi"><span lang="zh-Hant">齊大分留</span></a>
       <a href="#craft">Craft</a>
+      <a href="#compared">Compared</a>
     </nav>
   </header>
 
@@ -1433,15 +1669,155 @@
       <li>A handbook page is HTML, CSS, and JS.</li>
       <li>Inter loads from Google Fonts.</li>
       <li>The UI on this page is English.</li>
-      <li>Copy rules copies the names, the short statements, Version 1.0, and the date.</li>
+      <li>Copy rules copies the names, the short statements, Version 1.1, and the date. The comparison section stays out of that copy.</li>
     </ul>
     <p>Related pages: <a href="color-60-30-10.html">60-30-10</a>, <a href="typography-readability.html">readability</a>, <a href="pill-padding.html">pill padding</a>, <a href="frontend.html#law-4">Law 4</a>, <a href="four-rules.html">four rules</a>, <a href="linear-vs-spring.html">linear vs spring</a>, <a href="transition-styles.html">transition styles</a>, <a href="design-md.html">DESIGN.md</a>, <a href="soft-delete.html">soft delete</a>, <a href="google-design-skills.html">Google design skills</a>.</p>
+  </section>
+
+  <section class="block" id="compared">
+    <h2>Compared, not adopted</h2>
+    <h3>dinggao (<span lang="zh-Hans">定稿</span>)</h3>
+    <p><a href="https://dinggao.design/" target="_blank" rel="noopener noreferrer">dinggao.design<span class="sr"> (opens in a new tab)</span></a> (<span lang="zh-Hans">定稿</span>) is a paid library of single-file HTML motion pieces with no dependencies. The <a href="https://x.com/VaneAILab/status/2129450720747466978" target="_blank" rel="noopener noreferrer">6 Dec 2026 article<span class="sr"> (opens in a new tab)</span></a> by @VaneAILab (<span lang="zh-Hans">不叫韦恩</span>) counted about 120 pieces, 12 of them free. This section compares that library with the locks above. The Copy rules button copies the locks only. The locks stay in force.</p>
+
+    <h3>Daniel's locks still win</h3>
+    <p>dinggao names three stage colors: pure white <code>#FFFFFF</code>, cool white <code>#F8F9FB</code>, and deep black <code>#050608</code>. This page keeps <code>#F3F0E8</code> as the ground and <code>#FBFAF5</code> as the card. Pure white stays a chip. Cool white sits near Bold White <code>#FBFCFD</code> and is not a substitute for the page or the card.</p>
+    <div class="swatches">
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F3F0E8"></div>
+        <p class="swatch-name">Page</p>
+        <p class="swatch-hex">#F3F0E8</p>
+        <p class="swatch-use">In force</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FBFAF5"></div>
+        <p class="swatch-name">Card</p>
+        <p class="swatch-hex">#FBFAF5</p>
+        <p class="swatch-use">In force</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#FFFFFF"></div>
+        <p class="swatch-name">Pure white</p>
+        <p class="swatch-hex">#FFFFFF</p>
+        <p class="swatch-use">Not the page</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#F8F9FB"></div>
+        <p class="swatch-name">Cool white</p>
+        <p class="swatch-hex">#F8F9FB</p>
+        <p class="swatch-use">Near #FBFCFD</p>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#050608"></div>
+        <p class="swatch-name">Deep black</p>
+        <p class="swatch-hex">#050608</p>
+        <p class="swatch-use">Named stage</p>
+      </div>
+    </div>
+    <p>The other locks stay as written. Lines of 65 characters sit on <code>p</code>, <code>li</code>, and <code>article</code>, and the shell stays a layout width. Spacing stays on the ladder. Radius stays concentric. Filter, pill, chip, and contents rows stay one scrolling line. Brand stays off the product primary. Color stays 60-30-10. Graphics stay on <span lang="zh-Hant">齊大分留</span>. The icon-to-label gap stays 0.5rem. Motion still follows <code>prefers-reduced-motion</code>, <code>?reduce=1</code>, and <code>?motion=1</code>, and reduce wins.</p>
+
+    <h3>Overlap</h3>
+    <p>Shared ground with the locks. Nothing here is a new lock.</p>
+    <ul class="cmp-notes">
+      <li>Spring motion with weight and damping is already in <a href="#motion">Motion</a> and on <a href="linear-vs-spring.html">Linear vs spring</a>.</li>
+      <li>Real glass refraction, with a little dispersion, is the study on <a href="liquid-glass.html">Liquid glass</a>. A frost sheet made only with <code>backdrop-filter</code> is a different effect. The dock stays on their site.</li>
+      <li>One accent, from ice blue toward cobalt, lights a single focus. That sits with 60-30-10 and Brand ≠ Primary. The blue in the plates is a specimen.</li>
+      <li>A piece is one HTML file, with no npm packages. WebGL2 for optics stays page-local.</li>
+    </ul>
+
+    <h3>Five takeaways</h3>
+    <p>Judgment from the article. These stay off the lock list.</p>
+
+    <h3>Real referent</h3>
+    <p>Start from a real object for hierarchy and feel: glass, a caliper, a watch bezel, or a fader. Keep the drawing flat and vector.</p>
+    <figure class="cmp-figure">
+      <div class="cmp-bezel" role="img" aria-label="Flat watch bezel. Longer ticks mark the quarters.">
+        <span class="cmp-tick is-long" style="--i:0"></span>
+        <span class="cmp-tick" style="--i:1"></span>
+        <span class="cmp-tick" style="--i:2"></span>
+        <span class="cmp-tick is-long" style="--i:3"></span>
+        <span class="cmp-tick" style="--i:4"></span>
+        <span class="cmp-tick" style="--i:5"></span>
+        <span class="cmp-tick is-long" style="--i:6"></span>
+        <span class="cmp-tick" style="--i:7"></span>
+        <span class="cmp-tick" style="--i:8"></span>
+        <span class="cmp-tick is-long" style="--i:9"></span>
+        <span class="cmp-tick" style="--i:10"></span>
+        <span class="cmp-tick" style="--i:11"></span>
+        <span class="cmp-hub"></span>
+      </div>
+      <figcaption>Flat bezel.</figcaption>
+    </figure>
+
+    <h3>Held color</h3>
+    <p>Hold color back. Leave the tension for one thing. When the object is the star, keep the ground quiet. When light is the star, darken the ground.</p>
+    <div class="cmp-grounds">
+      <div>
+        <p class="cmp-label">Quiet</p>
+        <div class="cmp-ground cmp-ground-quiet" role="img" aria-label="Page off-white with one cobalt mark">
+          <span class="cmp-mark cmp-mark-cobalt"></span>
+        </div>
+      </div>
+      <div>
+        <p class="cmp-label">Dark</p>
+        <div class="cmp-ground cmp-ground-dark" role="img" aria-label="Dark ground with one ice-blue mark">
+          <span class="cmp-mark cmp-mark-ice"></span>
+        </div>
+      </div>
+    </div>
+
+    <h3>Rhythm</h3>
+    <p>Make hierarchy with rhythm. Ticks can lengthen and brighten every five, and the ends can fade, so the eye lands in the middle. That needs no extra label and no extra card.</p>
+    <figure class="cmp-figure">
+      <div class="cmp-ticks" role="img" aria-label="Twenty-one ticks. Every fifth tick is longer and brighter. The ends fade. The middle is the focus.">
+        <span style="--h:1.15rem;--o:0.55"></span>
+        <span style="--h:0.45rem;--o:0.42"></span>
+        <span style="--h:0.5rem;--o:0.48"></span>
+        <span style="--h:0.55rem;--o:0.55"></span>
+        <span style="--h:0.6rem;--o:0.62"></span>
+        <span style="--h:1.45rem;--o:0.92"></span>
+        <span style="--h:0.7rem;--o:0.7"></span>
+        <span style="--h:0.75rem;--o:0.76"></span>
+        <span style="--h:0.8rem;--o:0.82"></span>
+        <span style="--h:0.85rem;--o:0.9"></span>
+        <span style="--h:2rem;--o:1"></span>
+        <span style="--h:0.85rem;--o:0.9"></span>
+        <span style="--h:0.8rem;--o:0.82"></span>
+        <span style="--h:0.75rem;--o:0.76"></span>
+        <span style="--h:0.7rem;--o:0.7"></span>
+        <span style="--h:1.45rem;--o:0.92"></span>
+        <span style="--h:0.6rem;--o:0.62"></span>
+        <span style="--h:0.55rem;--o:0.55"></span>
+        <span style="--h:0.5rem;--o:0.48"></span>
+        <span style="--h:0.45rem;--o:0.42"></span>
+        <span style="--h:1.15rem;--o:0.55"></span>
+      </div>
+      <figcaption>Tick rhythm.</figcaption>
+    </figure>
+
+    <h3>Weight</h3>
+    <p>Give the motion weight. Follow the pointer with damping, so a fast flick eases in. An idle seamless loop is fine. This plate follows <code>prefers-reduced-motion</code>, <code>?reduce=1</code>, and <code>?motion=1</code>. Reduce wins.</p>
+    <div class="cmp-stage" id="cmp-stage" tabindex="0" role="group" aria-label="Damped mark. Move the pointer, or use the arrow keys.">
+      <span class="cmp-follower" id="cmp-follower" aria-hidden="true"></span>
+    </div>
+    <p id="cmp-weight-status"><span class="when-on">The mark eases toward the pointer. Arrow keys work after focus. Idle, it loops.</span><span class="when-reduce">Motion held. The mark stays in the middle.</span></p>
+
+    <h3>Readable type</h3>
+    <p>Text on a moving field needs a fallback. A soft dark halo behind the glyphs keeps the number readable at every fill. Legibility comes first.</p>
+    <div class="cmp-halo">
+      <div class="cmp-wash" aria-hidden="true"></div>
+      <div class="cmp-halo-read">
+        <p class="cmp-halo-num">64</p>
+      </div>
+    </div>
+    <p><span class="when-on">The field moves.</span><span class="when-reduce">Motion held.</span> The halo stays.</p>
+
+    <p class="changelog">v1.1 — dinggao (<span lang="zh-Hans">定稿</span>) comparison added, 7 Dec 2026.</p>
     <p class="changelog">v1.0 — first compiled edition, 7 Dec 2026.</p>
   </section>
 
   <p class="sr" id="copy-status" role="status"></p>
   <pre id="rules-plain" hidden>Design rules
-Version 1.0
+Version 1.1
 7 Dec 2026
 2026-12-07, Hong Kong
 
@@ -1470,6 +1846,7 @@ Reduced motion. Honor prefers-reduced-motion, ?reduce=1, and ?motion=1. Reduce w
 留 Leave space. Keep generous space on the spacing ladder.
 Craft. Handbook pages are HTML, CSS, and JS. Inter comes from Google Fonts.
 
+v1.1 — dinggao (定稿) comparison added, 7 Dec 2026.
 v1.0 — first compiled edition, 7 Dec 2026.
 </pre>
 </main>
@@ -1567,6 +1944,165 @@ v1.0 — first compiled edition, 7 Dec 2026.
     }, { threshold: 0.45 });
     io.observe(seq);
   }
+
+  (function () {
+    var stage = document.getElementById("cmp-stage");
+    var mark = document.getElementById("cmp-follower");
+    if (!stage || !mark) return;
+
+    var posX = 0.5;
+    var posY = 0.5;
+    var targetX = 0.5;
+    var targetY = 0.5;
+    var tracking = false;
+    var running = false;
+    var seen = false;
+    var raf = 0;
+    var last = 0;
+    var elapsed = 0;
+
+    function place() {
+      var dx = (posX - 0.5) * stage.clientWidth;
+      var dy = (posY - 0.5) * stage.clientHeight;
+      mark.style.transform = "translate(-50%, -50%) translate(" + dx.toFixed(2) + "px, " + dy.toFixed(2) + "px)";
+    }
+
+    function park() {
+      posX = 0.5;
+      posY = 0.5;
+      targetX = 0.5;
+      targetY = 0.5;
+      tracking = false;
+      mark.style.transform = "translate(-50%, -50%)";
+    }
+
+    function clamp(value) {
+      if (value < 0.14) return 0.14;
+      if (value > 0.86) return 0.86;
+      return value;
+    }
+
+    function aim(event) {
+      var rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      targetX = clamp((event.clientX - rect.left) / rect.width);
+      targetY = clamp((event.clientY - rect.top) / rect.height);
+    }
+
+    function step(now) {
+      if (!running) return;
+      if (!motionOn()) {
+        running = false;
+        park();
+        return;
+      }
+      if (!last) last = now;
+      var dt = (now - last) / 1000;
+      if (dt > 0.05) dt = 0.05;
+      if (dt < 0) dt = 0;
+      last = now;
+      elapsed += dt;
+      if (!tracking) {
+        targetX = 0.5 + Math.cos(elapsed * 0.85) * 0.22;
+        targetY = 0.5 + Math.sin(elapsed * 0.85) * 0.16;
+      }
+      var k = 1 - Math.exp(-6 * dt);
+      posX += (targetX - posX) * k;
+      posY += (targetY - posY) * k;
+      place();
+      raf = requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (running || !motionOn() || !seen) return;
+      running = true;
+      last = 0;
+      raf = requestAnimationFrame(step);
+    }
+
+    function stop(reset) {
+      running = false;
+      last = 0;
+      cancelAnimationFrame(raf);
+      if (reset) park();
+    }
+
+    stage.addEventListener("pointerdown", function (event) {
+      if (!motionOn()) return;
+      tracking = true;
+      aim(event);
+      if (stage.setPointerCapture) {
+        try { stage.setPointerCapture(event.pointerId); } catch (err) {}
+      }
+    });
+
+    stage.addEventListener("pointermove", function (event) {
+      if (!motionOn()) return;
+      if (event.pointerType === "mouse") tracking = true;
+      if (!tracking) return;
+      aim(event);
+    });
+
+    function release(event) {
+      tracking = false;
+      if (event && stage.releasePointerCapture && stage.hasPointerCapture && stage.hasPointerCapture(event.pointerId)) {
+        try { stage.releasePointerCapture(event.pointerId); } catch (err2) {}
+      }
+    }
+
+    stage.addEventListener("pointerup", release);
+    stage.addEventListener("pointercancel", release);
+    stage.addEventListener("pointerleave", function (event) {
+      if (event.pointerType === "mouse" && !event.buttons) tracking = false;
+    });
+
+    stage.addEventListener("keydown", function (event) {
+      if (!motionOn()) return;
+      var stepX = 0;
+      var stepY = 0;
+      if (event.key === "ArrowLeft") stepX = -0.06;
+      else if (event.key === "ArrowRight") stepX = 0.06;
+      else if (event.key === "ArrowUp") stepY = -0.06;
+      else if (event.key === "ArrowDown") stepY = 0.06;
+      else return;
+      event.preventDefault();
+      if (!tracking) {
+        targetX = posX;
+        targetY = posY;
+      }
+      tracking = true;
+      targetX = clamp(targetX + stepX);
+      targetY = clamp(targetY + stepY);
+    });
+
+    stage.addEventListener("keyup", function (event) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown") {
+        tracking = false;
+      }
+    });
+
+    stage.addEventListener("blur", function () { tracking = false; });
+
+    if ("IntersectionObserver" in window) {
+      var watch = new IntersectionObserver(function (entries) {
+        seen = !!entries[0].isIntersecting;
+        if (seen) start();
+        else stop(false);
+      }, { threshold: 0.2 });
+      watch.observe(stage);
+    } else {
+      seen = true;
+      start();
+    }
+
+    var motionWatch = new MutationObserver(function () {
+      if (motionOn()) start();
+      else stop(true);
+    });
+    motionWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+
+    if (!motionOn()) park();
+  })();
 })();
 </script>
 <script src="shared/site-header.js?v=63" defer></script>
