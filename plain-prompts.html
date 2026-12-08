@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plain prompts · ui-kit</title>
+<meta name="description" content="Twelve copyable prompt templates arranged by @SUOHA_AI from Lauren (@poteto)'s public posts. Not official poteto recommendations. 8 Dec 2026, Hong Kong.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /* Page #f3f0e8, cards #fbfaf5. --primary is buttons, links, and focus.
+     --brand is the kicker mark only (it fails 4.5:1 as text on this page).
+     Prompt card radius 1.5rem. Border 1px + padding 1rem = 17px.
+     outer/2 (12px) <= 17px < 2×outer (48px), so the prompt well is outer/2. */
+  :root {
+    --page: #f3f0e8;
+    --card: #fbfaf5;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-press: #142820;
+    --well: #e7e2d6;
+    --fail: #8c2f2a;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    color-scheme: light;
+    background: var(--page);
+    scroll-padding-top: 4rem;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul, ol, pre { margin: 0; }
+
+  p, li, article { max-width: 65ch; }
+
+  h1, h2, h3 { max-width: 65ch; text-wrap: balance; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+  a:visited { color: var(--primary); }
+  a:hover { color: var(--primary-press); }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #d7ebe3; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: min(100% - 2rem, 68.75rem);
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+    min-width: 0;
+  }
+
+  @media (max-width: 600px) {
+    .shell {
+      width: 100%;
+      padding: 1.5rem 1rem 3rem;
+    }
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .edition,
+  .notice {
+    display: grid;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: 65ch;
+    margin-top: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--primary);
+    border-radius: 0.5rem;
+  }
+
+  .edition time {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .edition-iso {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .actions { margin-top: 1.5rem; }
+
+  .copy {
+    min-width: 8rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.5rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .copy:hover,
+  .copy:active { background: var(--primary-press); }
+
+  .copy.is-fail { background: var(--fail); }
+
+  html[data-motion="on"] .copy,
+  html[data-motion="on"] .lib-nav a {
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  }
+
+  html[data-motion="reduce"] .copy,
+  html[data-motion="reduce"] .lib-nav a {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) .copy,
+    html:not([data-motion="on"]) .lib-nav a {
+      transition: none;
+    }
+  }
+
+  .lib-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-block: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .lib-nav a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lib-nav a:hover { background: var(--well); color: var(--ink); }
+
+  .block {
+    margin-top: 3rem;
+    scroll-margin-top: 4rem;
+  }
+
+  .block > p { margin-top: 0.75rem; }
+
+  .habits,
+  .prompts {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .habits > li,
+  .prompts > li {
+    min-width: 0;
+    scroll-margin-top: 4rem;
+  }
+
+  .plate,
+  .prompt {
+    width: 100%;
+    min-width: 0;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .prompt { border-radius: 1.5rem; }
+
+  .plate:target,
+  .prompt:target { border-color: var(--primary); }
+
+  .plate h3,
+  .prompt h3 { margin: 0; }
+
+  .when strong { color: var(--primary); }
+
+  .dont strong { color: var(--fail); }
+
+  .plate p { margin-top: 0.5rem; }
+
+  .num {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prompt-top {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .prompt-top h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .prompt-top .copy { flex: 0 0 auto; }
+
+  .when { margin-top: 0.75rem; }
+
+  .dont { margin-top: 0.5rem; }
+
+  .note {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  .prompt-body {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .colophon { margin-top: 3rem; }
+
+  .colophon p { margin-top: 0.75rem; }
+
+  .colophon p:first-child { margin-top: 0; }
+
+  .colophon a { overflow-wrap: anywhere; }
+
+  code {
+    font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+  }
+</style>
+</head>
+<body data-page="plain-prompts">
+<main class="shell">
+  <header class="intro">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Handbook · 12 prompts</p>
+    <h1>Plain prompts</h1>
+    <p class="lede">Twelve copyable templates from Lauren (<a href="https://x.com/poteto" target="_blank" rel="noopener noreferrer">@poteto<span class="sr"> (opens in a new tab)</span></a>)'s prompting habits.</p>
+    <div class="edition">
+      <p><time datetime="2026-12-08">8 Dec 2026</time></p>
+      <p class="edition-iso">2026-12-08, Hong Kong</p>
+    </div>
+    <aside class="notice">
+      <p>These 12 templates were arranged by <a href="https://x.com/SUOHA_AI" target="_blank" rel="noopener noreferrer">@SUOHA_AI<span class="sr"> (opens in a new tab)</span></a> (<span lang="zh-Hans">梭哈.AI</span>) from <a href="https://x.com/poteto" target="_blank" rel="noopener noreferrer">@poteto<span class="sr"> (opens in a new tab)</span></a>'s public posts. They are not official poteto recommendations. <a href="https://x.com/SUOHA_AI/status/2129810628533440681" target="_blank" rel="noopener noreferrer">Source article<span class="sr"> (opens in a new tab)</span></a>.</p>
+    </aside>
+    <div class="actions">
+      <button type="button" class="copy" id="copy-all">Copy all</button>
+    </div>
+    <nav class="lib-nav" aria-label="Contents">
+      <a href="#habits">Habits</a>
+      <a href="#prompt-1">1 Domain words</a>
+      <a href="#prompt-2">2 Messy brief</a>
+      <a href="#prompt-3">3 Bug hunt</a>
+      <a href="#prompt-4">4 Everyday</a>
+      <a href="#prompt-5">5 Refactor</a>
+      <a href="#prompt-6">6 Keep going</a>
+      <a href="#prompt-7">7 Long rules</a>
+      <a href="#prompt-8">8 Context</a>
+      <a href="#prompt-9">9 States</a>
+      <a href="#prompt-10">10 Template</a>
+      <a href="#prompt-11">11 Fixed claim</a>
+      <a href="#prompt-12">12 Legacy</a>
+    </nav>
+  </header>
+
+  <section class="block" id="habits">
+    <h2>Eight habits</h2>
+    <p>Short notes on the habits behind the templates.</p>
+    <ul class="habits">
+        <li id="habit-1">
+          <article class="plate">
+            <h3><span class="num">1.</span> Ambitious outcomes</h3>
+            <p>Ask for a result a small patch cannot hit. Name the bar: about 100× on a hot path, about half the redundant code removed, a property test for each bug already fixed, or a proof that a hidden assumption holds.</p>
+          </article>
+        </li>
+        <li id="habit-2">
+          <article class="plate">
+            <h3><span class="num">2.</span> Restate the goal</h3>
+            <p>Have the model say the goal back in its own words before it edits anything. Include how you will tell that the work is done.</p>
+          </article>
+        </li>
+        <li id="habit-3">
+          <article class="plate">
+            <h3><span class="num">3.</span> Root cause</h3>
+            <p>Ask for the structure that removes the failure. The smallest-change habit leaves the same bug in a shorter diff.</p>
+          </article>
+        </li>
+        <li id="habit-4">
+          <article class="plate">
+            <h3><span class="num">4.</span> Empirical evidence</h3>
+            <p>A finish line is a log, a command, or an observation you can run again. A compile line, or a sentence that says the bug is fixed, does not close the task.</p>
+          </article>
+        </li>
+        <li id="habit-5">
+          <article class="plate">
+            <h3><span class="num">5.</span> Domain vocabulary</h3>
+            <p>Learn the words a specialist uses, then rewrite the request in those words. Keep the scope where it was.</p>
+          </article>
+        </li>
+        <li id="habit-6">
+          <article class="plate">
+            <h3><span class="num">6.</span> Long rule docs</h3>
+            <p>A long unstructured rule file is easy to skip. Move a constraint into code or a test when you can. Keep a sentence only when a real task comes out better with that sentence than without it.</p>
+          </article>
+        </li>
+        <li id="habit-7">
+          <article class="plate">
+            <h3><span class="num">7.</span> Start bare</h3>
+            <p>Open with no standing orders. After the same mistake shows up again, lock that one into a lint rule, a type, or a script.</p>
+          </article>
+        </li>
+        <li id="habit-8">
+          <article class="plate">
+            <h3><span class="num">8.</span> Skip the pipeline</h3>
+            <p>A rigid stack of prompt layers goes stale. A clear goal plus checks that run on their own holds up longer.</p>
+          </article>
+        </li>
+    </ul>
+  </section>
+
+  <section class="block" id="prompts">
+    <h2>Twelve prompts</h2>
+    <p>Paste the Chinese. When and Don't are the English notes. Copy copies that prompt. Copy all copies the twelve names, the twelve bodies, and the source URL.</p>
+    <ul class="prompts">
+        <li id="prompt-1">
+          <article class="prompt" data-n="1" data-name="When you don't know the domain words">
+            <div class="prompt-top">
+              <h3><span class="num">1.</span> When you don't know the domain words</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 1">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Cross-domain, fuzzy idea, shallow answers.</p>
+            <p class="dont"><strong>Don't.</strong> Already-clear 5-minute tasks.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">我不太懂这个领域的专业说法，目前只有个大概想法：【用大白话写你的想法】。
+先别急着动手，帮我做两件事：
+1. 列出 5~8 个在这个领域里真正有用的专业词（用一句话讲清意思），告诉我顶级专家会先看什么一手资料、会做什么我没想到的事、怎么客观判断结果好不好；
+2. 用这些专业说法，把我的想法重写成一段更扎实、更深入的需求，但不要把摊子铺大。</pre>
+          </article>
+        </li>
+        <li id="prompt-2">
+          <article class="prompt" data-n="2" data-name="Messy brief; fear of wrong understanding">
+            <div class="prompt-top">
+              <h3><span class="num">2.</span> Messy brief; fear of wrong understanding</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 2">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Long chat history, automation handoff.</p>
+            <p class="dont"><strong>Don't.</strong> Already-decided simple jobs; stop reverse-interview after ~4–5 rounds.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">先别动手，也别急着给方案。下面是我关于【这件事】的全部背景和想法：【直接贴聊天记录或语音转文字】。
+请你先做两件事：
+1. 用你自己的大白话，复述一遍你认为我真正的目标是什么、要解决什么问题；
+2. 看看还有哪些细节我没说清楚（比如我怎么判断对错、去哪找数据、怎么验收、什么时候该问我），一次只问我一个问题，等我们对齐了再开始做。</pre>
+          </article>
+        </li>
+        <li id="prompt-3">
+          <article class="prompt" data-n="3" data-name="Bug hunt / unfamiliar codebase (empirical)">
+            <div class="prompt-top">
+              <h3><span class="num">3.</span> Bug hunt / unfamiliar codebase (empirical)</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 3">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Unknown project, weird production issue.</p>
+            <p class="dont"><strong>Don't.</strong> If the model cannot read real files/logs.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">先只看，不要改任何代码或文件。
+请完全基于实际证据（be empirical），帮我查清楚【这个东西】现在到底是怎么运行的，以及为什么会出现【这个异常】。
+告诉我你查了哪些文件或数据，给出你觉得最可能的原因，并且用能看到的证据证明你的每一个判断，不要靠猜。</pre>
+          </article>
+        </li>
+        <li id="prompt-4">
+          <article class="prompt" data-n="4" data-name="Default everyday work prompt (~80% of tasks)">
+            <div class="prompt-top">
+              <h3><span class="num">4.</span> Default everyday work prompt (~80% of tasks)</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 4">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Features, bugs, data, small tools.</p>
+            <p class="dont"><strong>Don't.</strong> Pure taste/copy with no objective pass/fail.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">我要做的事：【一句话说清目标，别写第一步第二步】。
+怎么算做完：【写出能直接判断通过或不通过的标准】。
+注意：【比如：先复现问题再改 / 不要动原来的输出格式】。
+做完后必须给我看真实运行的结果（实际输出、截图或前后对比），只说“编译通过”或“改好了”不算完。</pre>
+          </article>
+        </li>
+        <li id="prompt-5">
+          <article class="prompt" data-n="5" data-name="Hard refactor / speed / thorough audit">
+            <div class="prompt-top">
+              <h3><span class="num">5.</span> Hard refactor / speed / thorough audit</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 5">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Legacy bloat, slow paths, weak proposals.</p>
+            <p class="dont"><strong>Don't.</strong> No tests / no git rollback; irreversible prod data changes without checks.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">不要给我“最小改动”的补丁，也别写一大篇纸上谈兵的计划。
+帮我按这几个高标准彻底查改这个项目（哪几条适用就重点做哪几条）：
+1. 在不破坏任何现有功能的前提下，删掉一半冗余代码；
+2. 把核心路径的运行速度提升 100 倍（先实测出真正拖慢的原因）；
+3. 把我们历史上修过的每一个 Bug，都补成自动测试（属性测试）；
+4. 找出代码里所有默认依赖但没明说的隐藏前提，证明它们一定成立，或者直接跑出反例给我看。
+如果有两三种不同改法，直接各写一个能跑的版本比一比，拿真实数据告诉我哪个最好；实验定不了的偏好问题再留给我选。</pre>
+          </article>
+        </li>
+        <li id="prompt-6">
+          <article class="prompt" data-n="6" data-name="Leave; keep going until done criteria">
+            <div class="prompt-top">
+              <h3><span class="num">6.</span> Leave; keep going until done criteria</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 6">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Batch edits, migrations, long tuning.</p>
+            <p class="dont"><strong>Don't.</strong> If the agent cannot self-check correctness.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">我先离开一会儿，你接着往下做，直到【写清最终完成标准】为止。能反悔的小决定你自己定，别中途停下来问我。
+按这个规矩跑：每次只改一处、立刻测一次、记一行日志（改了什么、为什么改、测出来什么结果）。没效果的改动直接撤回，卡住了就换思路。
+全部跑完后给我一页大白话总结：做了哪些、还有哪些需要我拍板（顺便写上你的建议和风险）。</pre>
+          </article>
+        </li>
+        <li id="prompt-7">
+          <article class="prompt" data-n="7" data-name="Rules too long / same mistake twice">
+            <div class="prompt-top">
+              <h3><span class="num">7.</span> Rules too long / same mistake twice</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 7">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Ballooning AGENTS.md / repeated corrections.</p>
+            <p class="dont"><strong>Don't.</strong> One-off temp tasks.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">帮我检查一下现有的规则文档或长提示词（或者复盘我们最近反复改的错），把每条要求分成三类：
+1. 代码里本来就看得出来的（直接删）；
+2. 能做成脚本、检查规则或测试自动拦住的（改成自动检查，然后把文字删掉）；
+3. 确实只能靠文字交代的（压成一句话）。
+剩下要留的文字，拿一个真实任务对比测一下：带着这些字 vs 不带这些字，没明显变好的一律删掉。</pre>
+          </article>
+        </li>
+        <li id="prompt-8">
+          <article class="prompt" data-n="8" data-name="Context switch / can't parse a long technical reply">
+            <div class="prompt-top">
+              <h3><span class="num">8.</span> Context switch / can't parse a long technical reply</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 8">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Many threads, opaque jargon dump.</p>
+            <p class="dont"><strong>Don't.</strong> Tiny task you just watched end-to-end.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">先别动代码。用简单大白话告诉我，从我上次发消息到现在你改了哪些东西、为什么要按这个方案做（没选另一条路的取舍是什么）
+
+如果有需要我拍板的事，只把能让我做决定的关键背景、证据和你的建议列出来</pre>
+          </article>
+        </li>
+        <li id="prompt-9">
+          <article class="prompt" data-n="9" data-name="Complex state machines / concurrency risks">
+            <div class="prompt-top">
+              <h3><span class="num">9.</span> Complex state machines / concurrency risks</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 9">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Orders, payments, approvals.</p>
+            <p class="dont"><strong>Don't.</strong> Static pages / one-shot scripts.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">先别改代码。先把【这个功能】从头到尾的所有状态流转画成一张流程图给我看，确认没漏掉情况；
+
+
+然后专门针对并发、重试和超时场景，找出哪些地方可能会出现【比如：重复通知 / 重复扣款 / 状态卡死】，给出具体的反例路径，我们确认后再动手改。</pre>
+          </article>
+        </li>
+        <li id="prompt-10">
+          <article class="prompt" data-n="10" data-name="Save the aligned workflow as a reusable Skill template">
+            <div class="prompt-top">
+              <h3><span class="num">10.</span> Save the aligned workflow as a reusable Skill template</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 10">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Repeatable pipelines just aligned.</p>
+            <p class="dont"><strong>Don't.</strong> One-time tasks.</p>
+            <p class="note">This prompt asks your agent to save the steps you just aligned as a reusable operating template in your own tooling. This page only copies the text.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">你刚才已经把这件事按我的要求跑通了。现在把我们刚才对齐好的步骤、判断标准、要用的工具、以及最后怎么检查结果，整理保存成一套固定操作模板（Skill）
+
+以后我让你跑这个任务时，直接按这套模板执行，不要每次重新自由发挥。</pre>
+          </article>
+        </li>
+        <li id="prompt-11">
+          <article class="prompt" data-n="11" data-name="Challenge fake speed / fake &quot;fixed&quot; claims">
+            <div class="prompt-top">
+              <h3><span class="num">11.</span> Challenge fake speed / fake "fixed" claims</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 11">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Agent claims % faster / optimized.</p>
+            <p class="dont"><strong>Don't.</strong> Pure copy brainstorming.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">先别下结论说“变快了”或“改好了”。把测试条件说清楚：
+1. 一共跑了多少次、最快最慢分别是多少、测试数据和真实线上情况有什么差别；
+2. 排查一遍有没有因为缓存预热、跳过了关键分支、或者测错了指标导致数字虚高；
+3. 拿出改动前后完全同条件对比的真实跑分和实际输出给我看。</pre>
+          </article>
+        </li>
+        <li id="prompt-12">
+          <article class="prompt" data-n="12" data-name="Clean legacy noise from git history / repeated pits">
+            <div class="prompt-top">
+              <h3><span class="num">12.</span> Clean legacy noise from git history / repeated pits</h3>
+              <button type="button" class="copy" data-copy="prompt" aria-label="Copy prompt 12">Copy</button>
+            </div>
+            <p class="when"><strong>When.</strong> Long multi-agent legacy.</p>
+            <p class="dont"><strong>Don't.</strong> Early scaffold drafts.</p>
+            <pre class="prompt-body" lang="zh-Hans" translate="no">先别加新功能。去翻一下最近的代码提交记录（git log）、修过的 Bug 和评审意见，找出我们和 AI 反复踩过哪些同样的坑：
+1. 把只复述代码的废话注释删掉，把真正重要的提醒改成自动检查规则或类型限制；
+2. 找出那些靠临时凑合绕过去的写法，列一个清单告诉我哪些可以直接删掉、哪些需要理顺结构。确认后一小步一小步改，每一步都拿出实跑证据。</pre>
+          </article>
+        </li>
+    </ul>
+  </section>
+
+  <footer class="colophon">
+    <p>Source: <a href="https://x.com/SUOHA_AI" target="_blank" rel="noopener noreferrer">@SUOHA_AI<span class="sr"> (opens in a new tab)</span></a> (<span lang="zh-Hans">梭哈.AI</span>), <a href="https://x.com/SUOHA_AI/status/2129810628533440681" target="_blank" rel="noopener noreferrer">https://x.com/SUOHA_AI/status/2129810628533440681<span class="sr"> (opens in a new tab)</span></a>. Subject: Lauren (<a href="https://x.com/poteto" target="_blank" rel="noopener noreferrer">@poteto<span class="sr"> (opens in a new tab)</span></a>).</p>
+    <p>These 12 templates were arranged by @SUOHA_AI from @poteto's public posts. They are not official poteto recommendations.</p>
+    <p>Controls change color in 150ms. <code>prefers-reduced-motion</code> and <code>?reduce=1</code> hold that change. <code>?motion=1</code> plays it unless <code>?reduce=1</code> is also set. A query flag locks out a later system change.</p>
+  </footer>
+  <p class="sr" id="copy-status" role="status"></p>
+</main>
+<script>
+(function () {
+  var SOURCE_URL = "https://x.com/SUOHA_AI/status/2129810628533440681";
+  var status = document.getElementById("copy-status");
+  var timer = 0;
+  var active = null;
+
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve(); else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  function reset() {
+    if (!active) return;
+    active.textContent = active.getAttribute("data-idle");
+    var label = active.getAttribute("data-label");
+    if (label) active.setAttribute("aria-label", label);
+    active.classList.remove("is-fail");
+    active = null;
+  }
+
+  function flash(button, label, message, failed) {
+    window.clearTimeout(timer);
+    if (active && active !== button) reset();
+    active = button;
+    if (!button.getAttribute("data-idle")) button.setAttribute("data-idle", button.textContent);
+    if (button.hasAttribute("aria-label") && !button.getAttribute("data-label")) {
+      button.setAttribute("data-label", button.getAttribute("aria-label"));
+    }
+    button.textContent = label;
+    if (button.hasAttribute("aria-label")) {
+      var n = button.closest(".prompt");
+      var which = n ? " prompt " + n.getAttribute("data-n") : "";
+      button.setAttribute("aria-label", label + which);
+    }
+    button.classList.toggle("is-fail", !!failed);
+    status.textContent = message;
+    timer = window.setTimeout(reset, 1600);
+  }
+
+  function allText() {
+    var blocks = [];
+    document.querySelectorAll(".prompt").forEach(function (article) {
+      var n = article.getAttribute("data-n");
+      var name = article.getAttribute("data-name");
+      var body = article.querySelector(".prompt-body").textContent;
+      blocks.push(n + ". " + name + "\n" + body);
+    });
+    return blocks.join("\n\n") + "\n\n" + SOURCE_URL;
+  }
+
+  document.getElementById("copy-all").addEventListener("click", function () {
+    var button = this;
+    copyText(allText()).then(function () {
+      flash(button, "Copied", "Copied 12 prompt names, bodies, and the source URL.", false);
+    }, function () {
+      flash(button, "Copy failed", "Could not copy the prompts.", true);
+    });
+  });
+
+  document.querySelectorAll("[data-copy='prompt']").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var article = button.closest(".prompt");
+      var n = article.getAttribute("data-n");
+      var body = article.querySelector(".prompt-body").textContent;
+      copyText(body).then(function () {
+        flash(button, "Copied", "Copied prompt " + n + ".", false);
+      }, function () {
+        flash(button, "Copy failed", "Could not copy prompt " + n + ".", true);
+      });
+    });
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=64" defer></script>
+</body>
+</html>
