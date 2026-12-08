@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morph pill · ui-kit</title>
+<meta name="description" content="A circular control morphs from a 42:00 dial to a dotted color wheel to a rounded QR card. The blue pill keeps its capsule and only swaps Start, Copy, and Save.">
+<meta name="theme-color" content="#f6f5f8">
+<!--
+The shell is one element. --curve runs from 0.5 (a circle) to 0.145 (a rounded square) and the width grows to 1.24 times on the QR card. Faces crossfade in the same 900ms. The pill is a fixed capsule; only the label opacity changes. Reduced motion snaps the curve and the width.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  @property --curve {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0.5;
+  }
+
+  :root {
+    --page: #f6f5f8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --morph: 900ms;
+    --pill: #5f8fee;
+    --swatch: #3f67ac;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      radial-gradient(120% 70% at 50% 18%, #fcfcfd 0%, var(--page) 46%, #e7e5eb 100%);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p { margin: 0; }
+
+  p { max-width: 65ch; line-height: 1.6; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+
+  .page {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    min-height: calc(100dvh - var(--site-header-h, 56px));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .lede { margin-top: 0.75rem; }
+
+  .credit {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .stage {
+    container-type: inline-size;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 24rem;
+    margin-top: 1.5rem;
+  }
+
+  .pair {
+    --orb: min(17.5rem, calc(100cqi - 10.5rem));
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2.25rem;
+    padding-bottom: calc(var(--orb) * 0.16);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pair[data-state="qr"] { gap: 1rem; }
+
+  html[data-motion="on"] .pair {
+    transition: gap var(--morph) var(--ease);
+  }
+
+  .orb {
+    --curve: 0.5;
+    position: relative;
+    width: var(--orb);
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--curve) * 100%);
+    background: transparent;
+    color: #1c1c1e;
+    font: inherit;
+    cursor: pointer;
+    container-type: inline-size;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pair[data-state="qr"] .orb {
+    width: calc(var(--orb) * 1.24);
+    --curve: 0.145;
+  }
+
+  html[data-motion="on"] .orb {
+    transition:
+      width var(--morph) var(--ease),
+      --curve var(--morph) var(--ease);
+  }
+
+  .shell {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    background: #fff;
+    box-shadow:
+      0 18px 44px rgba(28, 32, 44, 0.09),
+      0 2px 8px rgba(28, 32, 44, 0.05);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html[data-motion="on"] .face {
+    transform: scale(0.96);
+    transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease);
+  }
+
+  html[data-motion="reduce"] .face {
+    transition: opacity 180ms linear;
+  }
+
+  .pair[data-state="timer"] .face-timer,
+  .pair[data-state="color"] .face-color,
+  .pair[data-state="qr"] .face-qr {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dial,
+  .wheel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .dial text {
+    font-family: var(--sans);
+  }
+
+  .readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+  }
+
+  .time {
+    font-size: 8.6cqi;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readout .done {
+    font-size: 4.6cqi;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .badge {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 34%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--swatch);
+    color: #fff;
+    font-size: 4.7cqi;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    box-shadow: 0 10px 22px rgba(24, 40, 90, 0.22);
+  }
+
+  .done-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5.5%;
+    text-align: center;
+    font-size: 4.4cqi;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .face-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4%;
+    padding: 8% 7% 6.5%;
+  }
+
+  .qr {
+    width: 86%;
+    height: auto;
+    aspect-ratio: 1;
+    display: block;
+  }
+
+  .qr-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .url {
+    font-size: 4.1cqi;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: #1a1a1a;
+    white-space: nowrap;
+  }
+
+  .hollow {
+    width: 0.85rem;
+    height: 0.85rem;
+    flex: 0 0 auto;
+    margin-left: 0.15rem;
+    border: 1.5px solid #c5c5ca;
+    border-radius: 50%;
+  }
+
+  .qr-meta .done {
+    font-size: 4.1cqi;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #3a3a3e;
+    white-space: nowrap;
+  }
+
+  .knob {
+    position: absolute;
+    z-index: 4;
+    width: 12%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 2px 7px rgba(20, 24, 32, 0.22),
+      0 0 0 1px rgba(20, 24, 32, 0.05);
+    offset-path: circle(41% at 50% 50%);
+    offset-distance: 45%;
+    offset-rotate: 0deg;
+    offset-anchor: center;
+    pointer-events: none;
+  }
+
+  .pair[data-state="color"] .knob {
+    width: 9%;
+    offset-distance: 0%;
+    background: var(--swatch);
+    box-shadow: 0 2px 8px rgba(30, 50, 120, 0.35);
+  }
+
+  .pair[data-state="qr"] .knob {
+    width: 9%;
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  html[data-motion="on"] .knob {
+    transition:
+      offset-distance var(--morph) var(--ease),
+      background-color var(--morph) var(--ease),
+      box-shadow var(--morph) var(--ease),
+      width var(--morph) var(--ease),
+      opacity 480ms ease;
+  }
+
+  html[data-motion="reduce"] .knob {
+    transition: opacity 180ms linear, background-color 180ms linear;
+  }
+
+  .pill {
+    position: relative;
+    flex: 0 0 auto;
+    width: calc(var(--orb) * 0.48);
+    height: calc(var(--orb) * 0.275);
+    margin-bottom: calc(var(--orb) * -0.1375);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, #78a6f7 0%, var(--pill) 46%, #447aec 100%);
+    color: #fff;
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow:
+      0 12px 26px rgba(70, 120, 220, 0.32),
+      0 3px 8px rgba(40, 70, 150, 0.14);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-motion="on"] .pill { transition: filter 150ms linear; }
+
+  .pill:hover { filter: brightness(1.06); }
+
+  .pill:active { filter: brightness(0.96); }
+
+  .pill-labels { display: grid; }
+
+  .pill-labels span {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+
+  html[data-motion="on"] .pill-labels span { transition: opacity 420ms ease; }
+
+  html[data-motion="reduce"] .pill-labels span { transition: opacity 180ms linear; }
+
+  .pair[data-state="timer"] .pill [data-label="Start"],
+  .pair[data-state="color"] .pill [data-label="Copy"],
+  .pair[data-state="qr"] .pill [data-label="Save"] { opacity: 1; }
+
+  .bar {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  .pause {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  html[data-motion="on"] .pause { transition: background 150ms linear; }
+
+  .pause:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .note {
+    width: 100%;
+    max-width: 65ch;
+    margin-top: 2rem;
+  }
+
+  .note h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .note p { margin-top: 0.75rem; }
+
+  .note code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875em;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body data-page="morph-pill-cta">
+<main class="page">
+  <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Gallery</p>
+  <h1>Morph pill</h1>
+  <p class="lede">The circle becomes a dial, a color disk, then a QR card. The blue pill keeps its capsule and changes one word.</p>
+  <p class="credit">Study after <a href="https://x.com/solutionb2u/status/2129793459363971295">SolutionB2u</a>. The QR line names feralui.dev, from the source frames.</p>
+
+  <div class="stage">
+    <div class="pair" id="pair" data-state="timer">
+      <button type="button" class="orb" id="orb" data-state="timer" aria-label="Timer dial, 42 minutes. Show the color wheel.">
+        <span class="shell" aria-hidden="true">
+          <span class="face face-timer">
+            <svg class="dial" id="dial" viewBox="0 0 200 200"></svg>
+            <span class="readout">
+              <span class="time">42:00</span>
+              <span class="done">Done</span>
+            </span>
+          </span>
+          <span class="face face-color">
+            <svg class="wheel" id="wheel" viewBox="0 0 200 200"></svg>
+            <span class="badge">#2969B5</span>
+            <span class="done done-foot">Done</span>
+          </span>
+          <span class="face face-qr">
+            <svg class="qr" id="qr" viewBox="0 0 29 29"></svg>
+            <span class="qr-meta">
+              <span class="url">https://feralui.dev</span>
+              <span class="hollow"></span>
+              <span class="done">Done</span>
+            </span>
+          </span>
+        </span>
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="pill" id="pill" data-state="timer" aria-label="Start">
+        <span class="pill-labels" aria-hidden="true">
+          <span data-label="Start">Start</span>
+          <span data-label="Copy">Copy</span>
+          <span data-label="Save">Save</span>
+        </span>
+      </button>
+    </div>
+    <div class="bar">
+      <button type="button" class="pause" id="pause" aria-pressed="false">Pause</button>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+
+  <section class="note">
+    <h2>One shell</h2>
+    <p>The radius eases from a circle to a rounded square in 900ms, and the card grows to 1.24 times the dial. The three faces crossfade on that same curve. The pill’s width, height, and radius stay put. Only the label changes.</p>
+    <p>Click the dial or the pill to advance. Hover pauses the loop, and Pause holds it. <code>?state=timer</code>, <code>?state=color</code>, or <code>?state=qr</code> holds that face. <code>prefers-reduced-motion</code>, <code>?reduce=1</code>, and <code>?motion=1</code>. Reduce wins. Reduced motion snaps the radius and the size, and fades the face.</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var ORDER = ["timer", "color", "qr"];
+  var HOLD = 2600;
+  var MORPH = 900;
+  var NAMES = {
+    timer: "Timer dial, 42 minutes",
+    color: "Color wheel, #2969B5",
+    qr: "QR card"
+  };
+  var LABELS = { timer: "Start", color: "Copy", qr: "Save" };
+  var NEXT = { timer: "color wheel", color: "QR card", qr: "timer" };
+
+  function svgEl(name, attrs) {
+    var node = document.createElementNS(NS, name);
+    var key;
+    for (key in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, key)) node.setAttribute(key, attrs[key]);
+    }
+    return node;
+  }
+
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    function pt(deg) {
+      var a = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    }
+    var p0 = pt(startDeg);
+    var p1 = pt(endDeg);
+    var delta = (endDeg - startDeg + 360) % 360;
+    var large = delta > 180 ? 1 : 0;
+    return "M " + p0[0].toFixed(2) + " " + p0[1].toFixed(2) +
+      " A " + r + " " + r + " 0 " + large + " 1 " +
+      p1[0].toFixed(2) + " " + p1[1].toFixed(2);
+  }
+
+  function drawDial(svg) {
+    var ticks = svgEl("g", { stroke: "#1a1a1a", "stroke-linecap": "round" });
+    var i;
+    for (i = 0; i < 60; i++) {
+      var major = i % 5 === 0;
+      var a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+      var inner = major ? 78 : 84;
+      var outer = 94;
+      ticks.appendChild(svgEl("line", {
+        x1: (100 + Math.cos(a) * inner).toFixed(2),
+        y1: (100 + Math.sin(a) * inner).toFixed(2),
+        x2: (100 + Math.cos(a) * outer).toFixed(2),
+        y2: (100 + Math.sin(a) * outer).toFixed(2),
+        "stroke-width": major ? "1.7" : "1.15"
+      }));
+    }
+    svg.appendChild(ticks);
+    svg.appendChild(svgEl("path", {
+      d: arcPath(100, 100, 86, 8, 258),
+      fill: "none",
+      stroke: "#161616",
+      "stroke-width": "3.2",
+      "stroke-linecap": "round"
+    }));
+    var labels = [["60", 100, 64], ["15", 142, 104], ["30", 100, 148], ["45", 58, 104]];
+    labels.forEach(function (label) {
+      var text = svgEl("text", {
+        x: label[1],
+        y: label[2],
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-size": "12",
+        "font-weight": "600",
+        fill: "#1c1c1e"
+      });
+      text.textContent = label[0];
+      svg.appendChild(text);
+    });
+  }
+
+  function hsl(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    return "hsl(" + h.toFixed(1) + " " + (s * 100).toFixed(1) + "% " + (l * 100).toFixed(1) + "%)";
+  }
+
+  function drawWheel(svg) {
+    var dots = svgEl("g", {});
+    var radius = 71;
+    var gap = 10.4;
+    var rowH = gap * 0.8660254;
+    var row = 0;
+    var y;
+    for (y = 100 - radius; y <= 100 + radius; y += rowH, row++) {
+      var x0 = 100 - radius + (row % 2 ? gap * 0.5 : 0);
+      var x;
+      for (x = x0; x <= 100 + radius; x += gap) {
+        var dx = x - 100;
+        var dy = y - 100;
+        if (dx * dx + dy * dy > radius * radius) continue;
+        var nx = dx / radius;
+        var ny = dy / radius;
+        var nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+        var hue = 208 + Math.atan2(nx, nz) * (180 / Math.PI) * 0.95;
+        var light = 0.44 + (-ny) * 0.28 + nz * 0.14;
+        if (ny > 0.18) light -= (ny - 0.18) * 0.32;
+        light = Math.max(0.1, Math.min(0.9, light));
+        var sat = 0.4 + Math.abs(nx) * 0.4 + (1 - nz) * 0.14;
+        sat = Math.max(0.28, Math.min(0.95, sat));
+        dots.appendChild(svgEl("circle", {
+          cx: x.toFixed(2),
+          cy: y.toFixed(2),
+          r: "3.85",
+          fill: hsl(hue, sat, light)
+        }));
+      }
+    }
+    svg.appendChild(dots);
+    svg.appendChild(svgEl("path", {
+      d: arcPath(100, 100, 86, 205, 325),
+      fill: "none",
+      stroke: "#d4d4dc",
+      "stroke-width": "3.5",
+      "stroke-linecap": "round"
+    }));
+    svg.appendChild(svgEl("path", {
+      d: arcPath(100, 100, 86, 38, 132),
+      fill: "none",
+      stroke: "#3F67AC",
+      "stroke-width": "3.5",
+      "stroke-linecap": "round"
+    }));
+  }
+
+  function drawQr(svg) {
+    var n = 29;
+    var grid = [];
+    var y;
+    var x;
+    for (y = 0; y < n; y++) grid.push(new Array(n).fill(false));
+
+    function finder(ox, oy) {
+      var r;
+      var c;
+      for (r = 0; r < 7; r++) {
+        for (c = 0; c < 7; c++) {
+          var edge = r === 0 || r === 6 || c === 0 || c === 6;
+          var core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          grid[oy + r][ox + c] = edge || core;
+        }
+      }
+    }
+
+    function align(cx, cy) {
+      var r;
+      var c;
+      for (r = -2; r <= 2; r++) {
+        for (c = -2; c <= 2; c++) {
+          var edge = Math.abs(r) === 2 || Math.abs(c) === 2;
+          grid[cy + r][cx + c] = edge || (r === 0 && c === 0);
+        }
+      }
+    }
+
+    finder(0, 0);
+    finder(n - 7, 0);
+    finder(0, n - 7);
+    for (var i = 8; i < n - 8; i++) {
+      grid[6][i] = i % 2 === 0;
+      grid[i][6] = i % 2 === 0;
+    }
+    align(22, 22);
+
+    function reserved(px, py) {
+      if (px < 9 && py < 9) return true;
+      if (px > n - 10 && py < 9) return true;
+      if (px < 9 && py > n - 10) return true;
+      if (px === 6 || py === 6) return true;
+      if (px >= 20 && px <= 24 && py >= 20 && py <= 24) return true;
+      return false;
+    }
+
+    var seed = 2129793459;
+    function rnd() {
+      seed = (seed * 16807 + 17) % 2147483647;
+      return seed / 2147483647;
+    }
+
+    for (y = 0; y < n; y++) {
+      for (x = 0; x < n; x++) {
+        if (reserved(x, y)) continue;
+        grid[y][x] = rnd() > 0.46;
+      }
+    }
+
+    for (y = 0; y < n; y++) {
+      for (x = 0; x < n; x++) {
+        if (!grid[y][x]) continue;
+        svg.appendChild(svgEl("rect", { x: x, y: y, width: "1", height: "1", fill: "#111111" }));
+      }
+    }
+    svg.setAttribute("shape-rendering", "crispEdges");
+  }
+
+  var pair = document.getElementById("pair");
+  var orb = document.getElementById("orb");
+  var pill = document.getElementById("pill");
+  var pauseBtn = document.getElementById("pause");
+  var live = document.getElementById("live");
+  var index = 0;
+  var timer = 0;
+  var paused = false;
+  var hover = false;
+  var pinned = false;
+
+  var params;
+  try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
+  var pin = params ? params.get("state") : "";
+  if (ORDER.indexOf(pin) !== -1) {
+    pinned = true;
+    index = ORDER.indexOf(pin);
+  }
+
+  function motionOn() {
+    return document.documentElement.getAttribute("data-motion") !== "reduce";
+  }
+
+  function apply(i, user) {
+    index = (i + ORDER.length) % ORDER.length;
+    var state = ORDER[index];
+    pair.setAttribute("data-state", state);
+    orb.setAttribute("data-state", state);
+    pill.setAttribute("data-state", state);
+    orb.setAttribute("aria-label", NAMES[state] + ". Show the " + NEXT[state] + ".");
+    pill.setAttribute("aria-label", LABELS[state]);
+    if (user) live.textContent = NAMES[state];
+  }
+
+  function clearTimer() {
+    if (timer) {
+      clearTimeout(timer);
+      timer = 0;
+    }
+  }
+
+  function schedule() {
+    clearTimer();
+    if (pinned || paused || hover || document.hidden) return;
+    var wait = motionOn() ? HOLD + MORPH : 2400;
+    timer = setTimeout(function () {
+      apply(index + 1, false);
+      schedule();
+    }, wait);
+  }
+
+  function advance(user) {
+    apply(index + 1, user);
+    schedule();
+  }
+
+  orb.addEventListener("click", function () { advance(true); });
+  pill.addEventListener("click", function () { advance(true); });
+
+  pauseBtn.addEventListener("click", function () {
+    paused = !paused;
+    pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+    pauseBtn.textContent = paused ? "Play" : "Pause";
+    if (paused) live.textContent = "Paused";
+    else live.textContent = "Playing";
+    schedule();
+  });
+
+  pair.addEventListener("pointerenter", function () {
+    hover = true;
+    clearTimer();
+  });
+  pair.addEventListener("pointerleave", function () {
+    hover = false;
+    schedule();
+  });
+  document.addEventListener("visibilitychange", schedule);
+
+  var motionNode = document.documentElement;
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(motionNode, {
+      attributes: true,
+      attributeFilter: ["data-motion"]
+    });
+  }
+
+  drawDial(document.getElementById("dial"));
+  drawWheel(document.getElementById("wheel"));
+  drawQr(document.getElementById("qr"));
+  apply(index, false);
+  schedule();
+})();
+</script>
+<script src="shared/site-header.js?v=65" defer></script>
+</body>
+</html>

@@ -24,7 +24,8 @@
         { id: 'kid-learning-libs', label: 'Kid learning (libraries)', href: 'kid-learning-libs.html' },
         { id: 'liquid-glass', label: 'Liquid glass', href: 'liquid-glass.html' },
         { id: 'design-md', label: 'DESIGN.md', href: 'design-md.html' },
-        { id: 'soft-delete', label: 'Soft delete', href: 'soft-delete.html' }
+        { id: 'soft-delete', label: 'Soft delete', href: 'soft-delete.html' },
+        { id: 'morph-pill-cta', label: 'Morph pill', href: 'morph-pill-cta.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
