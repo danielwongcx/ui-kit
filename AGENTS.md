@@ -20,6 +20,7 @@ Multi-page **static** UI kit published on GitHub Pages from the `main` branch ro
 - Performance checklist: https://danielwongcx.github.io/ui-kit/performance-checklist.html (`performance-checklist.html`) — Guides. Thirty-one speed rules in five groups. Copy copies the performance master prompt. Discreet credit to @breakingbreach. No build step.
 - Google design skills: https://danielwongcx.github.io/ui-kit/google-design-skills.html (`google-design-skills.html`) — Guides. Eleven public Google design skills and docs: DESIGN.md spec, Atmospheric Glass, gemini-frontend-design, extract-design-md, enhance-prompt, modern-web-guidance, a11y-debugging, the Nano Banana image guide, the Veo 3.1 video guide, the AI-era visual identity, and Learn Responsive Design. Copy copies the eleven names, one-line notes, and URLs. Discreet credit to @0xCodila. No build step.
 - Design rules: https://danielwongcx.github.io/ui-kit/design-rules.html (`design-rules.html`) — Guides. Daniel's locked rules in one handbook, Version 1.1, 7 Dec 2026 (2026-12-07, Hong Kong): 60-30-10, off-white, brand ≠ primary, the spacing ladder, concentric radius, typography, CSS units, responsive techniques, motion, 齊大分留, and craft. v1.1 adds a dinggao (定稿) comparison; those notes are not locks. Copy copies the rule names, short statements, the version, and the date. `prefers-reduced-motion` and `?reduce=1` hold motion; `?motion=1` plays unless `?reduce=1` is also set. No libraries. No build step.
+- Plain prompts: https://danielwongcx.github.io/ui-kit/plain-prompts.html (`plain-prompts.html`) — Guides. Twelve copyable Chinese prompt templates arranged by @SUOHA_AI from Lauren (@poteto)'s public posts, with English When and Don't lines and eight short habit plates. Not an official poteto recommendation. Copy copies one prompt, or the twelve names, bodies, and the source URL. `prefers-reduced-motion` and `?reduce=1` hold motion; `?motion=1` plays unless `?reduce=1` is also set. No libraries. No build step.
 - Digest: https://danielwongcx.github.io/ui-kit/digest.html
 - Taste: https://danielwongcx.github.io/ui-kit/taste.html (`taste.html`) — motion / app-data / buttons+ / states / forms / cards+ patterns from taste-skill study
 - Refactor UI: https://danielwongcx.github.io/ui-kit/refactor-ui.html (`refactor-ui.html`) — Guides. Interactive handbook of the Refactoring UI framework: nine parts, short original lessons, and live before/after demos. Inspired by Adam Wathan and Steve Schoger; not the book.
@@ -128,6 +129,7 @@ Handbooks:
 - Performance checklist → `performance-checklist.html`
 - Google design skills → `google-design-skills.html`
 - Design rules → `design-rules.html`
+- Plain prompts → `plain-prompts.html`
 
 Notes:
 
