@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DESIGN.md · ui-kit</title>
-<meta name="description" content="Live specimens of the DESIGN.md format in the Daylight Prestige example: colors, type, spacing, elevation, shape, motion, voice, and common components.">
+<meta name="description" content="How to write DESIGN.md: a hybrid of the Google Labs YAML shell and a Vercel-style conflict order, plus live Daylight Prestige specimens.">
 <meta name="theme-color" content="#F7F5F2">
 <script>
 (function () {
@@ -1103,6 +1103,101 @@
     line-height: 1.5;
   }
 
+  .compare-fail {
+    min-width: 0;
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--clay);
+  }
+
+  .compare-fail > .caps { color: var(--clay); }
+
+  .compare-fail > * + * { margin-top: 0.75rem; }
+
+  .compare-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    min-width: 0;
+  }
+
+  .compare-grid > article { max-width: none; }
+
+  @media (min-width: 48rem) {
+    .compare-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .compare-kicker {
+    font-family: var(--label);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .on-white .compare-kicker { color: var(--slate); }
+
+  .compare-pick {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--clay);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .compare-pick > * + * { margin-top: 0.75rem; }
+  .compare-pick > .caps { color: var(--clay); }
+
+  .compare-points,
+  .compare-order,
+  .compare-bans {
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
+  }
+
+  .compare-points li + li,
+  .compare-order li + li,
+  .compare-bans li + li { margin-top: 0.5rem; }
+
+  #compare code {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+
+  .compare-credit { margin-top: 1.5rem; }
+
+  .compare-code {
+    margin-top: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .compare-starter {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.75rem;
+    overflow-x: auto;
+    border: 1px solid var(--slate);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    tab-size: 2;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media (max-width: 40rem) {
+    .compare-starter { font-size: 0.75rem; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html:not([data-motion="on"]) .btn,
     html:not([data-motion="on"]) .chip,
@@ -1158,7 +1253,8 @@
   }
 
   @media (forced-colors: active) {
-    .btn, .chip, .swatch, .knob, .card, .box, .field input, .field textarea {
+    .btn, .chip, .swatch, .knob, .card, .box, .field input, .field textarea,
+    .compare-pick, .compare-starter, .compare-fail {
       border: 1px solid CanvasText;
     }
   }
@@ -1170,13 +1266,14 @@
     <p class="caps">Daylight Prestige</p>
     <h1>DESIGN.md</h1>
     <p class="lede">Live specimens of each section and common component, set in the Heritage example.</p>
-    <p class="quiet">Specimen of the <a href="https://github.com/google-labs-code/design.md/blob/main/docs/spec.md">DESIGN.md spec</a>. Listed on <a href="google-design-skills.html#design-md-spec">Google design skills</a>.</p>
+    <p class="quiet">Specimen of the <a href="https://github.com/google-labs-code/design.md/blob/main/docs/spec.md">DESIGN.md spec</a>. Listed on <a href="google-design-skills.html#design-md-spec">Google design skills</a>. How to write one is the first section.</p>
     <div class="actions">
       <button type="button" class="btn btn-primary" id="copy-tokens">Copy tokens</button>
       <p class="status" id="copy-status" role="status"></p>
     </div>
     <pre id="token-fallback" hidden tabindex="-1"></pre>
-    <nav class="lib-nav" aria-label="Specimens">
+    <nav class="lib-nav" aria-label="On this page">
+      <a href="#compare">How to write</a>
       <a href="#overview">Overview</a>
       <a href="#colors">Colors</a>
       <a href="#typography">Typography</a>
@@ -1196,6 +1293,110 @@
       <a href="#dos">Do's</a>
     </nav>
   </header>
+
+  <section class="block" id="compare">
+    <p class="caps">Writing approach</p>
+    <h2>How to write DESIGN.md</h2>
+    <p>Two ways the file fails, four public approaches, and the hybrid this kit uses.</p>
+    <div class="pair">
+      <div class="compare-fail">
+        <p class="caps">Failure</p>
+        <h3>Adjectives only</h3>
+        <p>"Modern minimal" and "breathing space", with no sizes, colors, or states. The model averages toward a generic screen.</p>
+      </div>
+      <div class="compare-fail">
+        <p class="caps">Failure</p>
+        <h3>Raw token dumps</h3>
+        <p>A scraped stylesheet, or a long list of values. Hierarchy, interaction states, and motion get buried.</p>
+      </div>
+    </div>
+    <div class="compare-grid">
+      <article class="card card-outlined on-white">
+        <p class="caps caps-slate">Format</p>
+        <h3>Google Labs</h3>
+        <p class="compare-kicker">Strength</p>
+        <p>YAML tokens and prose in one file. A concrete scene instead of adjectives. A lint and diff CLI checks the file and compares two versions.</p>
+        <p class="compare-kicker">Gap</p>
+        <p>Thin on bans, and on which rule wins when two rules conflict.</p>
+        <p><a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener noreferrer">google-labs-code/design.md<span class="sr"> (opens in a new tab)</span></a></p>
+      </article>
+      <article class="card card-outlined on-white">
+        <p class="caps caps-slate">Guardrails</p>
+        <h3>Vercel</h3>
+        <p class="compare-kicker">Strength</p>
+        <p>A priority order that protects facts before brand. Explicit bans on decorative gradients, gradient text, nested cards, and capsule tags.</p>
+        <p class="compare-kicker">Gap</p>
+        <p>Written for reports, proposals, and marketing artifacts. Tokens live outside the single file.</p>
+        <p><a href="https://vercel.com/design.md" target="_blank" rel="noopener noreferrer">vercel.com/design.md<span class="sr"> (opens in a new tab)</span></a></p>
+      </article>
+      <article class="card card-outlined on-white">
+        <p class="caps caps-slate">Crib sheets</p>
+        <h3>awesome-design-md</h3>
+        <p class="compare-kicker">Strength</p>
+        <p>Brand crib sheets and copyable prompts, with a low barrier.</p>
+        <p class="compare-kicker">Gap</p>
+        <p>No YAML head. Thin on interaction states, motion, and multi-page flows.</p>
+        <p><a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md<span class="sr"> (opens in a new tab)</span></a></p>
+      </article>
+      <article class="card card-outlined on-white">
+        <p class="caps caps-slate">Also considered</p>
+        <h3>1+7 templates</h3>
+        <p class="compare-kicker">Strength</p>
+        <p>A five-part structure, an omitted list, the document as source of truth, and modular specialty templates.</p>
+        <p class="compare-kicker">Gap</p>
+        <p>Heavier than most studies on this kit need.</p>
+        <p><a href="https://x.com/tanglele0318/status/2130183785908232650" target="_blank" rel="noopener noreferrer">@tanglele0318<span class="sr"> (opens in a new tab)</span></a></p>
+      </article>
+    </div>
+    <aside class="compare-pick" aria-labelledby="compare-pick-title">
+      <p class="caps">Recommended</p>
+      <h3 id="compare-pick-title">Hybrid</h3>
+      <p>Google Labs shell. Vercel guardrails, adapted for product UI.</p>
+      <ul class="compare-points">
+        <li><strong>Shell.</strong> YAML front matter for colors, typography, rounded, spacing, and components, then markdown for the rationale. Unknowns use <code class="meta">omitted</code>. The file can be linted.</li>
+        <li><strong>Guardrails.</strong> The conflict order below, then a short list of bans.</li>
+        <li><strong>Taste.</strong> Locks for this kit stay in <a href="design-rules.html">Design rules</a>. This page teaches the file format.</li>
+      </ul>
+      <p class="meta">See <a href="google-design-skills.html#design-md-spec">Google design skills</a> and the <a href="#overview">Heritage specimens</a> below.</p>
+    </aside>
+    <div class="sub">
+      <h3>Conflict order</h3>
+      <p>When rules disagree, protect them in this order. The wording is adapted for product UI from Vercel's priority order.</p>
+      <ol class="compare-order">
+        <li>Facts, constraints, privacy, and task limits.</li>
+        <li>The existing framework, routes, and established system.</li>
+        <li>The audience question, the strongest supported answer, and evidence clarity.</li>
+        <li>Brand authorship and visual language.</li>
+        <li>Layout polish and density.</li>
+        <li>Decorative flourish.</li>
+      </ol>
+    </div>
+    <div class="sub">
+      <h3>Design bans</h3>
+      <p>A short list, in the spirit of Vercel's rejections, written for product UI.</p>
+      <ul class="compare-bans">
+        <li>No decorative gradients used as filler.</li>
+        <li>No gradient text.</li>
+        <li>No card nested inside a card.</li>
+        <li>No capsule-tag spam.</li>
+        <li>No invented metrics.</li>
+        <li>No pure <code class="meta">#FFFFFF</code> page canvas when an off-white is available. <a href="design-rules.html#color">Design rules</a>.</li>
+      </ul>
+      <p>In the specimens below, limestone is the page and white is the elevated surface.</p>
+    </div>
+    <div class="sub">
+      <h3>Hybrid starter</h3>
+      <p>Five sections in the Google order, then Do's and Don'ts for the conflict order and the bans. Values are the Daylight tokens on this page. An unknown group is named under <code class="meta">omitted</code> and left out of the tokens. Copy tokens above has the full list.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="copy-starter">Copy starter</button>
+        <p class="status" id="starter-status" role="status"></p>
+      </div>
+      <div class="compare-code">
+        <pre class="compare-starter" id="starter-snippet" tabindex="0" aria-label="Hybrid DESIGN.md starter"></pre>
+      </div>
+    </div>
+    <p class="quiet compare-credit">Sources: <a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener noreferrer">Google Labs design.md<span class="sr"> (opens in a new tab)</span></a>, <a href="https://vercel.com/design.md" target="_blank" rel="noopener noreferrer">Vercel design.md<span class="sr"> (opens in a new tab)</span></a>, and <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md<span class="sr"> (opens in a new tab)</span></a>. Also considered follows <a href="https://x.com/tanglele0318/status/2130183785908232650" target="_blank" rel="noopener noreferrer">@tanglele0318<span class="sr"> (opens in a new tab)</span></a>.</p>
+  </section>
 
   <section class="block" id="overview">
     <p class="caps">Overview</p>
@@ -1955,6 +2156,102 @@
     "motion.surface-exit 150ms cubic-bezier(0.3, 0, 1, 1)"
   ].join("\n");
 
+  var STARTER_TEXT = [
+    "---",
+    "version: alpha",
+    "name: Daylight Prestige",
+    "description: One workspace, one accent, and a quiet record of its members.",
+    "colors:",
+    "  primary: \"#1A1C1E\"",
+    "  secondary: \"#6C7278\"",
+    "  tertiary: \"#B8422E\"",
+    "  neutral: \"#F7F5F2\"",
+    "  surface: \"#FFFFFF\"",
+    "  on-surface: \"#1A1C1E\"",
+    "  error: \"#8F2D2A\"",
+    "typography:",
+    "  body-md:",
+    "    fontFamily: Public Sans",
+    "    fontSize: 16px",
+    "    fontWeight: 400",
+    "    lineHeight: 1.6",
+    "  label-caps:",
+    "    fontFamily: Space Grotesk",
+    "    fontSize: 12px",
+    "    fontWeight: 500",
+    "    lineHeight: 1",
+    "    letterSpacing: 0.1em",
+    "rounded:",
+    "  sm: 4px",
+    "  md: 8px",
+    "  lg: 12px",
+    "spacing:",
+    "  xs: 4px",
+    "  sm: 8px",
+    "  md: 16px",
+    "components:",
+    "  button-primary:",
+    "    backgroundColor: \"{colors.tertiary}\"",
+    "    textColor: \"{colors.surface}\"",
+    "    rounded: \"{rounded.md}\"",
+    "    padding: 8px",
+    "  workspace:",
+    "    backgroundColor: \"{colors.neutral}\"",
+    "    textColor: \"{colors.primary}\"",
+    "---",
+    "",
+    "# Daylight Prestige",
+    "",
+    "## Overview",
+    "",
+    "One concrete scene: a member opens a workspace and reads the date before the note. Put numbers in tokens. This starter already sets colors, typography, spacing, rounded, and components. When one of those is unknown, leave it out and record it:",
+    "",
+    "```text",
+    "omitted:",
+    "  - section: rounded",
+    "    reason: \"No radius specified yet\"",
+    "```",
+    "",
+    "## Colors",
+    "",
+    "Ink `#1A1C1E` is primary. Slate `#6C7278` is secondary and draws borders. Boston Clay `#B8422E` is the single action. Limestone `#F7F5F2` is the page. White `#FFFFFF` is the elevated surface.",
+    "",
+    "## Typography",
+    "",
+    "Public Sans for body. Space Grotesk for labels, in capitals with open tracking.",
+    "",
+    "## Layout",
+    "",
+    "A 4 px half-step and an 8 px scale. One radius family in a view. Spacing md is 16 px. Radius md is 8 px.",
+    "",
+    "## Components",
+    "",
+    "Name the controls you ship and the states you mean: default, hover, pressed, disabled, error. The primary button uses the tertiary fill, white text, and rounded.md.",
+    "",
+    "## Do's and Don'ts",
+    "",
+    "### Conflict order",
+    "",
+    "When rules disagree, protect them in this order:",
+    "",
+    "1. Facts, constraints, privacy, and task limits.",
+    "2. The existing framework, routes, and established system.",
+    "3. The audience question, the strongest supported answer, and evidence clarity.",
+    "4. Brand authorship and visual language.",
+    "5. Layout polish and density.",
+    "6. Decorative flourish.",
+    "",
+    "### Design bans",
+    "",
+    "- No decorative gradients used as filler.",
+    "- No gradient text.",
+    "- No card nested inside a card.",
+    "- No capsule-tag spam.",
+    "- No invented metrics.",
+    "- No pure `#FFFFFF` page canvas when an off-white is available.",
+    ""
+  ].join("\n");
+
   var copyBtn = document.getElementById("copy-tokens");
   var copyStatus = document.getElementById("copy-status");
   var fallback = document.getElementById("token-fallback");
@@ -1992,6 +2289,45 @@
       navigator.clipboard.writeText(TOKEN_TEXT).then(copyOk, legacyCopy);
     } else {
       legacyCopy();
+    }
+  });
+
+  var starterBtn = document.getElementById("copy-starter");
+  var starterStatus = document.getElementById("starter-status");
+  var starterPre = document.getElementById("starter-snippet");
+  starterPre.textContent = STARTER_TEXT;
+
+  function starterOk() {
+    starterStatus.textContent = "Copied starter.";
+  }
+
+  function starterFail() {
+    starterStatus.textContent = "Could not copy the starter. Select the block below.";
+    starterPre.focus();
+  }
+
+  function legacyStarterCopy() {
+    var area = document.createElement("textarea");
+    area.value = STARTER_TEXT;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.inset = "0";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.appendChild(area);
+    area.select();
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (err) { done = false; }
+    document.body.removeChild(area);
+    if (done) starterOk();
+    else starterFail();
+  }
+
+  starterBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(STARTER_TEXT).then(starterOk, legacyStarterCopy);
+    } else {
+      legacyStarterCopy();
     }
   });
 
