@@ -721,9 +721,9 @@ Reduced motion holds a crisp still pose and pauses autoplay.
   }
 
   function visualScale(pm) {
-    var s = 0.76 + 0.40 * Math.pow(Math.max(0, pm - 25) / 430, 0.55);
-    if (s < 0.76) s = 0.76;
-    if (s > 1.16) s = 1.16;
+    var s = 0.68 + 0.50 * Math.pow(Math.max(0, pm - 28) / 420, 0.52);
+    if (s < 0.68) s = 0.68;
+    if (s > 1.18) s = 1.18;
     return s;
   }
 
@@ -971,12 +971,12 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     return res;
   }
 
-  /* Real spherical harmonic unit-vector pools (4 floats: ux, uy, uz, yNorm) */
+  /* Canonical m=0-first real spherical harmonic pools (4 floats: ux, uy, uz, yNorm) */
   var angularCache = {};
   var POOL_SIZE = 2800;
 
-  var D_MAX2 = [0.25, 0.25, 0.25, 1.0, 4.0];
-  var F_MAX2 = [4.0, 1.90, 1.90, 0.0371, 0.1482, 1.0, 1.0];
+  var D_MAX2 = [4.0, 0.25, 0.25, 1.0, 0.25];
+  var F_MAX2 = [4.0, 1.90, 1.90, 0.1482, 0.0371, 1.0, 1.0];
 
   function evalHarmonic(sub, m, x, y, z) {
     if (sub === "p") {
@@ -985,17 +985,17 @@ Reduced motion holds a crisp still pose and pauses autoplay.
       return y;
     }
     if (sub === "d") {
-      if (m === 0) return x * z;
-      if (m === 1) return y * z;
-      if (m === 2) return x * y;
+      if (m === 0) return 3 * z * z - 1;
+      if (m === 1) return x * z;
+      if (m === 2) return y * z;
       if (m === 3) return x * x - y * y;
-      return 3 * z * z - 1;
+      return x * y;
     }
     if (m === 0) return z * (5 * z * z - 3);
     if (m === 1) return x * (5 * z * z - 1);
     if (m === 2) return y * (5 * z * z - 1);
-    if (m === 3) return x * y * z;
-    if (m === 4) return z * (x * x - y * y);
+    if (m === 3) return z * (x * x - y * y);
+    if (m === 4) return x * y * z;
     if (m === 5) return x * (x * x - 3 * y * y);
     return y * (3 * x * x - y * y);
   }
@@ -1043,31 +1043,24 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     return vecs;
   }
 
-  /* Build 3D volumetric cloud particle buffers for an element */
-  function buildCloudParticles(el, compact) {
-    var mistN = compact ? 650 : 1000;
-    var dotN = compact ? 5400 : 8400;
-    var hotN = compact ? 340 : 520;
+  /* Persistent per-orbital 3D particle layer cache (n_sub_m) */
+  var MAX_MIST = 680;
+  var MAX_DOTS = 6800;
+  var MAX_HOT = 380;
+  var layerCache = {};
 
-    var invCDF1s = (el.sub === "s" && el.n === 1) ? getRadialInvCDF(1, 0) : null;
-    var sShells = (el.sub === "s" && el.n >= 2) ? getRadialShells(el.n) : null;
-    var kNodes = el.n - el.l - 1;
+  function getOrbitalLayer(n, sub, m) {
+    var key = n + "_" + sub + "_" + m;
+    if (layerCache[key]) return layerCache[key];
 
-    var maxOrbs = MAX_ORBS[el.sub];
-    var occ = Math.min(maxOrbs, el.count);
-    var pools = [];
-    var orbPick = [];
-    var m;
-    for (m = 0; m < occ; m++) {
-      pools.push(getAngularPool(el.sub, m));
-      var w = el.count > maxOrbs + m ? 2 : 1;
-      orbPick.push(m);
-      if (w === 2) orbPick.push(m);
-    }
-
+    var l = L_OF[sub];
+    var pool = getAngularPool(sub, m);
+    var invCDF1s = (sub === "s" && n === 1) ? getRadialInvCDF(1, 0) : null;
+    var sShells = (sub === "s" && n >= 2) ? getRadialShells(n) : null;
+    var kNodes = n - l - 1;
     var shellCum = null;
     var shellTotal = 0;
-    if (el.l >= 1 && kNodes >= 1) {
+    if (l >= 1 && kNodes >= 1) {
       shellCum = [];
       for (var si = 0; si <= kNodes; si++) {
         shellTotal += Math.pow(si + 1.1, 1.1);
@@ -1075,20 +1068,18 @@ Reduced motion holds a crisp still pose and pauses autoplay.
       }
     }
 
-    var rng = mulberry32(el.z * 7919 + 41);
-    var pickLen = orbPick.length;
+    var rng = mulberry32(n * 9973 + sub.charCodeAt(0) * 131 + m * 37 + 19);
 
     function pickS(count, innerBias) {
       var arr = new Float32Array(count * 3);
-      var sPool = pools[0];
       var i;
       for (i = 0; i < count; i++) {
         var vi = ((rng() * POOL_SIZE) | 0) * 4;
         var r;
-        if (el.n === 1) {
+        if (n === 1) {
           var u = innerBias ? Math.pow(rng(), 1.18) : rng();
           var bin1 = Math.min(1023, (u * 1024) | 0);
-          r = Math.min(1.15, invCDF1s[bin1]);
+          r = Math.min(1.05, invCDF1s[bin1]);
         } else {
           var rw = rng() * sShells.totalW;
           var sh = sShells.shells[sShells.shells.length - 1];
@@ -1103,9 +1094,9 @@ Reduced motion holds a crisp still pose and pauses autoplay.
           if (r < 0.01) r = 0.01;
         }
         var out = i * 3;
-        arr[out] = sPool[vi] * r;
-        arr[out + 1] = sPool[vi + 1] * r;
-        arr[out + 2] = sPool[vi + 2] * r;
+        arr[out] = pool[vi] * r;
+        arr[out + 1] = pool[vi + 1] * r;
+        arr[out + 2] = pool[vi + 2] * r;
       }
       return arr;
     }
@@ -1114,18 +1105,16 @@ Reduced motion holds a crisp still pose and pauses autoplay.
       var arr = new Float32Array(count * 3);
       var i;
       for (i = 0; i < count; i++) {
-        var om = orbPick[(rng() * pickLen) | 0];
-        var pool = pools[om];
         var vi = ((rng() * POOL_SIZE) | 0) * 4;
         var yNorm = pool[vi + 3];
-        if (innerBias && yNorm < 0.48 && rng() < 0.65) {
+        if (innerBias && yNorm <= 0.5 && rng() < 0.72) {
           var vi2 = ((rng() * POOL_SIZE) | 0) * 4;
           if (pool[vi2 + 3] > yNorm) {
             vi = vi2;
             yNorm = pool[vi + 3];
           }
         }
-        var env = Math.pow(Math.max(0.02, yNorm), 0.56);
+        var env = Math.pow(Math.max(0.02, yNorm), 0.68);
         var shellR = 1.0;
         if (kNodes >= 1) {
           var sw = rng() * shellTotal;
@@ -1142,11 +1131,11 @@ Reduced motion holds a crisp still pose and pauses autoplay.
         }
         var radFrac;
         if (innerBias) {
-          radFrac = 0.58 + 0.42 * Math.pow(rng(), 0.55);
-        } else if (rng() < 0.74) {
-          radFrac = 0.78 + 0.24 * Math.pow(rng(), 0.42);
+          radFrac = 0.55 + 0.43 * Math.pow(rng(), 0.5);
+        } else if (rng() < 0.80) {
+          radFrac = 0.80 + 0.20 * Math.pow(rng(), 0.45);
         } else {
-          radFrac = 0.22 + 0.88 * rng();
+          radFrac = 0.22 + 0.60 * rng();
         }
         var r = env * shellR * radFrac;
         var out = i * 3;
@@ -1157,16 +1146,28 @@ Reduced motion holds a crisp still pose and pauses autoplay.
       return arr;
     }
 
-    var fillFn = el.l === 0 ? pickS : pickLobes;
+    var fillFn = l === 0 ? pickS : pickLobes;
+    var layer = {
+      n: n,
+      sub: sub,
+      m: m,
+      mist: fillFn(MAX_MIST, false),
+      dots: fillFn(MAX_DOTS, false),
+      hot: fillFn(MAX_HOT, true)
+    };
+    layerCache[key] = layer;
+    return layer;
+  }
+
+  function layerBudgets(sub, occ, compact) {
+    var scale = compact ? 0.65 : 1.0;
+    var totalDots = occ === 1 ? (sub === "s" ? 6800 : 4800) : Math.min(8800, 4200 + occ * 850);
+    var totalMist = Math.min(950, 580 + (occ - 1) * 65);
+    var totalHot = Math.min(480, 280 + (occ - 1) * 35);
     return {
-      z: el.z,
-      n: el.n,
-      sub: el.sub,
-      pal: el.pal,
-      scale: el.scale,
-      mist: fillFn(mistN, false),
-      dots: fillFn(dotN, false),
-      hot: fillFn(hotN, true)
+      mistCount: Math.min(MAX_MIST, Math.round((totalMist * scale) / occ)),
+      dotCount: Math.min(MAX_DOTS, Math.round((totalDots * scale) / occ)),
+      hotCount: Math.min(MAX_HOT, Math.round((totalHot * scale) / occ))
     };
   }
 
@@ -1180,8 +1181,8 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     var g = c.getContext("2d");
     var rgb = PALETTE[sub].cloud;
     var grd = g.createRadialGradient(14, 14, 0, 14, 14, 14);
-    grd.addColorStop(0, cssA(rgb, 0.075));
-    grd.addColorStop(0.45, cssA(rgb, 0.024));
+    grd.addColorStop(0, cssA(rgb, 0.085));
+    grd.addColorStop(0.42, cssA(rgb, 0.024));
     grd.addColorStop(1, cssA(rgb, 0));
     g.fillStyle = grd;
     g.fillRect(0, 0, 28, 28);
@@ -1246,10 +1247,8 @@ Reduced motion holds a crisp still pose and pauses autoplay.
   var state = { z: 0, shown: 0 };
   var userPaused = false;
   var speedIdx = 0;
-  var timer = 0;
   var radToken = 0;
   var raf = 0;
-  var cloudCache = {};
 
   var view = {
     w: 0,
@@ -1260,11 +1259,20 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     orbH: 0,
     baseR: 120,
     compact: false,
-    curr: null,
-    prev: null,
-    sameSubshell: false,
+    stepStart: 0,
+    dwell: 550
+  };
+
+  var morph = {
+    mode: "snap",
     t0: 0,
-    cometAngle: 0.78
+    fromScale: 1,
+    toScale: 1,
+    prevOcc: 1,
+    currOcc: 1,
+    prevCount: 1,
+    currCount: 1,
+    layers: []
   };
 
   function startZ() {
@@ -1281,6 +1289,20 @@ Reduced motion holds a crisp still pose and pauses autoplay.
 
   function current() { return ELEMENTS[state.z - 1]; }
 
+  function currentDwell() {
+    var d = SPEEDS[speedIdx].ms;
+    if (state.z === 118) d = Math.max(2200, d * 3);
+    return d;
+  }
+
+  function buildLayerList(n, sub, occ) {
+    var list = [];
+    for (var m = 0; m < occ; m++) {
+      list.push(getOrbitalLayer(n, sub, m));
+    }
+    return list;
+  }
+
   function showRadius(n) {
     state.shown = n;
     pmEl.textContent = n + " pm";
@@ -1296,7 +1318,7 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     var t0 = performance.now();
     function step(now) {
       if (token !== radToken) return;
-      var u = Math.min(1, (now - t0) / 220);
+      var u = Math.min(1, (now - t0) / 180);
       var e = 1 - Math.pow(1 - u, 3);
       showRadius(Math.round(from + (to - from) * e));
       if (u < 1) requestAnimationFrame(step);
@@ -1351,17 +1373,6 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     return !reduceMotion() && !userPaused && !document.hidden;
   }
 
-  function arm() {
-    window.clearTimeout(timer);
-    timer = 0;
-    if (!playing()) return;
-    var dwell = SPEEDS[speedIdx].ms;
-    if (state.z === 118) dwell = Math.max(2200, dwell * 3);
-    timer = window.setTimeout(function () {
-      select((state.z % 118) + 1, "tour");
-    }, dwell);
-  }
-
   function syncControls() {
     var reduced = reduceMotion();
     var paused = reduced || userPaused;
@@ -1380,23 +1391,22 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     if (reduceMotion()) return;
     userPaused = !userPaused;
     syncControls();
-    if (userPaused) window.clearTimeout(timer);
-    else arm();
+    if (!userPaused) {
+      view.stepStart = performance.now();
+      view.dwell = currentDwell();
+    }
+    ensureLoop();
   }
 
   function cycleSpeed() {
     if (reduceMotion()) return;
+    var now = performance.now();
+    var oldDwell = view.dwell || currentDwell();
+    var ratio = Math.min(0.88, Math.max(0, (now - view.stepStart) / oldDwell));
     speedIdx = (speedIdx + 1) % SPEEDS.length;
+    view.dwell = currentDwell();
+    view.stepStart = now - ratio * view.dwell;
     syncControls();
-    arm();
-  }
-
-  function getCloud(el, compact) {
-    var key = el.z + (compact ? "_c" : "_d");
-    if (!cloudCache[key]) {
-      cloudCache[key] = buildCloudParticles(el, compact);
-    }
-    return cloudCache[key];
   }
 
   function cometAngleFor(z) {
@@ -1430,15 +1440,12 @@ Reduced motion holds a crisp still pose and pauses autoplay.
       canvas.height = h;
     }
 
-    if (state.z) {
-      view.curr = getCloud(current(), view.compact);
-      if (reduceMotion()) draw(performance.now());
-    }
+    if (state.z && reduceMotion()) draw(performance.now());
   }
 
-  function renderCloud(cloud, alpha, scaleMul, rotY, rotX, rotZ) {
-    if (!cloud || alpha <= 0.004) return;
-    var rCloud = view.baseR * cloud.scale * scaleMul;
+  function renderOrbitalLayer(layer, pal, scale, alpha, budgets, rotY, rotX, rotZ) {
+    if (!layer || alpha <= 0.004) return;
+    var rCloud = view.baseR * scale;
     var cx = view.cx;
     var cy = view.cy;
     var dpr = view.dpr;
@@ -1454,13 +1461,13 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     ctx.globalCompositeOperation = "lighter";
 
     /* 1. Volumetric mist sprites */
-    var sprite = getMistSprite(cloud.sub);
-    var mist = cloud.mist;
-    var mLen = mist.length;
-    var baseSprite = Math.max(7 * dpr, rCloud * 0.13);
+    var sprite = getMistSprite(layer.sub);
+    var mist = layer.mist;
+    var mLen = Math.min(mist.length, budgets.mistCount * 3);
+    var baseSprite = Math.max(6 * dpr, rCloud * 0.095);
     var i, x, y, z, rx, rz, ry, px, py, p, sx, sy, sz;
 
-    ctx.globalAlpha = Math.min(1, alpha * 0.48);
+    ctx.globalAlpha = Math.min(1, alpha * 0.46);
     for (i = 0; i < mLen; i += 3) {
       x = mist[i];
       y = mist[i + 1];
@@ -1479,8 +1486,8 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     }
 
     /* 2. Crisp colored quantum grain in two depth buckets */
-    var dots = cloud.dots;
-    var dLen = dots.length;
+    var dots = layer.dots;
+    var dLen = Math.min(dots.length, budgets.dotCount * 3);
     var backCoords = [];
     var frontCoords = [];
     for (i = 0; i < dLen; i += 3) {
@@ -1505,22 +1512,22 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     }
 
     ctx.globalAlpha = 1;
-    ctx.fillStyle = cssA(cloud.pal.cloud, +(0.13 * alpha).toFixed(3));
+    ctx.fillStyle = cssA(pal.cloud, +Math.min(1, 0.14 * alpha).toFixed(3));
     for (i = 0; i < backCoords.length; i += 3) {
       sz = backCoords[i + 2];
       ctx.fillRect(backCoords[i] - sz * 0.5, backCoords[i + 1] - sz * 0.5, sz, sz);
     }
 
-    ctx.fillStyle = cssA(cloud.pal.cloud, +(0.24 * alpha).toFixed(3));
+    ctx.fillStyle = cssA(pal.cloud, +Math.min(1, 0.26 * alpha).toFixed(3));
     for (i = 0; i < frontCoords.length; i += 3) {
       sz = frontCoords[i + 2];
       ctx.fillRect(frontCoords[i] - sz * 0.5, frontCoords[i + 1] - sz * 0.5, sz, sz);
     }
 
     /* 3. Sparkling bright core/highlight grains */
-    var hot = cloud.hot;
-    var hLen = hot.length;
-    ctx.fillStyle = cssA(cloud.pal.hot, +(0.32 * alpha).toFixed(3));
+    var hot = layer.hot;
+    var hLen = Math.min(hot.length, budgets.hotCount * 3);
+    ctx.fillStyle = cssA(pal.hot, +Math.min(1, 0.34 * alpha).toFixed(3));
     for (i = 0; i < hLen; i += 3) {
       x = hot[i];
       y = hot[i + 1];
@@ -1556,29 +1563,28 @@ Reduced motion holds a crisp still pose and pauses autoplay.
 
   function drawNucleus(el, elapsed, reduced) {
     var boost = 1;
-    if (!reduced && elapsed >= 300 && elapsed < 500) {
-      var k = (elapsed - 300) / 200;
-      boost = 1 + 0.75 * Math.sin(k * Math.PI);
+    if (!reduced && elapsed >= 0 && elapsed < 110) {
+      boost = 1 + 0.25 * Math.sin((elapsed / 110) * Math.PI);
     }
     var cx = view.cx;
     var cy = view.cy;
     var dpr = view.dpr;
     ctx.globalCompositeOperation = "lighter";
 
-    var rOuter = 16 * dpr * boost;
+    var rOuter = 14 * dpr * boost;
     var g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, rOuter);
     g1.addColorStop(0, cssA(el.pal.hot, 0.85));
-    g1.addColorStop(0.32, cssA(el.pal.ink, 0.42));
+    g1.addColorStop(0.32, cssA(el.pal.ink, 0.40));
     g1.addColorStop(1, cssA(el.pal.ink, 0));
     ctx.fillStyle = g1;
     ctx.beginPath();
     ctx.arc(cx, cy, rOuter, 0, 6.2831853);
     ctx.fill();
 
-    var rHalo = 5.5 * dpr * boost;
+    var rHalo = 5.2 * dpr * boost;
     var g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, rHalo);
     g2.addColorStop(0, "rgba(255, 255, 255, 0.96)");
-    g2.addColorStop(0.55, cssA(el.pal.hot, 0.5));
+    g2.addColorStop(0.55, cssA(el.pal.hot, 0.48));
     g2.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = g2;
     ctx.beginPath();
@@ -1593,65 +1599,100 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     ctx.globalCompositeOperation = "source-over";
   }
 
-  function drawComet(el, elapsed, reduced) {
-    var dur = 320;
-    if (!reduced && elapsed > dur) return;
-    var u = reduced ? 0.16 : Math.min(1, elapsed / dur);
-    var ease = 1 - Math.pow(1 - u, 2.2);
-    var rStart = Math.min(view.w * 0.47, view.orbH * 0.92);
-    var dist = rStart * (1 - ease);
-    var ang = view.cometAngle;
+  function drawComet(u, ang, zSeed, reduced) {
+    u = Math.max(0, Math.min(1, u));
+    var rStart = reduced ? Math.min(view.w * 0.46, view.orbH * 0.94) : Math.max(view.w * 0.52, view.orbH * 0.96);
+    var cx = view.cx;
+    var cy = view.cy;
     var dx = Math.cos(ang);
     var dy = Math.sin(ang);
     var px = -dy;
     var py = dx;
-    var hx = view.cx + dx * dist;
-    var hy = view.cy + dy * dist;
+    var curveOff = (zSeed % 2 === 0 ? 1 : -1) * rStart * 0.14;
 
+    var p0x = cx + dx * rStart;
+    var p0y = cy + dy * rStart;
+    var p1x = cx + dx * (rStart * 0.48) + px * curveOff;
+    var p1y = cy + dy * (rStart * 0.48) + py * curveOff;
+    var p2x = cx;
+    var p2y = cy;
+
+    function bezPos(t) {
+      var mt = 1 - t;
+      return [
+        mt * mt * p0x + 2 * mt * t * p1x + t * t * p2x,
+        mt * mt * p0y + 2 * mt * t * p1y + t * t * p2y
+      ];
+    }
+
+    function bezNorm(t) {
+      var tx = 2 * (1 - t) * (p1x - p0x) + 2 * t * (p2x - p1x);
+      var ty = 2 * (1 - t) * (p1y - p0y) + 2 * t * (p2y - p1y);
+      var len = Math.hypot(tx, ty) || 1;
+      return [-ty / len, tx / len];
+    }
+
+    var tHead = Math.pow(u, 1.18);
+    var tTail = Math.max(0, tHead - 0.34 * (1 - 0.35 * tHead));
+    var steps = 14;
+    var pts = [];
+    var norms = [];
+    var k;
+    for (k = 0; k <= steps; k++) {
+      var tk = tTail + (tHead - tTail) * (k / steps);
+      pts.push(bezPos(tk));
+      norms.push(bezNorm(tk));
+    }
+
+    var head = pts[steps];
+    var tail = pts[0];
+    var hx = head[0];
+    var hy = head[1];
+    var tx = tail[0];
+    var ty = tail[1];
     var dpr = view.dpr;
-    var tailLen = Math.min(rStart * 0.56, 150 * dpr) * (1 - 0.5 * u * u);
-    var tx = hx + dx * tailLen;
-    var ty = hy + dy * tailLen;
-    var fade = reduced ? 1 : (u > 0.8 ? (1 - u) / 0.2 : 1);
+    var fade = reduced ? 1 : (u > 0.92 ? 0.45 + 0.55 * ((1 - u) / 0.08) : 1);
 
     ctx.globalCompositeOperation = "lighter";
 
-    /* Outer soft atmospheric plume */
-    var outerW = 10.5 * dpr;
+    function fillRibbon(halfMax, grad) {
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      for (k = 1; k <= steps; k++) {
+        var frac = k / steps;
+        var w = halfMax * Math.pow(frac, 1.15);
+        ctx.lineTo(pts[k][0] + norms[k][0] * w, pts[k][1] + norms[k][1] * w);
+      }
+      for (k = steps; k >= 1; k--) {
+        var fracB = k / steps;
+        var wB = halfMax * Math.pow(fracB, 1.15);
+        ctx.lineTo(pts[k][0] - norms[k][0] * wB, pts[k][1] - norms[k][1] * wB);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /* Soft cool-white outer atmospheric plume along curved trajectory */
     var og = ctx.createLinearGradient(hx, hy, tx, ty);
-    og.addColorStop(0, cssA(el.pal.ink, +(0.36 * fade).toFixed(3)));
-    og.addColorStop(0.35, cssA(el.pal.ink, +(0.11 * fade).toFixed(3)));
-    og.addColorStop(1, cssA(el.pal.ink, 0));
-    ctx.fillStyle = og;
-    ctx.beginPath();
-    ctx.moveTo(hx + px * outerW, hy + py * outerW);
-    ctx.lineTo(hx - px * outerW, hy - py * outerW);
-    ctx.lineTo(tx, ty);
-    ctx.closePath();
-    ctx.fill();
+    og.addColorStop(0, "rgba(226, 236, 255, " + +(0.34 * fade).toFixed(3) + ")");
+    og.addColorStop(0.45, "rgba(210, 224, 252, " + +(0.11 * fade).toFixed(3) + ")");
+    og.addColorStop(1, "rgba(210, 224, 252, 0)");
+    fillRibbon(7.5 * dpr, og);
 
-    /* Inner luminous white-core streak */
-    var innerW = 2.4 * dpr;
-    var itx = hx + dx * (tailLen * 0.72);
-    var ity = hy + dy * (tailLen * 0.72);
-    var ig = ctx.createLinearGradient(hx, hy, itx, ity);
-    ig.addColorStop(0, "rgba(255, 255, 255, " + +(0.9 * fade).toFixed(3) + ")");
-    ig.addColorStop(0.35, cssA(el.pal.hot, +(0.36 * fade).toFixed(3)));
+    /* Pure luminous white core ribbon */
+    var ig = ctx.createLinearGradient(hx, hy, tx, ty);
+    ig.addColorStop(0, "rgba(255, 255, 255, " + +(0.94 * fade).toFixed(3) + ")");
+    ig.addColorStop(0.38, "rgba(242, 246, 255, " + +(0.40 * fade).toFixed(3) + ")");
     ig.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = ig;
-    ctx.beginPath();
-    ctx.moveTo(hx + px * innerW, hy + py * innerW);
-    ctx.lineTo(hx - px * innerW, hy - py * innerW);
-    ctx.lineTo(itx, ity);
-    ctx.closePath();
-    ctx.fill();
+    fillRibbon(2.1 * dpr, ig);
 
-    /* Bright comet head bloom + core */
-    var rHeadBloom = 16 * dpr;
+    /* Pinpoint white comet head + soft bloom */
+    var rHeadBloom = 13 * dpr;
     var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rHeadBloom);
-    hg.addColorStop(0, "rgba(255, 255, 255, " + +(0.96 * fade).toFixed(3) + ")");
-    hg.addColorStop(0.32, cssA(el.pal.ink, +(0.52 * fade).toFixed(3)));
-    hg.addColorStop(1, cssA(el.pal.ink, 0));
+    hg.addColorStop(0, "rgba(255, 255, 255, " + +(0.98 * fade).toFixed(3) + ")");
+    hg.addColorStop(0.34, "rgba(232, 240, 255, " + +(0.52 * fade).toFixed(3) + ")");
+    hg.addColorStop(1, "rgba(232, 240, 255, 0)");
     ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.arc(hx, hy, rHeadBloom, 0, 6.2831853);
@@ -1659,14 +1700,14 @@ Reduced motion holds a crisp still pose and pauses autoplay.
 
     ctx.fillStyle = "rgba(255, 255, 255, " + +(0.98 * fade).toFixed(3) + ")";
     ctx.beginPath();
-    ctx.arc(hx, hy, 2.2 * dpr, 0, 6.2831853);
+    ctx.arc(hx, hy, 2.4 * dpr, 0, 6.2831853);
     ctx.fill();
 
     ctx.globalCompositeOperation = "source-over";
   }
 
   function draw(now) {
-    if (!view.w || !view.curr) return;
+    if (!view.w || !morph.layers.length) return;
     var el = current();
     if (!el) return;
 
@@ -1674,45 +1715,94 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     ctx.clearRect(0, 0, view.w, view.h);
 
     var reduced = reduceMotion();
-    var elapsed = now - view.t0;
-    var rotY = reduced ? 0.58 : (now * 0.00046) % 6.2831853;
-    var rotX = reduced ? 0.42 : 0.36 + 0.09 * Math.sin(now * 0.00028);
-    var rotZ = reduced ? 0.22 : 0.22 + 0.05 * Math.cos(now * 0.00019);
+    var elapsed = now - morph.t0;
+    var rotY = reduced ? 1.28 : (1.28 + now * 0.00048) % 6.2831853;
+    var rotX = reduced ? 0.28 : 0.28 + 0.08 * Math.sin(now * 0.0003);
+    var rotZ = reduced ? -0.26 : -0.26 + 0.05 * Math.cos(now * 0.00022);
+    var maxOrbs = MAX_ORBS[el.sub];
+    var m;
 
-    if (reduced || !view.prev) {
+    if (reduced || morph.mode === "snap") {
       drawGlow(el.pal.glow, 1);
-      renderCloud(view.curr, 1, 1, rotY, rotX, rotZ);
-    } else if (view.sameSubshell) {
-      var uSame = Math.min(1, elapsed / 180);
-      var eSame = 1 - Math.pow(1 - uSame, 2);
-      var interpScale = (view.prev.scale + (view.curr.scale - view.prev.scale) * eSame) / view.curr.scale;
-      var prevScaleMul = (view.prev.scale + (view.curr.scale - view.prev.scale) * eSame) / view.prev.scale;
-      drawGlow(view.prev.pal.glow, 1 - eSame);
-      drawGlow(el.pal.glow, eSame);
-      if (eSame < 1) renderCloud(view.prev, 1 - eSame, prevScaleMul, rotY, rotX, rotZ);
-      renderCloud(view.curr, eSame, interpScale, rotY, rotX, rotZ);
-      if (uSame >= 1) view.prev = null;
-    } else {
-      var uOut = Math.min(1, elapsed / 180);
-      var uIn = Math.min(1, elapsed / 280);
-      var eIn = 1 - Math.pow(1 - uIn, 2.2);
-      if (uOut < 1) {
-        drawGlow(view.prev.pal.glow, 1 - uOut);
-        renderCloud(view.prev, 1 - uOut, 1 + 0.04 * uOut, rotY, rotX, rotZ);
-      } else {
-        view.prev = null;
+      var bSnap = layerBudgets(el.sub, morph.currOcc, view.compact);
+      for (m = 0; m < morph.currOcc; m++) {
+        var pairedS = el.count > maxOrbs + m;
+        renderOrbitalLayer(morph.layers[m], el.pal, el.scale, pairedS ? 1.16 : 1.0, bSnap, rotY, rotX, rotZ);
       }
-      var alphaIn = 0.08 + 0.92 * eIn;
-      var scaleIn = 0.88 + 0.12 * eIn;
-      drawGlow(el.pal.glow, alphaIn);
-      renderCloud(view.curr, alphaIn, scaleIn, rotY, rotX, rotZ);
+    } else if (morph.mode === "block") {
+      var glowA = Math.min(1, 0.72 + 0.28 * Math.min(1, elapsed / 100));
+      drawGlow(el.pal.glow, glowA);
+      if (elapsed >= 45) {
+        var uBlk = Math.min(1, (elapsed - 45) / 150);
+        var eBlk = 1 - Math.pow(1 - uBlk, 3);
+        var scaleBlk = el.scale * (0.16 + 0.84 * eBlk);
+        var alphaBlk = Math.pow(uBlk, 0.75);
+        var bBlk = layerBudgets(el.sub, morph.currOcc, view.compact);
+        for (m = 0; m < morph.currOcc; m++) {
+          var pairedB = el.count > maxOrbs + m;
+          renderOrbitalLayer(morph.layers[m], el.pal, scaleBlk, alphaBlk * (pairedB ? 1.16 : 1.0), bBlk, rotY, rotX, rotZ);
+        }
+        if (uBlk >= 1) morph.mode = "snap";
+      }
+    } else {
+      drawGlow(el.pal.glow, 1);
+      var uSame = Math.min(1, elapsed / 175);
+      var eSame = 1 - Math.pow(1 - uSame, 3);
+      var liveScale = morph.fromScale + (morph.toScale - morph.fromScale) * eSame;
+      var bSame = layerBudgets(el.sub, morph.currOcc, view.compact);
+
+      if (morph.currCount >= morph.prevCount) {
+        for (m = 0; m < morph.prevOcc; m++) {
+          var wasPaired = morph.prevCount > maxOrbs + m;
+          var nowPaired = morph.currCount > maxOrbs + m;
+          var aExist = wasPaired ? 1.16 : (nowPaired ? 1.0 + 0.16 * eSame : 1.0);
+          renderOrbitalLayer(morph.layers[m], el.pal, liveScale, aExist, bSame, rotY, rotX, rotZ);
+        }
+        var aBud = Math.pow(uSame, 0.7);
+        var sBud = liveScale * (0.14 + 0.86 * eSame);
+        for (m = morph.prevOcc; m < morph.currOcc; m++) {
+          renderOrbitalLayer(morph.layers[m], el.pal, sBud, aBud, bSame, rotY, rotX, rotZ);
+        }
+        if (uSame >= 1) morph.mode = "snap";
+      } else {
+        for (m = 0; m < morph.currOcc; m++) {
+          var isPaired = morph.currCount > maxOrbs + m;
+          renderOrbitalLayer(morph.layers[m], el.pal, liveScale, isPaired ? 1.16 : 1.0, bSame, rotY, rotX, rotZ);
+        }
+        var uOut = Math.min(1, elapsed / 140);
+        if (uOut < 1) {
+          var sRetract = liveScale * (1 - 0.86 * uOut);
+          var aRetract = 1 - uOut;
+          for (m = morph.currOcc; m < morph.prevOcc; m++) {
+            renderOrbitalLayer(morph.layers[m], el.pal, sRetract, aRetract, bSame, rotY, rotX, rotZ);
+          }
+        }
+        if (uSame >= 1 && uOut >= 1) morph.mode = "snap";
+      }
     }
 
     drawNucleus(el, elapsed, reduced);
-    drawComet(el, elapsed, reduced);
+
+    if (reduced) {
+      drawComet(0.38, cometAngleFor(el.z), el.z, true);
+    } else if (playing()) {
+      var stepElapsed = now - view.stepStart;
+      var cometDur = Math.min(280, view.dwell * 0.54);
+      var cometStart = view.dwell - cometDur;
+      if (stepElapsed >= cometStart && stepElapsed < view.dwell) {
+        var nextZ = (state.z % 118) + 1;
+        drawComet((stepElapsed - cometStart) / cometDur, cometAngleFor(nextZ), nextZ, false);
+      }
+    }
   }
 
   function loop(now) {
+    if (playing()) {
+      var stepElapsed = now - view.stepStart;
+      if (stepElapsed >= view.dwell) {
+        select((state.z % 118) + 1, "tour", now);
+      }
+    }
     draw(now);
     if (!reduceMotion() && !document.hidden) raf = requestAnimationFrame(loop);
     else raf = 0;
@@ -1730,9 +1820,11 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     raf = requestAnimationFrame(loop);
   }
 
-  function select(z, source) {
+  function select(z, source, ts) {
     if (z < 1) z = 118;
     if (z > 118) z = 1;
+    var now = ts != null ? ts : performance.now();
+    var prevEl = state.z ? ELEMENTS[state.z - 1] : null;
     var el = ELEMENTS[z - 1];
     var same = z === state.z;
     state.z = z;
@@ -1775,18 +1867,43 @@ Reduced motion holds a crisp still pose and pauses autoplay.
       paintCells(z);
       announce(el);
 
-      var prevCloud = view.curr;
-      var nextCloud = getCloud(el, view.compact);
-      if (source !== "init" && !reduceMotion() && prevCloud) {
-        view.prev = prevCloud;
-        view.sameSubshell = prevCloud.n === nextCloud.n && prevCloud.sub === nextCloud.sub;
+      view.stepStart = now;
+      view.dwell = currentDwell();
+
+      var maxOrbs = MAX_ORBS[el.sub];
+      var currOcc = Math.min(maxOrbs, el.count);
+      if (source === "init" || reduceMotion() || !prevEl) {
+        morph.mode = "snap";
+        morph.t0 = now;
+        morph.fromScale = el.scale;
+        morph.toScale = el.scale;
+        morph.prevOcc = currOcc;
+        morph.currOcc = currOcc;
+        morph.prevCount = el.count;
+        morph.currCount = el.count;
+        morph.layers = buildLayerList(el.n, el.sub, currOcc);
+      } else if (prevEl.n === el.n && prevEl.sub === el.sub) {
+        var prevOcc = Math.min(maxOrbs, prevEl.count);
+        morph.mode = "same";
+        morph.t0 = now;
+        morph.fromScale = prevEl.scale;
+        morph.toScale = el.scale;
+        morph.prevOcc = prevOcc;
+        morph.currOcc = currOcc;
+        morph.prevCount = prevEl.count;
+        morph.currCount = el.count;
+        morph.layers = buildLayerList(el.n, el.sub, Math.max(prevOcc, currOcc));
       } else {
-        view.prev = null;
-        view.sameSubshell = false;
+        morph.mode = "block";
+        morph.t0 = now;
+        morph.fromScale = el.scale;
+        morph.toScale = el.scale;
+        morph.prevOcc = currOcc;
+        morph.currOcc = currOcc;
+        morph.prevCount = el.count;
+        morph.currCount = el.count;
+        morph.layers = buildLayerList(el.n, el.sub, currOcc);
       }
-      view.curr = nextCloud;
-      view.t0 = performance.now();
-      view.cometAngle = cometAngleFor(el.z);
     }
 
     if (source === "key") {
@@ -1797,7 +1914,6 @@ Reduced motion holds a crisp still pose and pauses autoplay.
     }
 
     syncControls();
-    arm();
     ensureLoop();
   }
 
@@ -1833,23 +1949,24 @@ Reduced motion holds a crisp still pose and pauses autoplay.
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
-      window.clearTimeout(timer);
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       return;
     }
+    view.stepStart = performance.now();
+    view.dwell = currentDwell();
     ensureLoop();
-    arm();
   });
 
   new MutationObserver(function () {
     syncControls();
     if (reduceMotion()) {
-      window.clearTimeout(timer);
-      view.prev = null;
+      morph.mode = "snap";
+    } else {
+      view.stepStart = performance.now();
+      view.dwell = currentDwell();
     }
     ensureLoop();
-    arm();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
 
   if (window.ResizeObserver) {
