@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI Library · Digits · Buttons · Cards · Nested radius · Palettes · Off-white · Brand ≠ Primary · Select · Glow · Folder · Spacing · Hierarchy · Combos · Keywords · Backgrounds · Nudge · Prompting UI · Design tokens · iPhone polish · iOS habits · Composer · Interface as world</title>
+  <title>UI Library · Digits · Buttons · Cards · Nested radius · Palettes · Off-white · Brand ≠ Primary · Select · Glow · Folder · Spacing · Hierarchy · Combos · Keywords · Backgrounds · Nudge · Prompting UI · Design tokens · iPhone polish · iOS habits · Composer · Interface as world · 16 words</title>
   <script>
     /* Apply saved page shell and glow stops before paint */
     (function () {
@@ -12835,6 +12835,39 @@
         color: ButtonText;
       }
     }
+
+    #ux-words-16 .ux16-card { max-width: 36rem; }
+
+    #ux-words-16 .ux16-body {
+      align-items: flex-start;
+      text-align: left;
+      gap: 0.75rem;
+    }
+
+    #ux-words-16 .ux16-lead {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    #ux-words-16 .ux16-open {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 1rem;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+
+    #ux-words-16 .ux16-open:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body data-page="gallery">
@@ -12863,6 +12896,7 @@
       <a href="#ios-habits">iOS habits</a>
       <a href="#premium-composer">Composer</a>
       <a href="#app-as-world">Interface as world</a>
+      <a href="#ux-words-16">16 words</a>
     </div>
   </nav>
 
@@ -12885,6 +12919,7 @@
         Ten ON/OFF habits keep the interaction on the canvas.
         Brand color stays on the mark. Buttons, links, and focus use a product primary that clears 4.5:1 with white.
         Eight studies grow a screen from the thing it is about.
+        Sixteen words for animate-it and make-it-pop open from the 16 words card.
       </p>
     </header>
 
@@ -22285,8 +22320,28 @@
     })();
     </script>
 
+    <section class="sec" id="ux-words-16">
+      <div class="sec-head">
+        <h2>16 words</h2>
+        <p>
+          Sixteen precise words from @ux.amish. Motion replaces “animate it”. Design replaces “make it pop”.
+          <a href="ux-words-16.html">Open the study</a>
+        </p>
+      </div>
+      <article class="canvas ux16-card">
+        <div class="canvas-chrome">
+          <span class="canvas-name">ux-words-16</span>
+          <span class="canvas-tag">01–16</span>
+        </div>
+        <div class="canvas-body ux16-body">
+          <p class="ux16-lead">Shared element, spring, morph, stagger, layout, rolling numbers, exit, reduced motion. Hierarchy, proximity, optical alignment, tabular numbers, skeleton, empty state, optimistic UI, progressive disclosure.</p>
+          <a class="ux16-open" href="ux-words-16.html">Open 16 words</a>
+        </div>
+      </article>
+    </section>
+
     <footer class="lib-foot">
-      Digits · Buttons · Cards · Nested radius · Palettes · Off-white · Brand ≠ Primary · Select · Glow border · Folder · Spacing · Hierarchy · Color combos · Transition keywords · Background keywords · Nudging notifications · Prompting UI · Design tokens · iPhone polish · iOS habits · Premium composer · Interface as world. Digit-scroll <code>lh</code> + natural
+      Digits · Buttons · Cards · Nested radius · Palettes · Off-white · Brand ≠ Primary · Select · Glow border · Folder · Spacing · Hierarchy · Color combos · Transition keywords · Background keywords · Nudging notifications · Prompting UI · Design tokens · iPhone polish · iOS habits · Premium composer · Interface as world · 16 words. Digit-scroll <code>lh</code> + natural
       <code>linear()</code> spring (~10% overshoot) · hard-coded glow buttons
       (violet / teal / slate) · nested radius · page-shell palettes · colour pairings · color combos · native
       <code>appearance: base-select</code> · rotating <code>conic-gradient</code> rim · SVG glass folder. No CDN.
@@ -22961,7 +23016,7 @@
       onScroll();
     })();
   </script>
-  <script src="shared/site-header.js?v=66" defer></script>
-  <script src="shared/section-fab.js?v=15" defer></script>
+  <script src="shared/site-header.js?v=67" defer></script>
+  <script src="shared/section-fab.js?v=16" defer></script>
 </body>
 </html>

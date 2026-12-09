@@ -28,7 +28,8 @@
     { id: 'iphone-polish', label: 'iPhone polish' },
     { id: 'ios-habits', label: 'iOS habits' },
     { id: 'premium-composer', label: 'Composer' },
-    { id: 'app-as-world', label: 'Interface as world' }
+    { id: 'app-as-world', label: 'Interface as world' },
+    { id: 'ux-words-16', label: '16 words' }
   ];
 
   var TASTE_SECTION_LINKS = [
