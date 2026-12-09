@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last electron · ui-kit</title>
-<meta name="description" content="Schematic tour of the orbital that receives the last electron, across all 118 elements. A grainy cloud, the subshell count, and a Slater radius. Study after LensScientific.">
-<meta name="theme-color" content="#07060b">
+<meta name="description" content="3D quantum orbital tour of the last electron added across all 118 elements, with radial shells, Hund's-rule lobes, incoming electron streak, and Slater radius. Study after LensScientific.">
+<meta name="theme-color" content="#05060a">
 <!--
-The last electron added is the subshell whose count rose from the previous ground state. Its cloud is a canvas sketch: a sphere for s, lobes for p and d, a denser rosette for f. The radius is Slater's n-star squared over Z-effective, in picometres, with n-star 4.3 for n=7. Superheavy radii are marked predicted. Autoplay walks a short sequence; the table accepts every element. Reduced motion snaps and does not play.
+The last electron added is the subshell whose occupancy increased from the previous ground state.
+Each cloud samples hydrogenic radial wavefunctions (with exact radial nodes on higher n) and real spherical harmonics in Hund's-rule superposition, rendered as a rotating 3D point cloud with an incoming electron streak and a 0-500 pm Slater radius bar.
+Reduced motion holds a crisp still pose and pauses autoplay.
 -->
 <script>
 (function () {
@@ -34,15 +36,16 @@ The last electron added is the subshell whose count rose from the previous groun
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="shared/site-header.css?v=10">
 <style>
   :root {
-    --page: #07060b;
-    --ink: #ffcc78;
-    --halo: rgba(255, 186, 78, 0.28);
-    --paper: #f6f2ea;
-    --quiet: #c9c3b8;
+    --page: #05060a;
+    --ink: #e8ad3e;
+    --halo: rgba(224, 158, 44, 0.28);
+    --halo-dot: rgba(232, 173, 62, 0.26);
+    --paper: #ffffff;
+    --quiet: rgba(220, 226, 240, 0.58);
     --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --header: var(--site-header-h, 56px);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -59,9 +62,7 @@ The last electron added is the subshell whose count rose from the previous groun
     margin: 0;
     min-height: 100dvh;
     overflow-x: clip;
-    background:
-      radial-gradient(ellipse 70% 55% at 50% 38%, rgba(255, 255, 255, 0.035), transparent 60%),
-      var(--page);
+    background: var(--page);
     color: var(--paper);
     font-family: var(--sans);
     font-size: 1rem;
@@ -70,16 +71,16 @@ The last electron added is the subshell whose count rose from the previous groun
   }
 
   body[data-page="orbital-elements"] {
-    --site-ink: #f3efe6;
-    --site-muted: #b7b1a6;
-    --site-line: rgba(255, 255, 255, 0.14);
-    --site-bar-bg: color-mix(in srgb, #07060b 82%, transparent);
+    --site-ink: #f3f5fa;
+    --site-muted: #9aa2b6;
+    --site-line: rgba(255, 255, 255, 0.12);
+    --site-bar-bg: color-mix(in srgb, #05060a 84%, transparent);
     --site-pill: rgba(255, 255, 255, 0.08);
-    --site-accent: #e2b34c;
+    --site-accent: #e8ad3e;
   }
 
   body[data-page="orbital-elements"] .site-header__panel {
-    background: color-mix(in srgb, #100e12 94%, transparent);
+    background: color-mix(in srgb, #0a0c12 94%, transparent);
   }
 
   h1, p { margin: 0; }
@@ -89,170 +90,196 @@ The last electron added is the subshell whose count rose from the previous groun
     outline-offset: 2px;
   }
 
-  ::selection { background: rgba(226, 179, 76, 0.35); color: #fff; }
+  ::selection { background: rgba(232, 173, 62, 0.32); color: #fff; }
 
-  a { color: #ead7b0; text-underline-offset: 0.16em; }
+  a { color: #c7d0e6; text-underline-offset: 0.16em; }
 
   .stage {
     width: 100%;
     max-width: 100%;
     min-height: calc(100dvh - var(--header));
-    padding: 0.75rem 1rem 1.5rem;
+    padding: 0.25rem 1rem 0.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
   }
 
-  .hero {
-    text-align: center;
-    width: min(40rem, 100%);
-  }
-
-  .eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 400;
-    color: var(--quiet);
-    letter-spacing: 0.01em;
-  }
-
-  .z {
-    margin-top: 0.65rem;
-    font-size: 1.35rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--ink);
-  }
-
-  h1 {
-    margin-top: 0.15rem;
-    font-size: clamp(4rem, 14vw, 6.75rem);
-    font-weight: 500;
-    line-height: 0.88;
-    letter-spacing: -0.045em;
-    color: var(--paper);
-  }
-
-  .name {
-    margin-top: 0.35rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    text-indent: 0.26em;
-    color: #f3efe8;
-  }
-
-  .swap { transition: opacity 180ms ease, color 420ms ease; }
-
-  html[data-motion="reduce"] .swap { transition: none; }
-
-  .orb {
+  .plate {
     position: relative;
-    width: min(100%, 34rem);
-    height: clamp(14rem, 36vh, 22rem);
-    margin: 0 auto;
-    flex: 0 0 auto;
+    width: 100%;
+    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.25rem 0.5rem 0;
     overflow: hidden;
+    border-radius: 0.75rem;
   }
 
-  .halo {
-    position: absolute;
-    left: 50%;
-    top: 48%;
-    width: min(88%, 20rem);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--halo) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  html[data-motion="on"] .halo {
-    transition: background 600ms linear;
-  }
-
-  canvas {
+  canvas#cloud {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero,
+  .orb-spacer,
+  .sheet {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .hero {
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--quiet);
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+
+  .z {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  h1 {
+    margin-top: 0.125rem;
+    font-size: clamp(3rem, 9vw, 4.5rem);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    color: var(--paper);
+  }
+
+  .name {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-indent: 0.22em;
+    color: rgba(236, 240, 248, 0.82);
+  }
+
+  .orb-spacer {
+    height: clamp(11.5rem, 27dvh, 17.5rem);
+    pointer-events: none;
+    flex: 0 0 auto;
   }
 
   .sheet {
-    width: 100%;
-    max-width: 44rem;
-    margin-top: 0.25rem;
+    margin-top: 0;
   }
 
   .meta {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-    gap: 0.75rem 1.5rem;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    align-items: end;
     width: 100%;
+    padding: 0 0.25rem;
   }
 
   .cfg {
-    font-size: clamp(1.85rem, 4.6vw, 2.65rem);
-    font-weight: 500;
+    font-size: clamp(1.5rem, 3.8vw, 2rem);
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
     color: var(--ink);
   }
 
   .cfg sup {
-    font-size: 58%;
-    font-weight: 600;
+    font-size: 56%;
+    font-weight: 700;
     line-height: 0;
-    margin-left: 0.02em;
+    margin-left: 0.04em;
+  }
+
+  .cfg-extra {
+    font-size: 0.78em;
+    font-weight: 600;
+    opacity: 0.72;
+    margin-left: 0.35ch;
   }
 
   .subline {
-    margin-top: 0.4rem;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    color: #ddd8d0;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: rgba(215, 222, 236, 0.72);
   }
 
   .pred {
-    margin-left: 0.7rem;
-    color: #b7b2a8;
+    margin-left: 0.5rem;
+    color: rgba(186, 194, 212, 0.6);
     font-weight: 500;
   }
 
   .radius {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.75rem;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+  }
+
+  .pm {
+    font-size: clamp(1.35rem, 3.4vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--paper);
+    text-align: right;
+    white-space: nowrap;
   }
 
   .ruler {
     position: relative;
-    width: 8rem;
-    height: 1.25rem;
-    flex: 1 1 8rem;
-    max-width: 11rem;
+    width: min(100%, 13.5rem);
+    height: 0.75rem;
   }
 
   .ruler-line,
+  .ruler-fill,
   .tick {
     position: absolute;
-    background: rgba(255, 255, 255, 0.55);
+    top: 50%;
+    transform: translateY(-50%);
   }
 
   .ruler-line {
     left: 0;
     right: 0;
-    top: 50%;
     height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .ruler-fill {
+    left: 0;
+    width: calc(var(--p, 0) * 100%);
+    height: 1.5px;
+    background: var(--ink);
   }
 
   .tick {
-    top: 50%;
     width: 1px;
-    height: 0.45rem;
+    height: 0.375rem;
+    background: rgba(255, 255, 255, 0.3);
     transform: translate(-50%, -50%);
   }
 
@@ -260,43 +287,45 @@ The last electron added is the subshell whose count rose from the previous groun
     position: absolute;
     top: 50%;
     left: calc(var(--p, 0) * 100%);
-    width: 0.7rem;
-    height: 0.7rem;
+    width: 0.45rem;
+    height: 0.45rem;
     border-radius: 50%;
     background: var(--ink);
     transform: translate(-50%, -50%);
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45), 0 0 12px var(--ink);
+    box-shadow: 0 0 0 3px var(--halo-dot), 0 0 12px var(--ink);
   }
 
-  .pm {
-    font-size: clamp(1.7rem, 4.2vw, 2.45rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    color: var(--paper);
-    min-width: 5.6ch;
-    text-align: right;
-    white-space: nowrap;
+  html[data-motion="on"] .is-ready .dot {
+    transition: left 320ms var(--ease), background-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  html[data-motion="on"] .is-ready .ruler-fill {
+    transition: width 320ms var(--ease), background-color 180ms ease;
+  }
+
+  html[data-motion="reduce"] .dot,
+  html[data-motion="reduce"] .ruler-fill,
+  html[data-motion="reduce"] .cell {
+    transition: none;
   }
 
   .table-scroll {
     width: 100%;
     max-width: 100%;
-    margin-top: 1.15rem;
+    margin-top: 0.5rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
-    padding-bottom: 0.15rem;
+    scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+    padding: 0.125rem;
   }
 
   .ptable {
-    --cell: 1.55rem;
+    --row-h: 1.45rem;
     display: grid;
-    grid-template-columns: repeat(18, var(--cell));
-    grid-template-rows: repeat(7, var(--cell)) 0.4rem repeat(2, var(--cell));
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    grid-template-rows: repeat(7, var(--row-h)) 0.45rem repeat(2, var(--row-h));
     gap: 2px;
-    width: max-content;
+    width: 100%;
     margin: 0 auto;
     user-select: none;
     -webkit-user-select: none;
@@ -307,20 +336,22 @@ The last electron added is the subshell whose count rose from the previous groun
     -webkit-appearance: none;
     margin: 0;
     padding: 0;
-    border: 0;
-    border-radius: 2px;
-    background: #12151f;
-    color: #8e97ab;
-    font: 600 0.6875rem/1 var(--sans);
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.025);
+    color: rgba(175, 186, 210, 0.32);
+    font: 600 0.625rem/1 var(--sans);
     letter-spacing: -0.02em;
     cursor: pointer;
+    display: grid;
+    place-items: center;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .cell:hover { filter: brightness(1.16); }
+  .cell:hover { filter: brightness(1.18); }
 
   .cell.is-now {
-    box-shadow: 0 0 0 1px #fff, 0 0 10px var(--ink);
+    font-weight: 700;
     position: relative;
     z-index: 1;
   }
@@ -328,56 +359,47 @@ The last electron added is the subshell whose count rose from the previous groun
   .cell.is-now:hover { filter: none; }
 
   .ptable.is-ready .cell {
-    transition: background-color 420ms var(--ease), color 420ms var(--ease), box-shadow 420ms ease;
-  }
-
-  html[data-motion="on"] .is-ready .dot {
-    transition: left 520ms var(--ease), background-color 400ms linear, box-shadow 400ms linear;
-  }
-
-  html[data-motion="reduce"] .cell,
-  html[data-motion="reduce"] .dot,
-  html[data-motion="reduce"] .halo {
-    transition: none;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
   }
 
   .controls {
     display: flex;
     justify-content: center;
     gap: 0.5rem;
-    margin-top: 0.9rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
   }
 
   .controls button {
     appearance: none;
     -webkit-appearance: none;
     margin: 0;
-    min-height: 2.75rem;
-    min-width: 5.5rem;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 999px;
-    background: transparent;
-    color: #efeae2;
+    min-height: 2.25rem;
+    min-width: 4.5rem;
+    padding: 0.25rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 99rem;
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(236, 240, 248, 0.9);
     font: 600 0.8125rem/1 var(--sans);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .controls button:hover { background: rgba(255, 255, 255, 0.06); }
+  .controls button:hover { background: rgba(255, 255, 255, 0.08); }
 
   .controls button:disabled {
-    opacity: 0.72;
+    opacity: 0.45;
     cursor: default;
   }
 
-  .controls button:disabled:hover { background: transparent; }
+  .controls button:disabled:hover { background: rgba(255, 255, 255, 0.03); }
 
   .fine {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
     font-size: 0.75rem;
-    line-height: 1.5;
-    color: #b7b2a8;
+    line-height: 1.4;
+    color: rgba(196, 204, 220, 0.52);
     text-align: center;
   }
 
@@ -393,13 +415,21 @@ The last electron added is the subshell whose count rose from the previous groun
     border: 0;
   }
 
-  @media (max-width: 40rem) {
-    .meta {
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
+  @media (min-width: 48rem) and (min-height: 52rem) {
+    .ptable { --row-h: 1.7rem; }
+    .cell { font-size: 0.6875rem; }
+    .orb-spacer { height: clamp(14rem, 33dvh, 20rem); }
+  }
 
-    .radius { justify-content: space-between; }
+  @media (max-width: 36rem) {
+    .plate { padding-inline: 0; }
+
+    .orb-spacer { height: clamp(11.5rem, 31dvh, 16rem); }
+
+    .meta {
+      padding: 0;
+      gap: 0.5rem 0.75rem;
+    }
 
     .table-scroll {
       margin-inline: -1rem;
@@ -407,48 +437,50 @@ The last electron added is the subshell whose count rose from the previous groun
       width: calc(100% + 2rem);
       max-width: none;
     }
-  }
 
-  @media (min-width: 64rem) {
-    .ptable { --cell: 1.85rem; }
-    .cell { font-size: 0.75rem; }
-    .stage { padding-top: 1rem; }
+    .ptable {
+      --cell: 1.65rem;
+      --row-h: 1.65rem;
+      grid-template-columns: repeat(18, var(--cell));
+      width: max-content;
+    }
   }
 </style>
 </head>
 <body data-page="orbital-elements">
 <main class="stage" id="stage">
-  <div class="hero">
-    <p class="eyebrow">the orbital of the last electron added</p>
-    <p class="z swap" id="z">3</p>
-    <h1 class="swap" id="sym">Li</h1>
-    <p class="name swap" id="name">Lithium</p>
-  </div>
-  <div class="orb" id="orb">
-    <div class="halo" aria-hidden="true"></div>
-    <canvas id="cloud" width="2" height="2" aria-hidden="true"></canvas>
-  </div>
-  <div class="sheet">
-    <div class="meta">
-      <div class="config">
-        <p class="cfg swap" id="cfg"><span id="cfg-n">2s</span><sup id="cfg-c">1</sup></p>
-        <p class="subline swap" id="sub">s subshell: 1 of 2 electrons</p>
+  <section class="plate" id="plate" aria-label="Orbital visualizer">
+    <canvas id="cloud" aria-hidden="true"></canvas>
+    <div class="hero">
+      <p class="eyebrow">the orbital of the last electron added</p>
+      <p class="z" id="z">1</p>
+      <h1 id="sym">H</h1>
+      <p class="name" id="name">HYDROGEN</p>
+    </div>
+    <div class="orb-spacer" id="orb" aria-hidden="true"></div>
+    <div class="sheet">
+      <div class="meta">
+        <div class="config">
+          <p class="cfg" id="cfg"><span id="cfg-n">1s</span><sup id="cfg-c">1</sup><span class="cfg-extra" id="cfg-extra"></span></p>
+          <p class="subline" id="sub">s subshell: 1 of 2 electrons</p>
+        </div>
+        <div class="radius">
+          <p class="pm" id="pm">53 pm</p>
+          <div class="ruler" id="ruler" aria-hidden="true"></div>
+        </div>
       </div>
-      <div class="radius">
-        <div class="ruler" id="ruler" aria-hidden="true"></div>
-        <p class="pm" id="pm">163 pm</p>
+      <div class="table-scroll">
+        <div class="ptable" id="ptable" role="group" aria-label="Periodic table"></div>
       </div>
     </div>
-    <div class="table-scroll">
-      <div class="ptable" id="ptable" role="group" aria-label="Periodic table"></div>
-    </div>
-    <div class="controls" role="group" aria-label="Tour controls">
-      <button type="button" id="prev">Previous</button>
-      <button type="button" id="pause" aria-pressed="false">Pause</button>
-      <button type="button" id="next">Next</button>
-    </div>
-    <p class="fine">Schematic orbital for the last electron added — not a quantum simulation. Radii are Slater estimates. Arrow keys move. Space pauses. Study after <a href="https://x.com/LensScientific">@LensScientific</a>, shared by <a href="https://x.com/Steven9ufr0">@Steven9ufr0</a>.</p>
+  </section>
+  <div class="controls" role="group" aria-label="Tour controls">
+    <button type="button" id="prev">Previous</button>
+    <button type="button" id="pause" aria-pressed="false">Pause</button>
+    <button type="button" id="next">Next</button>
+    <button type="button" id="speed" aria-label="Playback speed 1×">1×</button>
   </div>
+  <p class="fine">3D hydrogenic last-electron orbital &amp; Slater subshell radius — study after <a href="https://x.com/LensScientific">@LensScientific</a>, shared by <a href="https://x.com/Steven9ufr0">@Steven9ufr0</a>. Arrows step · Space pauses.</p>
   <p class="sr" id="live" aria-live="polite"></p>
 </main>
 <script>
@@ -590,35 +622,22 @@ The last electron added is the subshell whose count rose from the previous groun
   var GROUPS = ["1s","2sp","3sp","3d","4sp","4d","4f","5sp","5d","5f","6sp","6d","7sp"];
   var NST = { 1: 1, 2: 2, 3: 3, 4: 3.7, 5: 4, 6: 4.2, 7: 4.3 };
   var CAP = { s: 2, p: 6, d: 10, f: 14 };
+  var L_OF = { s: 0, p: 1, d: 2, f: 3 };
+  var MAX_ORBS = { s: 1, p: 3, d: 5, f: 7 };
   var A0 = 52.9;
-  var SCALE = 470;
-  var DWELL = 3000;
-  var TOUR = [1,2,3,6,8,10,11,17,19,22,26,27,29,35,37,40,45,47,53,55,56,57,58,64,74,79,82,86,87,88,92,102,118];
-  var CLOUD = {
-    s: [230, 168, 68],
-    p: [220, 96, 138],
-    d: [140, 120, 222],
-    f: [52, 186, 178]
+  var SCALE = 500;
+  var SPEEDS = [
+    { label: "1×", ms: 550 },
+    { label: "0.5×", ms: 1200 },
+    { label: "2×", ms: 280 }
+  ];
+
+  var PALETTE = {
+    s: { ink: [232, 173, 62], cloud: [244, 186, 74], hot: [255, 246, 220], glow: [224, 158, 44], text: "#f2d48f" },
+    p: { ink: [229, 100, 130], cloud: [238, 104, 138], hot: [255, 228, 236], glow: [216, 82, 118], text: "#f5bccb" },
+    d: { ink: [125, 137, 244], cloud: [128, 140, 250], hot: [228, 232, 255], glow: [108, 118, 236], text: "#cad1fe" },
+    f: { ink: [57, 205, 208], cloud: [64, 216, 222], hot: [224, 255, 255], glow: [42, 190, 200], text: "#aef1f2" }
   };
-  var INK = {
-    s: [255, 204, 120],
-    p: [255, 154, 186],
-    d: [196, 178, 255],
-    f: [126, 236, 226]
-  };
-  var D_FAMILY = {
-    3: [120, 138, 196],
-    4: [104, 128, 208],
-    5: [92, 96, 190],
-    6: [118, 78, 176],
-    7: [176, 140, 58],
-    8: [136, 90, 196],
-    9: [108, 122, 184],
-    10: [112, 118, 138],
-    11: [184, 92, 72],
-    12: [136, 100, 112]
-  };
-  var REST = { s: 2.15, p2: -0.9, p4: 0.55, dz: 0.35, d4: 0.7, dx: 0.45, f: 0.9 };
 
   function expand(s) {
     return s.replace(/\[(He|Ne|Ar|Kr|Xe|Rn)\]/g, function (_, k) { return CORE[k]; });
@@ -701,30 +720,10 @@ The last electron added is the subshell whose count rose from the previous groun
     return [7, z - 100];
   }
 
-  function familyOf(z) {
-    if (z <= 2 || (z >= 3 && z <= 4) || (z >= 11 && z <= 12) || (z >= 19 && z <= 20) || (z >= 37 && z <= 38) || (z >= 55 && z <= 56) || (z >= 87 && z <= 88)) return "s";
-    if ((z >= 57 && z <= 71) || (z >= 89 && z <= 103)) return "f";
-    if ((z >= 21 && z <= 30) || (z >= 39 && z <= 48) || (z >= 72 && z <= 80) || (z >= 104 && z <= 112)) return "d";
-    return "p";
-  }
-
-  function shapeOf(sub, count) {
-    if (sub === "s") return "s";
-    if (sub === "p") return count >= 4 ? "p4" : "p2";
-    if (sub === "d") {
-      if (count <= 1) return "dz";
-      if (count <= 4) return "d4";
-      return "dx";
-    }
-    return "f";
-  }
-
-  function spreadOf(pm, sub, count) {
-    var s = 0.64 + 0.58 * Math.pow(pm / 445, 0.55);
-    if (sub === "d" && count === 1) s *= 0.82;
-    if (sub === "f" && count <= 2) s *= 0.9;
-    if (s < 0.72) s = 0.72;
-    if (s > 1.28) s = 1.28;
+  function visualScale(pm) {
+    var s = 0.76 + 0.40 * Math.pow(Math.max(0, pm - 25) / 430, 0.55);
+    if (s < 0.76) s = 0.76;
+    if (s > 1.16) s = 1.16;
     return s;
   }
 
@@ -740,29 +739,40 @@ The last electron added is the subshell whose count rose from the previous groun
       var orb = lastOrb(prev, map);
       if (!orb || gindex(orb) < 0) throw new Error(row[0] + " orbital " + orb);
       var sub = orb.charAt(1);
+      var n = +orb.charAt(0);
       var count = map[orb];
       var pos = position(z);
       var pm = slaterRadius(map, orb, z);
       if (want[row[0]] != null && pm !== want[row[0]]) {
         throw new Error(row[0] + " radius " + pm);
       }
+      var extraOrb = null;
+      var extraCount = 0;
+      if (sub === "d") {
+        var ns = (n + 1) + "s";
+        if (prev[ns] === 2 && map[ns] === 1) {
+          extraOrb = ns;
+          extraCount = 1;
+        }
+      }
+      var pal = PALETTE[sub];
       ELEMENTS.push({
         z: z,
         sym: row[0],
         name: row[1],
-        n: +orb.charAt(0),
+        n: n,
         sub: sub,
+        l: L_OF[sub],
         count: count,
         cap: CAP[sub],
         pm: pm,
         predicted: z >= 104,
-        family: familyOf(z),
         row: pos[0],
         col: pos[1],
-        shape: shapeOf(sub, count),
-        spread: spreadOf(pm, sub, count),
-        ink: INK[sub],
-        cloud: CLOUD[sub]
+        extraOrb: extraOrb,
+        extraCount: extraCount,
+        scale: visualScale(pm),
+        pal: pal
       });
       prev = map;
     });
@@ -774,60 +784,451 @@ The last electron added is the subshell whose count rose from the previous groun
   function css(rgb) { return "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")"; }
   function cssA(rgb, a) { return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")"; }
 
-  function luminance(rgb) {
-    var lin = rgb.map(function (v) {
-      v = v / 255;
-      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-  }
-
-  function inkOn(rgb) {
-    return luminance(rgb) > 0.42 ? "#24180c" : "#f7f4ee";
-  }
-
-  function familyColor(el) {
-    if (el.family === "s") return el.col === 2 ? [190, 140, 52] : [214, 168, 64];
-    if (el.family === "p") return [132, 64, 82];
-    if (el.family === "f") return [22, 114, 120];
-    return D_FAMILY[el.col] || [120, 110, 160];
-  }
-
   function reduceMotion() {
     return document.documentElement.getAttribute("data-motion") === "reduce";
   }
 
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Quantum radial CDF & concentric shell caches (log-space stable up to n=7) */
+  var radialCache = {};
+  var sShellCache = {};
+
+  function laguerre(k, alpha, x) {
+    if (k === 0) return 1;
+    if (k === 1) return 1 + alpha - x;
+    var L0 = 1;
+    var L1 = 1 + alpha - x;
+    var j;
+    for (j = 2; j <= k; j++) {
+      var L2 = ((2 * j - 1 + alpha - x) * L1 - (j - 1 + alpha) * L0) / j;
+      L0 = L1;
+      L1 = L2;
+    }
+    return L1;
+  }
+
+  function getRadialInvCDF(n, l) {
+    var key = n + "_" + l;
+    if (radialCache[key]) return radialCache[key];
+    var k = n - l - 1;
+    var alpha = 2 * l + 1;
+    var rhoMax = Math.max(18, 5.2 * n + 8);
+    var bins = 1024;
+    var logVals = new Float64Array(bins);
+    var logMax = -Infinity;
+    var i;
+    for (i = 0; i < bins; i++) {
+      var rho = ((i + 0.5) / bins) * rhoMax;
+      var L = laguerre(k, alpha, rho);
+      if (L === 0) {
+        logVals[i] = -Infinity;
+        continue;
+      }
+      var lv = (l + 1) * Math.log(rho) - 0.5 * rho + Math.log(Math.abs(L));
+      logVals[i] = lv;
+      if (lv > logMax) logMax = lv;
+    }
+    var gamma = k === 0 ? 2.0 : 1.35;
+    var cdf = new Float64Array(bins);
+    var sum = 0;
+    for (i = 0; i < bins; i++) {
+      var p = logVals[i] === -Infinity ? 0 : Math.exp(gamma * (logVals[i] - logMax));
+      sum += p;
+      cdf[i] = sum;
+    }
+    for (i = 0; i < bins; i++) cdf[i] /= sum;
+
+    var r98 = rhoMax;
+    for (i = 0; i < bins; i++) {
+      if (cdf[i] >= 0.985) {
+        r98 = ((i + 0.5) / bins) * rhoMax;
+        break;
+      }
+    }
+
+    var inv = new Float32Array(bins);
+    var j = 0;
+    for (i = 0; i < bins; i++) {
+      var target = (i + 0.5) / bins;
+      while (j < bins - 1 && cdf[j] < target) j++;
+      var prevC = j === 0 ? 0 : cdf[j - 1];
+      var span = cdf[j] - prevC;
+      var frac = span > 1e-12 ? (target - prevC) / span : 0.5;
+      var rhoSample = ((j + frac) / bins) * rhoMax;
+      inv[i] = rhoSample / r98;
+    }
+
+    radialCache[key] = inv;
+    return inv;
+  }
+
+  function getRadialShells(n) {
+    if (sShellCache[n]) return sShellCache[n];
+    var k = n - 1;
+    var alpha = 1;
+    var rhoMax = Math.max(18, 5.2 * n + 8);
+    var scanN = 2048;
+    var logVals = new Float64Array(scanN);
+    var logMax = -Infinity;
+    var i;
+    for (i = 0; i < scanN; i++) {
+      var rho = ((i + 0.5) / scanN) * rhoMax;
+      var L = laguerre(k, alpha, rho);
+      var lv = L === 0 ? -Infinity : Math.log(rho) - 0.5 * rho + Math.log(Math.abs(L));
+      logVals[i] = lv;
+      if (lv > logMax) logMax = lv;
+    }
+    var sum = 0;
+    var cdfAll = new Float64Array(scanN);
+    for (i = 0; i < scanN; i++) {
+      sum += logVals[i] === -Infinity ? 0 : Math.exp(1.35 * (logVals[i] - logMax));
+      cdfAll[i] = sum;
+    }
+    var r98 = rhoMax;
+    for (i = 0; i < scanN; i++) {
+      if (cdfAll[i] / sum >= 0.985) {
+        r98 = ((i + 0.5) / scanN) * rhoMax;
+        break;
+      }
+    }
+
+    var bounds = [0];
+    var prevL = laguerre(k, alpha, 1e-4);
+    for (i = 1; i <= scanN; i++) {
+      var rScan = (i / scanN) * r98;
+      var curL = laguerre(k, alpha, rScan);
+      if ((prevL > 0 && curL < 0) || (prevL < 0 && curL > 0)) {
+        var lo = ((i - 1) / scanN) * r98;
+        var hi = rScan;
+        var fl = prevL;
+        for (var b = 0; b < 16; b++) {
+          var mid = 0.5 * (lo + hi);
+          var fm = laguerre(k, alpha, mid);
+          if ((fl > 0 && fm > 0) || (fl < 0 && fm < 0)) {
+            lo = mid;
+            fl = fm;
+          } else {
+            hi = mid;
+          }
+        }
+        bounds.push(0.5 * (lo + hi));
+      }
+      prevL = curL;
+    }
+    bounds.push(r98);
+
+    var bins = 256;
+    var shells = [];
+    var totalW = 0;
+    for (var s = 0; s < bounds.length - 1; s++) {
+      var a = bounds[s];
+      var bnd = bounds[s + 1];
+      var sLogMax = -Infinity;
+      var sLogs = new Float64Array(bins);
+      for (i = 0; i < bins; i++) {
+        var rs = a + ((i + 0.5) / bins) * (bnd - a);
+        var absL = Math.abs(laguerre(k, alpha, rs));
+        var slv = (rs <= 0 || absL <= 0) ? -Infinity : Math.log(rs) - 0.5 * rs + Math.log(absL);
+        sLogs[i] = slv;
+        if (slv > sLogMax) sLogMax = slv;
+      }
+      var sCdf = new Float64Array(bins);
+      var sSum = 0;
+      for (i = 0; i < bins; i++) {
+        sSum += sLogs[i] === -Infinity ? 0 : Math.exp(2.2 * (sLogs[i] - sLogMax));
+        sCdf[i] = sSum;
+      }
+      for (i = 0; i < bins; i++) sCdf[i] /= sSum;
+
+      var inv = new Float32Array(bins);
+      var j = 0;
+      for (i = 0; i < bins; i++) {
+        var target = (i + 0.5) / bins;
+        while (j < bins - 1 && sCdf[j] < target) j++;
+        var prevC = j === 0 ? 0 : sCdf[j - 1];
+        var span = sCdf[j] - prevC;
+        var frac = span > 1e-12 ? (target - prevC) / span : 0.5;
+        var rhoSample = a + ((j + frac) / bins) * (bnd - a);
+        inv[i] = Math.pow(rhoSample / r98, 0.62);
+      }
+
+      var weight = Math.pow(s + 1.15, 0.85);
+      totalW += weight;
+      shells.push({ inv: inv, cumW: totalW });
+    }
+
+    var res = { shells: shells, totalW: totalW };
+    sShellCache[n] = res;
+    return res;
+  }
+
+  /* Real spherical harmonic unit-vector pools (4 floats: ux, uy, uz, yNorm) */
+  var angularCache = {};
+  var POOL_SIZE = 2800;
+
+  var D_MAX2 = [0.25, 0.25, 0.25, 1.0, 4.0];
+  var F_MAX2 = [4.0, 1.90, 1.90, 0.0371, 0.1482, 1.0, 1.0];
+
+  function evalHarmonic(sub, m, x, y, z) {
+    if (sub === "p") {
+      if (m === 0) return z;
+      if (m === 1) return x;
+      return y;
+    }
+    if (sub === "d") {
+      if (m === 0) return x * z;
+      if (m === 1) return y * z;
+      if (m === 2) return x * y;
+      if (m === 3) return x * x - y * y;
+      return 3 * z * z - 1;
+    }
+    if (m === 0) return z * (5 * z * z - 3);
+    if (m === 1) return x * (5 * z * z - 1);
+    if (m === 2) return y * (5 * z * z - 1);
+    if (m === 3) return x * y * z;
+    if (m === 4) return z * (x * x - y * y);
+    if (m === 5) return x * (x * x - 3 * y * y);
+    return y * (3 * x * x - y * y);
+  }
+
+  function getAngularPool(sub, m) {
+    var key = sub + "_" + m;
+    if (angularCache[key]) return angularCache[key];
+    var vecs = new Float32Array(POOL_SIZE * 4);
+    var rng = mulberry32(sub.charCodeAt(0) * 1009 + m * 97 + 17);
+    var i;
+    if (sub === "s") {
+      for (i = 0; i < POOL_SIZE; i++) {
+        var uz = rng() * 2 - 1;
+        var phi = rng() * 6.28318530718;
+        var s = Math.sqrt(Math.max(0, 1 - uz * uz));
+        var idx = i * 4;
+        vecs[idx] = s * Math.cos(phi);
+        vecs[idx + 1] = s * Math.sin(phi);
+        vecs[idx + 2] = uz;
+        vecs[idx + 3] = 1.0;
+      }
+      angularCache[key] = vecs;
+      return vecs;
+    }
+    var max2 = sub === "p" ? 1.0 : (sub === "d" ? D_MAX2[m] : F_MAX2[m]);
+    var maxRoot = Math.sqrt(max2);
+    for (i = 0; i < POOL_SIZE; i++) {
+      var x, y, z, val;
+      for (;;) {
+        z = rng() * 2 - 1;
+        var ph = rng() * 6.28318530718;
+        var sr = Math.sqrt(Math.max(0, 1 - z * z));
+        x = sr * Math.cos(ph);
+        y = sr * Math.sin(ph);
+        val = evalHarmonic(sub, m, x, y, z);
+        if (rng() <= (val * val) / max2) break;
+      }
+      var off = i * 4;
+      vecs[off] = x;
+      vecs[off + 1] = y;
+      vecs[off + 2] = z;
+      vecs[off + 3] = Math.min(1, Math.abs(val) / maxRoot);
+    }
+    angularCache[key] = vecs;
+    return vecs;
+  }
+
+  /* Build 3D volumetric cloud particle buffers for an element */
+  function buildCloudParticles(el, compact) {
+    var mistN = compact ? 650 : 1000;
+    var dotN = compact ? 5400 : 8400;
+    var hotN = compact ? 340 : 520;
+
+    var invCDF1s = (el.sub === "s" && el.n === 1) ? getRadialInvCDF(1, 0) : null;
+    var sShells = (el.sub === "s" && el.n >= 2) ? getRadialShells(el.n) : null;
+    var kNodes = el.n - el.l - 1;
+
+    var maxOrbs = MAX_ORBS[el.sub];
+    var occ = Math.min(maxOrbs, el.count);
+    var pools = [];
+    var orbPick = [];
+    var m;
+    for (m = 0; m < occ; m++) {
+      pools.push(getAngularPool(el.sub, m));
+      var w = el.count > maxOrbs + m ? 2 : 1;
+      orbPick.push(m);
+      if (w === 2) orbPick.push(m);
+    }
+
+    var shellCum = null;
+    var shellTotal = 0;
+    if (el.l >= 1 && kNodes >= 1) {
+      shellCum = [];
+      for (var si = 0; si <= kNodes; si++) {
+        shellTotal += Math.pow(si + 1.1, 1.1);
+        shellCum.push(shellTotal);
+      }
+    }
+
+    var rng = mulberry32(el.z * 7919 + 41);
+    var pickLen = orbPick.length;
+
+    function pickS(count, innerBias) {
+      var arr = new Float32Array(count * 3);
+      var sPool = pools[0];
+      var i;
+      for (i = 0; i < count; i++) {
+        var vi = ((rng() * POOL_SIZE) | 0) * 4;
+        var r;
+        if (el.n === 1) {
+          var u = innerBias ? Math.pow(rng(), 1.18) : rng();
+          var bin1 = Math.min(1023, (u * 1024) | 0);
+          r = Math.min(1.15, invCDF1s[bin1]);
+        } else {
+          var rw = rng() * sShells.totalW;
+          var sh = sShells.shells[sShells.shells.length - 1];
+          for (var si = 0; si < sShells.shells.length; si++) {
+            if (rw <= sShells.shells[si].cumW) {
+              sh = sShells.shells[si];
+              break;
+            }
+          }
+          var sBin = Math.min(255, (rng() * 256) | 0);
+          r = sh.inv[sBin] + (rng() - 0.5) * 0.008;
+          if (r < 0.01) r = 0.01;
+        }
+        var out = i * 3;
+        arr[out] = sPool[vi] * r;
+        arr[out + 1] = sPool[vi + 1] * r;
+        arr[out + 2] = sPool[vi + 2] * r;
+      }
+      return arr;
+    }
+
+    function pickLobes(count, innerBias) {
+      var arr = new Float32Array(count * 3);
+      var i;
+      for (i = 0; i < count; i++) {
+        var om = orbPick[(rng() * pickLen) | 0];
+        var pool = pools[om];
+        var vi = ((rng() * POOL_SIZE) | 0) * 4;
+        var yNorm = pool[vi + 3];
+        if (innerBias && yNorm < 0.48 && rng() < 0.65) {
+          var vi2 = ((rng() * POOL_SIZE) | 0) * 4;
+          if (pool[vi2 + 3] > yNorm) {
+            vi = vi2;
+            yNorm = pool[vi + 3];
+          }
+        }
+        var env = Math.pow(Math.max(0.02, yNorm), 0.56);
+        var shellR = 1.0;
+        if (kNodes >= 1) {
+          var sw = rng() * shellTotal;
+          var sIdx = kNodes;
+          for (var sj = 0; sj <= kNodes; sj++) {
+            if (sw <= shellCum[sj]) {
+              sIdx = sj;
+              break;
+            }
+          }
+          var outerR = (sIdx + 1) / (kNodes + 1);
+          var innerR = sIdx === 0 ? 0.08 : (sIdx / (kNodes + 1)) + 0.09;
+          shellR = innerR + (outerR - innerR) * (0.62 + 0.38 * Math.pow(rng(), 0.45));
+        }
+        var radFrac;
+        if (innerBias) {
+          radFrac = 0.58 + 0.42 * Math.pow(rng(), 0.55);
+        } else if (rng() < 0.74) {
+          radFrac = 0.78 + 0.24 * Math.pow(rng(), 0.42);
+        } else {
+          radFrac = 0.22 + 0.88 * rng();
+        }
+        var r = env * shellR * radFrac;
+        var out = i * 3;
+        arr[out] = pool[vi] * r;
+        arr[out + 1] = pool[vi + 1] * r;
+        arr[out + 2] = pool[vi + 2] * r;
+      }
+      return arr;
+    }
+
+    var fillFn = el.l === 0 ? pickS : pickLobes;
+    return {
+      z: el.z,
+      n: el.n,
+      sub: el.sub,
+      pal: el.pal,
+      scale: el.scale,
+      mist: fillFn(mistN, false),
+      dots: fillFn(dotN, false),
+      hot: fillFn(hotN, true)
+    };
+  }
+
+  /* Cached radial mist glow sprites (one per subshell color) */
+  var mistSprites = {};
+  function getMistSprite(sub) {
+    if (mistSprites[sub]) return mistSprites[sub];
+    var c = document.createElement("canvas");
+    c.width = 28;
+    c.height = 28;
+    var g = c.getContext("2d");
+    var rgb = PALETTE[sub].cloud;
+    var grd = g.createRadialGradient(14, 14, 0, 14, 14, 14);
+    grd.addColorStop(0, cssA(rgb, 0.075));
+    grd.addColorStop(0.45, cssA(rgb, 0.024));
+    grd.addColorStop(1, cssA(rgb, 0));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 28, 28);
+    mistSprites[sub] = c;
+    return c;
+  }
+
+  /* DOM references */
   var stage = document.getElementById("stage");
+  var plate = document.getElementById("plate");
+  var orb = document.getElementById("orb");
+  var canvas = document.getElementById("cloud");
   var zEl = document.getElementById("z");
   var symEl = document.getElementById("sym");
   var nameEl = document.getElementById("name");
   var cfgN = document.getElementById("cfg-n");
   var cfgC = document.getElementById("cfg-c");
+  var cfgExtra = document.getElementById("cfg-extra");
   var subEl = document.getElementById("sub");
   var pmEl = document.getElementById("pm");
   var ruler = document.getElementById("ruler");
   var ptable = document.getElementById("ptable");
   var live = document.getElementById("live");
-  var orb = document.getElementById("orb");
-  var canvas = document.getElementById("cloud");
   var prevBtn = document.getElementById("prev");
   var nextBtn = document.getElementById("next");
   var pauseBtn = document.getElementById("pause");
+  var speedBtn = document.getElementById("speed");
   var ctx = canvas.getContext("2d", { alpha: true });
 
+  /* Build 0-500 pm ruler with 6 ticks */
   var line = document.createElement("span");
   line.className = "ruler-line";
   ruler.appendChild(line);
-  for (var t = 0; t < 9; t++) {
+  var fillBar = document.createElement("span");
+  fillBar.className = "ruler-fill";
+  ruler.appendChild(fillBar);
+  for (var t = 0; t < 6; t++) {
     var tick = document.createElement("span");
     tick.className = "tick";
-    tick.style.left = (t / 8 * 100) + "%";
+    tick.style.left = (t / 5 * 100) + "%";
     ruler.appendChild(tick);
   }
   var dot = document.createElement("span");
   dot.className = "dot";
   ruler.appendChild(dot);
 
+  /* Build 118 periodic table cells */
   var cells = [];
   ELEMENTS.forEach(function (el) {
     var btn = document.createElement("button");
@@ -844,12 +1245,27 @@ The last electron added is the subshell whose count rose from the previous groun
 
   var state = { z: 0, shown: 0 };
   var userPaused = false;
+  var speedIdx = 0;
   var timer = 0;
   var radToken = 0;
   var raf = 0;
-  var view = { w: 0, h: 0, dpr: 1, curr: null, prev: null, t0: 0 };
-  var buffers = [document.createElement("canvas"), document.createElement("canvas")];
-  var bufi = 0;
+  var cloudCache = {};
+
+  var view = {
+    w: 0,
+    h: 0,
+    dpr: 1,
+    cx: 0,
+    cy: 0,
+    orbH: 0,
+    baseR: 120,
+    compact: false,
+    curr: null,
+    prev: null,
+    sameSubshell: false,
+    t0: 0,
+    cometAngle: 0.78
+  };
 
   function startZ() {
     var q = new URLSearchParams(location.search);
@@ -865,22 +1281,6 @@ The last electron added is the subshell whose count rose from the previous groun
 
   function current() { return ELEMENTS[state.z - 1]; }
 
-  function fadeSwap(el, fill) {
-    if (reduceMotion() || !el.dataset.ready) {
-      fill();
-      el.dataset.ready = "1";
-      el.style.opacity = "1";
-      return;
-    }
-    var token = (el._tok = (el._tok || 0) + 1);
-    el.style.opacity = "0";
-    window.setTimeout(function () {
-      if (el._tok !== token) return;
-      fill();
-      el.style.opacity = "1";
-    }, 150);
-  }
-
   function showRadius(n) {
     state.shown = n;
     pmEl.textContent = n + " pm";
@@ -888,7 +1288,7 @@ The last electron added is the subshell whose count rose from the previous groun
 
   function tweenRadius(to) {
     var token = ++radToken;
-    if (reduceMotion()) {
+    if (reduceMotion() || SPEEDS[speedIdx].ms <= 300) {
       showRadius(to);
       return;
     }
@@ -896,7 +1296,7 @@ The last electron added is the subshell whose count rose from the previous groun
     var t0 = performance.now();
     function step(now) {
       if (token !== radToken) return;
-      var u = Math.min(1, (now - t0) / 480);
+      var u = Math.min(1, (now - t0) / 220);
       var e = 1 - Math.pow(1 - u, 3);
       showRadius(Math.round(from + (to - from) * e));
       if (u < 1) requestAnimationFrame(step);
@@ -905,25 +1305,31 @@ The last electron added is the subshell whose count rose from the previous groun
   }
 
   function paintCells(z) {
-    var elNow = ELEMENTS[z - 1];
     cells.forEach(function (cell, i) {
       var el = ELEMENTS[i];
       var now = el.z === z;
+      var past = el.z < z;
       cell.classList.toggle("is-now", now);
-      cell.classList.toggle("is-past", el.z < z);
+      cell.classList.toggle("is-past", past);
       cell.classList.toggle("is-future", el.z > z);
       if (now) cell.setAttribute("aria-current", "true");
       else cell.removeAttribute("aria-current");
+
       if (now) {
-        cell.style.background = css(elNow.ink);
-        cell.style.color = inkOn(elNow.ink);
-      } else if (el.z < z) {
-        var bg = familyColor(el);
-        cell.style.background = css(bg);
-        cell.style.color = inkOn(bg);
+        cell.style.background = css(el.pal.ink);
+        cell.style.borderColor = css(el.pal.ink);
+        cell.style.color = "#070910";
+        cell.style.boxShadow = "0 0 12px " + cssA(el.pal.ink, 0.65);
+      } else if (past) {
+        cell.style.background = cssA(el.pal.ink, 0.19);
+        cell.style.borderColor = cssA(el.pal.ink, 0.5);
+        cell.style.color = el.pal.text;
+        cell.style.boxShadow = "none";
       } else {
-        cell.style.background = "#12151f";
-        cell.style.color = "#8e97ab";
+        cell.style.background = "rgba(255, 255, 255, 0.025)";
+        cell.style.borderColor = "rgba(255, 255, 255, 0.06)";
+        cell.style.color = "rgba(175, 186, 210, 0.32)";
+        cell.style.boxShadow = "none";
       }
     });
   }
@@ -949,287 +1355,361 @@ The last electron added is the subshell whose count rose from the previous groun
     window.clearTimeout(timer);
     timer = 0;
     if (!playing()) return;
+    var dwell = SPEEDS[speedIdx].ms;
+    if (state.z === 118) dwell = Math.max(2200, dwell * 3);
     timer = window.setTimeout(function () {
-      select(nextTour(state.z), "tour");
-    }, DWELL);
+      select((state.z % 118) + 1, "tour");
+    }, dwell);
   }
 
-  function nextTour(z) {
-    var i = TOUR.indexOf(z);
-    if (i !== -1) return TOUR[(i + 1) % TOUR.length];
-    for (var k = 0; k < TOUR.length; k++) if (TOUR[k] > z) return TOUR[k];
-    return TOUR[0];
-  }
-
-  function syncPause() {
+  function syncControls() {
     var reduced = reduceMotion();
     var paused = reduced || userPaused;
     pauseBtn.disabled = reduced;
     pauseBtn.textContent = reduced ? "Paused" : (userPaused ? "Play" : "Pause");
     pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
     pauseBtn.setAttribute("aria-label", reduced ? "Autoplay is off while motion is reduced" : (paused ? "Play tour" : "Pause tour"));
+
+    var sp = SPEEDS[speedIdx];
+    speedBtn.disabled = reduced;
+    speedBtn.textContent = sp.label;
+    speedBtn.setAttribute("aria-label", "Playback speed " + sp.label);
   }
 
   function togglePause() {
     if (reduceMotion()) return;
     userPaused = !userPaused;
-    syncPause();
+    syncControls();
     if (userPaused) window.clearTimeout(timer);
     else arm();
   }
 
-  function mulberry32(a) {
-    return function () {
-      a |= 0;
-      a = a + 0x6D2B79F5 | 0;
-      var t = Math.imul(a ^ a >>> 15, 1 | a);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
+  function cycleSpeed() {
+    if (reduceMotion()) return;
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    syncControls();
+    arm();
   }
 
-  function gauss(rng) {
-    var u = Math.max(1e-8, rng());
-    var v = rng();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.28318530718 * v);
-  }
-
-  function sample(shape, rng) {
-    var x;
-    var y;
-    if (shape === "s") {
-      x = gauss(rng) * 0.46;
-      y = gauss(rng) * 0.46;
-    } else if (shape === "p2") {
-      var lobe = rng() < 0.5 ? -1 : 1;
-      x = lobe * (0.42 + Math.abs(gauss(rng)) * 0.22);
-      y = gauss(rng) * 0.2;
-    } else if (shape === "p4") {
-      if (rng() < 0.22) {
-        x = gauss(rng) * 0.18;
-        y = gauss(rng) * 0.18;
-      } else {
-        var k = Math.floor(rng() * 4);
-        var ang = k * 1.5707963 + gauss(rng) * 0.26;
-        var rad = 0.52 + Math.abs(gauss(rng)) * 0.14;
-        x = Math.cos(ang) * rad;
-        y = Math.sin(ang) * rad;
-      }
-    } else if (shape === "dz") {
-      if (rng() < 0.62) {
-        var side = rng() < 0.5 ? -1 : 1;
-        x = gauss(rng) * 0.2;
-        y = side * (0.16 + Math.abs(gauss(rng)) * 0.28);
-      } else {
-        x = gauss(rng) * 0.1;
-        y = gauss(rng) * 0.32;
-      }
-    } else if (shape === "d4") {
-      var k4 = Math.floor(rng() * 4);
-      var ang4 = 0.785398 + k4 * 1.5707963 + gauss(rng) * 0.34;
-      var rad4 = 0.4 + gauss(rng) * 0.16;
-      x = Math.cos(ang4) * rad4;
-      y = Math.sin(ang4) * rad4;
-    } else if (shape === "dx") {
-      var mode = rng();
-      if (mode < 0.34) {
-        x = gauss(rng) * 0.22;
-        y = gauss(rng) * 0.22;
-      } else if (mode < 0.67) {
-        var kd = Math.floor(rng() * 4);
-        var ad = kd * 1.5707963 + gauss(rng) * 0.36;
-        var rd = 0.42 + gauss(rng) * 0.14;
-        x = Math.cos(ad) * rd;
-        y = Math.sin(ad) * rd;
-      } else {
-        var kr = Math.floor(rng() * 4);
-        var ar = 0.785398 + kr * 1.5707963 + gauss(rng) * 0.3;
-        var rr = 0.36 + gauss(rng) * 0.16;
-        x = Math.cos(ar) * rr;
-        y = Math.sin(ar) * rr;
-      }
-    } else if (rng() < 0.18) {
-      x = gauss(rng) * 0.22;
-      y = gauss(rng) * 0.22;
-    } else {
-      var kf = Math.floor(rng() * 6);
-      var af = kf * 1.0471976 + gauss(rng) * 0.28;
-      var rf = 0.34 + Math.abs(gauss(rng)) * 0.28;
-      x = Math.cos(af) * rf;
-      y = Math.sin(af) * rf;
+  function getCloud(el, compact) {
+    var key = el.z + (compact ? "_c" : "_d");
+    if (!cloudCache[key]) {
+      cloudCache[key] = buildCloudParticles(el, compact);
     }
-    return { x: x, y: y };
+    return cloudCache[key];
   }
 
-  function cloudRadius(el, w, h) {
-    var spread = el.spread > 1.28 ? 1.28 : el.spread;
-    return Math.min(w, h) * 0.42 * spread;
-  }
-
-  function pathPoint(shape, theta) {
-    if (shape === "s") return { x: Math.sin(theta) * 0.58, y: Math.sin(theta) * 0.1 };
-    if (shape === "p2") return { x: Math.sin(theta) * 0.72, y: Math.sin(theta * 2) * 0.08 };
-    if (shape === "p4") return { x: Math.cos(theta) * 0.52, y: Math.sin(theta) * 0.52 };
-    if (shape === "dz") return { x: Math.sin(theta) * 0.05, y: Math.cos(theta) * 0.55 };
-    if (shape === "d4") return { x: Math.cos(theta) * 0.55, y: Math.sin(theta) * 0.55 };
-    if (shape === "dx") return { x: Math.sin(theta) * 0.6, y: Math.sin(theta * 2) * 0.28 };
-    return {
-      x: Math.cos(theta) * (0.42 + 0.14 * Math.sin(theta * 4)),
-      y: Math.sin(theta) * (0.42 + 0.14 * Math.cos(theta * 3))
-    };
-  }
-
-  function punch(g, w, h) {
-    var img = g.getImageData(0, 0, w, h);
-    var d = img.data;
-    var i;
-    for (i = 0; i < d.length; i += 4) {
-      var m = d[i];
-      if (d[i + 1] > m) m = d[i + 1];
-      if (d[i + 2] > m) m = d[i + 2];
-      d[i + 3] = m;
-      if (m > 0) {
-        d[i] = Math.min(255, (d[i] * 255 / m) | 0);
-        d[i + 1] = Math.min(255, (d[i + 1] * 255 / m) | 0);
-        d[i + 2] = Math.min(255, (d[i + 2] * 255 / m) | 0);
-      }
-    }
-    g.putImageData(img, 0, 0);
-  }
-
-  function makeCloud(el, w, h) {
-    bufi = 1 - bufi;
-    var c = buffers[bufi];
-    c.width = w;
-    c.height = h;
-    var g = c.getContext("2d", { alpha: true });
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, w, h);
-    g.fillStyle = "#000";
-    g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = "lighter";
-    var rng = mulberry32(el.z * 9973 + 13);
-    var cx = w * 0.5;
-    var cy = h * 0.5;
-    var R = cloudRadius(el, w, h);
-    var wispy = el.sub !== "s" && el.count / el.cap <= 0.15;
-    var blooms = wispy ? 48 : 64;
-    var grains = Math.round((wispy ? 1800 : 3000) * (0.75 + el.spread * 0.35));
-    if (Math.min(w, h) < 420) grains = (grains * 0.72) | 0;
-    var bloomScale = el.shape === "p4" || el.shape === "d4" || el.shape === "f" ? 0.13 : 0.18;
-    var i;
-    var p;
-    var rad;
-    var rgb = el.cloud;
-    for (i = 0; i < blooms; i++) {
-      p = sample(el.shape, rng);
-      if (p.x * p.x + p.y * p.y > 1.45) continue;
-      rad = R * bloomScale * (0.65 + rng() * 0.7);
-      var grd = g.createRadialGradient(cx + p.x * R, cy + p.y * R, 0, cx + p.x * R, cy + p.y * R, rad);
-      grd.addColorStop(0, cssA(rgb, wispy ? 0.1 : 0.16));
-      grd.addColorStop(0.45, cssA(rgb, wispy ? 0.04 : 0.06));
-      grd.addColorStop(1, cssA(rgb, 0));
-      g.fillStyle = grd;
-      g.beginPath();
-      g.arc(cx + p.x * R, cy + p.y * R, rad, 0, 6.2831853);
-      g.fill();
-    }
-    for (i = 0; i < grains; i++) {
-      p = sample(el.shape, rng);
-      if (p.x * p.x + p.y * p.y > 1.25) continue;
-      var hot = rng() < 0.12;
-      rad = hot ? 0.6 + rng() : 0.45 + rng() * 1.8;
-      var alpha = hot ? 0.7 + rng() * 0.3 : 0.16 + rng() * 0.34;
-      if (wispy) alpha *= 0.75;
-      g.fillStyle = hot ? "rgba(255,250,242," + alpha.toFixed(3) + ")" : cssA(rgb, alpha);
-      g.beginPath();
-      g.arc(cx + p.x * R, cy + p.y * R, rad, 0, 6.2831853);
-      g.fill();
-    }
-    g.globalCompositeOperation = "source-over";
-    punch(g, w, h);
-    return c;
+  function cometAngleFor(z) {
+    var a = ((z * 2.3999632) + 0.52) % 6.2831853;
+    if (a > 3.1415926) a -= 6.2831853;
+    if (a > 0.52) a = -a;
+    if (a < -1.05 && a > -2.09) a = a < -1.57 ? -2.32 : -0.82;
+    return a;
   }
 
   function resize() {
-    var rect = orb.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-    var w = Math.max(2, Math.round(rect.width * dpr));
-    var h = Math.max(2, Math.round(rect.height * dpr));
-    var edge = Math.max(w, h);
-    if (edge > 900) {
-      var k = 900 / edge;
-      w = Math.max(2, Math.round(w * k));
-      h = Math.max(2, Math.round(h * k));
-    }
-    if (w === view.w && h === view.h) return;
-    view.w = w;
-    view.h = h;
+    var pRect = plate.getBoundingClientRect();
+    var oRect = orb.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.8);
+    var w = Math.max(2, Math.round(pRect.width * dpr));
+    var h = Math.max(2, Math.round(pRect.height * dpr));
+    var scaleX = pRect.width > 0 ? w / pRect.width : dpr;
+    var scaleY = pRect.height > 0 ? h / pRect.height : dpr;
+
     view.dpr = dpr;
-    canvas.width = w;
-    canvas.height = h;
-    view.prev = null;
-    if (state.z) rebuild(true);
-  }
+    view.compact = pRect.width < 480;
+    view.cx = ((oRect.left - pRect.left) + oRect.width * 0.5) * scaleX;
+    view.cy = ((oRect.top - pRect.top) + oRect.height * 0.5) * scaleY;
+    view.orbH = oRect.height * scaleY;
+    view.baseR = Math.min(w * 0.39, view.orbH * 0.56);
 
-  function rebuild(snap) {
-    if (!view.w || !state.z) return;
-    var next = makeCloud(current(), view.w, view.h);
-    if (!snap && view.curr && !reduceMotion()) view.prev = view.curr;
-    else view.prev = null;
-    view.curr = next;
-    view.t0 = performance.now();
-  }
-
-  function drawElectron(now) {
-    var el = current();
-    if (!el) return;
-    var reduced = reduceMotion();
-    var driftX = reduced ? 0 : Math.sin(now / 1500) * 2.2;
-    var driftY = reduced ? 0 : Math.cos(now / 1800) * 1.5;
-    var cx = view.w * 0.5 + driftX;
-    var cy = view.h * 0.5 + driftY;
-    var R = cloudRadius(el, view.w, view.h);
-    var theta = reduced ? REST[el.shape] : now * 0.00042;
-    var steps = 34;
-    var i;
-    ctx.globalCompositeOperation = "lighter";
-    for (i = steps; i >= 0; i--) {
-      var p = pathPoint(el.shape, theta - i * 0.048);
-      var u = 1 - i / steps;
-      var x = cx + p.x * R;
-      var y = cy + p.y * R;
-      var rad = (i === 0 ? 4.4 : 1.2 + u * 3.4);
-      var alpha = i === 0 ? 1 : 0.04 + u * 0.34;
-      ctx.fillStyle = i === 0 ? "rgba(255,252,248," + alpha + ")" : cssA(el.ink, alpha);
-      ctx.beginPath();
-      ctx.arc(x, y, rad, 0, 6.2831853);
-      ctx.fill();
+    if (w !== view.w || h !== view.h) {
+      view.w = w;
+      view.h = h;
+      canvas.width = w;
+      canvas.height = h;
     }
+
+    if (state.z) {
+      view.curr = getCloud(current(), view.compact);
+      if (reduceMotion()) draw(performance.now());
+    }
+  }
+
+  function renderCloud(cloud, alpha, scaleMul, rotY, rotX, rotZ) {
+    if (!cloud || alpha <= 0.004) return;
+    var rCloud = view.baseR * cloud.scale * scaleMul;
+    var cx = view.cx;
+    var cy = view.cy;
+    var dpr = view.dpr;
+    var cosY = Math.cos(rotY);
+    var sinY = Math.sin(rotY);
+    var cosX = Math.cos(rotX);
+    var sinX = Math.sin(rotX);
+    var cosZ = Math.cos(rotZ);
+    var sinZ = Math.sin(rotZ);
+    var focal = 3.2;
+
+    var prevComp = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = "lighter";
+
+    /* 1. Volumetric mist sprites */
+    var sprite = getMistSprite(cloud.sub);
+    var mist = cloud.mist;
+    var mLen = mist.length;
+    var baseSprite = Math.max(7 * dpr, rCloud * 0.13);
+    var i, x, y, z, rx, rz, ry, px, py, p, sx, sy, sz;
+
+    ctx.globalAlpha = Math.min(1, alpha * 0.48);
+    for (i = 0; i < mLen; i += 3) {
+      x = mist[i];
+      y = mist[i + 1];
+      z = mist[i + 2];
+      rx = x * cosY - z * sinY;
+      rz = x * sinY + z * cosY;
+      ry = y * cosX - rz * sinX;
+      rz = y * sinX + rz * cosX;
+      px = rx * cosZ - ry * sinZ;
+      py = rx * sinZ + ry * cosZ;
+      p = focal / (focal - rz);
+      sx = cx + px * rCloud * p;
+      sy = cy + py * rCloud * p;
+      sz = baseSprite * p;
+      ctx.drawImage(sprite, sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+    }
+
+    /* 2. Crisp colored quantum grain in two depth buckets */
+    var dots = cloud.dots;
+    var dLen = dots.length;
+    var backCoords = [];
+    var frontCoords = [];
+    for (i = 0; i < dLen; i += 3) {
+      x = dots[i];
+      y = dots[i + 1];
+      z = dots[i + 2];
+      rx = x * cosY - z * sinY;
+      rz = x * sinY + z * cosY;
+      ry = y * cosX - rz * sinX;
+      rz = y * sinX + rz * cosX;
+      px = rx * cosZ - ry * sinZ;
+      py = rx * sinZ + ry * cosZ;
+      p = focal / (focal - rz);
+      sx = cx + px * rCloud * p;
+      sy = cy + py * rCloud * p;
+      sz = 1.05 * dpr * p;
+      if (rz < 0) {
+        backCoords.push(sx, sy, sz);
+      } else {
+        frontCoords.push(sx, sy, sz);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = cssA(cloud.pal.cloud, +(0.13 * alpha).toFixed(3));
+    for (i = 0; i < backCoords.length; i += 3) {
+      sz = backCoords[i + 2];
+      ctx.fillRect(backCoords[i] - sz * 0.5, backCoords[i + 1] - sz * 0.5, sz, sz);
+    }
+
+    ctx.fillStyle = cssA(cloud.pal.cloud, +(0.24 * alpha).toFixed(3));
+    for (i = 0; i < frontCoords.length; i += 3) {
+      sz = frontCoords[i + 2];
+      ctx.fillRect(frontCoords[i] - sz * 0.5, frontCoords[i + 1] - sz * 0.5, sz, sz);
+    }
+
+    /* 3. Sparkling bright core/highlight grains */
+    var hot = cloud.hot;
+    var hLen = hot.length;
+    ctx.fillStyle = cssA(cloud.pal.hot, +(0.32 * alpha).toFixed(3));
+    for (i = 0; i < hLen; i += 3) {
+      x = hot[i];
+      y = hot[i + 1];
+      z = hot[i + 2];
+      rx = x * cosY - z * sinY;
+      rz = x * sinY + z * cosY;
+      ry = y * cosX - rz * sinX;
+      rz = y * sinX + rz * cosX;
+      px = rx * cosZ - ry * sinZ;
+      py = rx * sinZ + ry * cosZ;
+      p = focal / (focal - rz);
+      sx = cx + px * rCloud * p;
+      sy = cy + py * rCloud * p;
+      sz = (rz >= 0 ? 1.15 : 0.85) * dpr * p;
+      ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+    }
+
+    ctx.globalCompositeOperation = prevComp;
+    ctx.globalAlpha = 1;
+  }
+
+  function drawGlow(glowRGB, alpha) {
+    if (!glowRGB || alpha <= 0.004) return;
+    var rGlow = Math.max(view.w * 0.58, view.orbH * 0.95);
+    var grd = ctx.createRadialGradient(view.cx, view.cy, 0, view.cx, view.cy, rGlow);
+    grd.addColorStop(0, cssA(glowRGB, +(0.22 * alpha).toFixed(3)));
+    grd.addColorStop(0.45, cssA(glowRGB, +(0.08 * alpha).toFixed(3)));
+    grd.addColorStop(0.85, cssA(glowRGB, +(0.015 * alpha).toFixed(3)));
+    grd.addColorStop(1, cssA(glowRGB, 0));
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, view.w, view.h);
+  }
+
+  function drawNucleus(el, elapsed, reduced) {
+    var boost = 1;
+    if (!reduced && elapsed >= 300 && elapsed < 500) {
+      var k = (elapsed - 300) / 200;
+      boost = 1 + 0.75 * Math.sin(k * Math.PI);
+    }
+    var cx = view.cx;
+    var cy = view.cy;
+    var dpr = view.dpr;
+    ctx.globalCompositeOperation = "lighter";
+
+    var rOuter = 16 * dpr * boost;
+    var g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, rOuter);
+    g1.addColorStop(0, cssA(el.pal.hot, 0.85));
+    g1.addColorStop(0.32, cssA(el.pal.ink, 0.42));
+    g1.addColorStop(1, cssA(el.pal.ink, 0));
+    ctx.fillStyle = g1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter, 0, 6.2831853);
+    ctx.fill();
+
+    var rHalo = 5.5 * dpr * boost;
+    var g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, rHalo);
+    g2.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    g2.addColorStop(0.55, cssA(el.pal.hot, 0.5));
+    g2.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = g2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rHalo, 0, 6.2831853);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.98)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.8 * dpr, 0, 6.2831853);
+    ctx.fill();
+
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawComet(el, elapsed, reduced) {
+    var dur = 320;
+    if (!reduced && elapsed > dur) return;
+    var u = reduced ? 0.16 : Math.min(1, elapsed / dur);
+    var ease = 1 - Math.pow(1 - u, 2.2);
+    var rStart = Math.min(view.w * 0.47, view.orbH * 0.92);
+    var dist = rStart * (1 - ease);
+    var ang = view.cometAngle;
+    var dx = Math.cos(ang);
+    var dy = Math.sin(ang);
+    var px = -dy;
+    var py = dx;
+    var hx = view.cx + dx * dist;
+    var hy = view.cy + dy * dist;
+
+    var dpr = view.dpr;
+    var tailLen = Math.min(rStart * 0.56, 150 * dpr) * (1 - 0.5 * u * u);
+    var tx = hx + dx * tailLen;
+    var ty = hy + dy * tailLen;
+    var fade = reduced ? 1 : (u > 0.8 ? (1 - u) / 0.2 : 1);
+
+    ctx.globalCompositeOperation = "lighter";
+
+    /* Outer soft atmospheric plume */
+    var outerW = 10.5 * dpr;
+    var og = ctx.createLinearGradient(hx, hy, tx, ty);
+    og.addColorStop(0, cssA(el.pal.ink, +(0.36 * fade).toFixed(3)));
+    og.addColorStop(0.35, cssA(el.pal.ink, +(0.11 * fade).toFixed(3)));
+    og.addColorStop(1, cssA(el.pal.ink, 0));
+    ctx.fillStyle = og;
+    ctx.beginPath();
+    ctx.moveTo(hx + px * outerW, hy + py * outerW);
+    ctx.lineTo(hx - px * outerW, hy - py * outerW);
+    ctx.lineTo(tx, ty);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Inner luminous white-core streak */
+    var innerW = 2.4 * dpr;
+    var itx = hx + dx * (tailLen * 0.72);
+    var ity = hy + dy * (tailLen * 0.72);
+    var ig = ctx.createLinearGradient(hx, hy, itx, ity);
+    ig.addColorStop(0, "rgba(255, 255, 255, " + +(0.9 * fade).toFixed(3) + ")");
+    ig.addColorStop(0.35, cssA(el.pal.hot, +(0.36 * fade).toFixed(3)));
+    ig.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.moveTo(hx + px * innerW, hy + py * innerW);
+    ctx.lineTo(hx - px * innerW, hy - py * innerW);
+    ctx.lineTo(itx, ity);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Bright comet head bloom + core */
+    var rHeadBloom = 16 * dpr;
+    var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rHeadBloom);
+    hg.addColorStop(0, "rgba(255, 255, 255, " + +(0.96 * fade).toFixed(3) + ")");
+    hg.addColorStop(0.32, cssA(el.pal.ink, +(0.52 * fade).toFixed(3)));
+    hg.addColorStop(1, cssA(el.pal.ink, 0));
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(hx, hy, rHeadBloom, 0, 6.2831853);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 255, 255, " + +(0.98 * fade).toFixed(3) + ")";
+    ctx.beginPath();
+    ctx.arc(hx, hy, 2.2 * dpr, 0, 6.2831853);
+    ctx.fill();
+
     ctx.globalCompositeOperation = "source-over";
   }
 
   function draw(now) {
     if (!view.w || !view.curr) return;
+    var el = current();
+    if (!el) return;
+
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, view.w, view.h);
+
     var reduced = reduceMotion();
-    var fade = 1;
-    if (!reduced && view.prev) fade = Math.min(1, (now - view.t0) / 520);
-    var driftX = reduced ? 0 : Math.sin(now / 1500) * 2.2;
-    var driftY = reduced ? 0 : Math.cos(now / 1800) * 1.5;
-    var breath = reduced ? 1 : 1 + Math.sin(now / 1100) * 0.012;
-    function blit(img, alpha) {
-      if (!img || alpha <= 0) return;
-      var dw = view.w * breath;
-      var dh = view.h * breath;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(img, (view.w - dw) / 2 + driftX, (view.h - dh) / 2 + driftY, dw, dh);
+    var elapsed = now - view.t0;
+    var rotY = reduced ? 0.58 : (now * 0.00046) % 6.2831853;
+    var rotX = reduced ? 0.42 : 0.36 + 0.09 * Math.sin(now * 0.00028);
+    var rotZ = reduced ? 0.22 : 0.22 + 0.05 * Math.cos(now * 0.00019);
+
+    if (reduced || !view.prev) {
+      drawGlow(el.pal.glow, 1);
+      renderCloud(view.curr, 1, 1, rotY, rotX, rotZ);
+    } else if (view.sameSubshell) {
+      var uSame = Math.min(1, elapsed / 180);
+      var eSame = 1 - Math.pow(1 - uSame, 2);
+      var interpScale = (view.prev.scale + (view.curr.scale - view.prev.scale) * eSame) / view.curr.scale;
+      var prevScaleMul = (view.prev.scale + (view.curr.scale - view.prev.scale) * eSame) / view.prev.scale;
+      drawGlow(view.prev.pal.glow, 1 - eSame);
+      drawGlow(el.pal.glow, eSame);
+      if (eSame < 1) renderCloud(view.prev, 1 - eSame, prevScaleMul, rotY, rotX, rotZ);
+      renderCloud(view.curr, eSame, interpScale, rotY, rotX, rotZ);
+      if (uSame >= 1) view.prev = null;
+    } else {
+      var uOut = Math.min(1, elapsed / 180);
+      var uIn = Math.min(1, elapsed / 280);
+      var eIn = 1 - Math.pow(1 - uIn, 2.2);
+      if (uOut < 1) {
+        drawGlow(view.prev.pal.glow, 1 - uOut);
+        renderCloud(view.prev, 1 - uOut, 1 + 0.04 * uOut, rotY, rotX, rotZ);
+      } else {
+        view.prev = null;
+      }
+      var alphaIn = 0.08 + 0.92 * eIn;
+      var scaleIn = 0.88 + 0.12 * eIn;
+      drawGlow(el.pal.glow, alphaIn);
+      renderCloud(view.curr, alphaIn, scaleIn, rotY, rotX, rotZ);
     }
-    if (fade < 1) blit(view.prev, 1 - fade);
-    blit(view.curr, fade);
-    ctx.globalAlpha = 1;
-    drawElectron(now);
+
+    drawNucleus(el, elapsed, reduced);
+    drawComet(el, elapsed, reduced);
   }
 
   function loop(now) {
@@ -1258,65 +1738,90 @@ The last electron added is the subshell whose count rose from the previous groun
     state.z = z;
     stage.dataset.z = String(z);
     stage.dataset.sym = el.sym;
-    stage.style.setProperty("--ink", css(el.ink));
-    stage.style.setProperty("--halo", cssA(el.ink, 0.3));
+    stage.style.setProperty("--ink", css(el.pal.ink));
+    stage.style.setProperty("--halo", cssA(el.pal.glow, 0.28));
+    stage.style.setProperty("--halo-dot", cssA(el.pal.ink, 0.26));
+
+    if (source === "click" || source === "key" || source === "btn") {
+      userPaused = true;
+      remember(el);
+    }
+
     if (!same) {
-      fadeSwap(zEl, function () { zEl.textContent = String(el.z); });
-      fadeSwap(symEl, function () { symEl.textContent = el.sym; });
-      fadeSwap(nameEl, function () { nameEl.textContent = el.name; });
-      fadeSwap(cfgN.parentNode, function () {
-        cfgN.textContent = el.n + el.sub;
-        cfgC.textContent = String(el.count);
-      });
-      fadeSwap(subEl, function () {
-        subEl.textContent = el.sub + " subshell: " + el.count + " of " + el.cap + " electrons";
-        if (el.predicted) {
-          var mark = document.createElement("span");
-          mark.className = "pred";
-          mark.textContent = "predicted";
-          subEl.appendChild(document.createTextNode(" "));
-          subEl.appendChild(mark);
-        }
-      });
+      zEl.textContent = String(el.z);
+      symEl.textContent = el.sym;
+      nameEl.textContent = el.name.toUpperCase();
+      cfgN.textContent = el.n + el.sub;
+      cfgC.textContent = String(el.count);
+      if (el.extraOrb) {
+        cfgExtra.innerHTML = el.extraOrb + "<sup>" + el.extraCount + "</sup>";
+      } else {
+        cfgExtra.textContent = "";
+      }
+
+      subEl.textContent = el.sub + " subshell: " + el.count + " of " + el.cap + " electrons";
+      if (el.predicted) {
+        var mark = document.createElement("span");
+        mark.className = "pred";
+        mark.textContent = "predicted";
+        subEl.appendChild(document.createTextNode(" "));
+        subEl.appendChild(mark);
+      }
+
       ruler.style.setProperty("--p", String(Math.max(0, Math.min(1, el.pm / SCALE))));
       if (source === "init") showRadius(el.pm);
       else tweenRadius(el.pm);
+
       paintCells(z);
       announce(el);
-      rebuild(source === "init" || reduceMotion());
+
+      var prevCloud = view.curr;
+      var nextCloud = getCloud(el, view.compact);
+      if (source !== "init" && !reduceMotion() && prevCloud) {
+        view.prev = prevCloud;
+        view.sameSubshell = prevCloud.n === nextCloud.n && prevCloud.sub === nextCloud.sub;
+      } else {
+        view.prev = null;
+        view.sameSubshell = false;
+      }
+      view.curr = nextCloud;
+      view.t0 = performance.now();
+      view.cometAngle = cometAngleFor(el.z);
     }
-    if (source === "click" || source === "key") remember(el);
+
     if (source === "key") {
       var cell = cells[z - 1];
       if (cell && document.activeElement !== cell) {
         try { cell.focus({ preventScroll: true }); } catch (e) { cell.focus(); }
       }
     }
-    syncPause();
+
+    syncControls();
     arm();
     ensureLoop();
   }
 
-  function step(dir) {
-    select(state.z + dir, "key");
+  function step(dir, source) {
+    select(state.z + dir, source || "key");
   }
 
-  prevBtn.addEventListener("click", function () { step(-1); });
-  nextBtn.addEventListener("click", function () { step(1); });
+  prevBtn.addEventListener("click", function () { step(-1, "btn"); });
+  nextBtn.addEventListener("click", function () { step(1, "btn"); });
   pauseBtn.addEventListener("click", togglePause);
+  speedBtn.addEventListener("click", cycleSpeed);
 
   document.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && e.target.closest && e.target.closest(".site-header, input, textarea, select")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
-      step(e.key === "ArrowRight" ? 1 : -1);
+      step(e.key === "ArrowRight" ? 1 : -1, "key");
       return;
     }
     if (e.key === "Enter") {
       if (e.target && e.target.closest && e.target.closest(".controls, a, .site-header")) return;
       e.preventDefault();
-      step(1);
+      step(1, "key");
       return;
     }
     if (e.key === " " || e.key === "Spacebar") {
@@ -1338,18 +1843,17 @@ The last electron added is the subshell whose count rose from the previous groun
   });
 
   new MutationObserver(function () {
-    syncPause();
+    syncControls();
     if (reduceMotion()) {
       window.clearTimeout(timer);
       view.prev = null;
-      if (state.z) rebuild(true);
     }
     ensureLoop();
     arm();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
 
   if (window.ResizeObserver) {
-    new ResizeObserver(resize).observe(orb);
+    new ResizeObserver(resize).observe(plate);
   } else {
     window.addEventListener("resize", resize);
   }
