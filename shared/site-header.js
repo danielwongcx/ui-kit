@@ -27,7 +27,8 @@
         { id: 'design-md', label: 'DESIGN.md', href: 'design-md.html' },
         { id: 'soft-delete', label: 'Soft delete', href: 'soft-delete.html' },
         { id: 'morph-pill-cta', label: 'Morph pill', href: 'morph-pill-cta.html' },
-        { id: 'orbital-elements', label: 'Orbitals', href: 'orbital-elements.html' }
+        { id: 'orbital-elements', label: 'Orbitals', href: 'orbital-elements.html' },
+        { id: 'corner-check', label: 'Corner check', href: 'corner-check.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
