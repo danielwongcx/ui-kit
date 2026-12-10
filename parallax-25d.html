@@ -1,0 +1,2955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.5D parallax · ui-kit</title>
+<meta name="description" content="Turn one flat image into a 60fps 2.5D parallax reel with Nano Banana 3 native RGBA layer decomposition, auto-inpainted occlusions, and a 3D perspective camera.">
+<meta name="theme-color" content="#f3f0e8">
+<!--
+One flat image is split into 3 to 6 native 4-channel RGBA PNG layers with auto-inpainted occlusions and no green-screen keying. Each layer sits at its own Z depth and projects through a 60fps 3D camera (F = 1400, sinusoidal orbit + dolly zoom + yaw/pitch + L1 optical blur + micro-motion + atmospheric particles). Reduced motion holds a crisp still pose and pauses orbit and particle drift while keeping view, depth preset, layer visibility, and manual drag controls active.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --card: #fbfaf5;
+    --well: #e7e2d6;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-press: #142820;
+    --primary-ink: #f3f0e8;
+    --code: #241f1c;
+    --fail: #8c2f2a;
+    --stage-bg: #0c1018;
+    --stage-ink: #eef2fb;
+    --stage-muted: #a3afc6;
+    --stage-line: rgba(255, 255, 255, 0.14);
+    --amber: #f0b351;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html {
+    color-scheme: light;
+    background: var(--page);
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul, ol, dl, dd, pre { margin: 0; }
+
+  p, li, dd { max-width: 65ch; }
+
+  h1, h2, h3 { max-width: 65ch; text-wrap: balance; }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #d7ebe3; color: var(--ink); }
+
+  a {
+    color: var(--primary);
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover { color: var(--primary-press); }
+
+  code, pre { font-family: var(--mono); }
+
+  code { font-size: 0.875rem; }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: min(100% - 2rem, 68.75rem);
+    margin-inline: auto;
+    padding-block: 1.5rem 4rem;
+    min-width: 0;
+  }
+
+  @media (max-width: 600px) {
+    .shell {
+      width: 100%;
+      padding: 1.5rem 1rem 3rem;
+    }
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.25rem;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .credit {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .pills a:hover { background: var(--well); }
+
+  /* Interactive stage controls */
+  .stage-sec { margin-top: 1.5rem; }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .seg {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .seg::-webkit-scrollbar { display: none; }
+
+  .seg-label {
+    flex: 0 0 auto;
+    margin-right: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .seg button,
+  .act-btn {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .seg button:hover,
+  .act-btn:hover { background: var(--well); }
+
+  .seg button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  .seg button[aria-checked="true"]:hover {
+    background: var(--primary-press);
+    border-color: var(--primary-press);
+  }
+
+  .act-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  @media (max-width: 760px) {
+    .act-group { margin-left: 0; }
+  }
+
+  .act-btn[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  .act-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .act-btn:disabled:hover { background: var(--card); }
+
+  html[data-motion="on"] .pills a,
+  html[data-motion="on"] .seg button,
+  html[data-motion="on"] .act-btn,
+  html[data-motion="on"] .copy {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  /* Dark stage plate */
+  .plate {
+    margin-top: 1rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(28, 25, 22, 0.22);
+    background-color: var(--stage-bg);
+    background-image:
+      radial-gradient(circle at 38% 36%, rgba(42, 72, 118, 0.28) 0%, transparent 58%),
+      radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 1.125rem 1.125rem;
+    color: var(--stage-ink);
+  }
+
+  @media (max-width: 600px) {
+    .plate { padding: 1rem; }
+  }
+
+  .plate :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  .view-panel[hidden] { display: none; }
+
+  /* Live 2.5D view */
+  .live-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .live-grid {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+  }
+
+  .viewport-col {
+    width: 100%;
+    max-width: 19rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: #080c14;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      0 22px 48px -20px rgba(0, 0, 0, 0.75);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .viewport.is-dragging { cursor: grabbing; }
+
+  .layer-el {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+
+  .layer-el[data-hidden="true"] { opacity: 0 !important; }
+
+  .layer-el canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .viewport-badge {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 2rem;
+    background: rgba(8, 12, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--stage-ink);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+  }
+
+  .viewport-hint {
+    font-size: 0.75rem;
+    color: var(--stage-muted);
+    text-align: center;
+  }
+
+  /* Inspector inside dark plate */
+  .inspector {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--stage-line);
+  }
+
+  .inspector-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .inspector-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--stage-ink);
+  }
+
+  .inspector-sub {
+    font-size: 0.75rem;
+    color: var(--stage-muted);
+  }
+
+  .layer-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .layer-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(12, 16, 24, 0.72);
+  }
+
+  .layer-row.is-hero {
+    border-color: rgba(240, 179, 81, 0.55);
+  }
+
+  .layer-row.is-selected {
+    background: rgba(240, 179, 81, 0.11);
+    border-color: var(--amber);
+  }
+
+  .layer-row.is-hidden-layer {
+    opacity: 0.58;
+  }
+
+  .layer-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    min-height: 2.75rem;
+  }
+
+  .layer-tag {
+    flex: 0 0 auto;
+    min-width: 2.25rem;
+    padding: 0.25rem 0.375rem;
+    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--stage-ink);
+  }
+
+  .layer-row.is-hero .layer-tag {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .layer-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .layer-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--stage-ink);
+    line-height: 1.3;
+  }
+
+  .layer-spec {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--stage-muted);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .layer-vis {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    min-width: 4.25rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--stage-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .layer-vis:hover { background: rgba(255, 255, 255, 0.14); }
+
+  .layer-vis[aria-pressed="false"] {
+    background: transparent;
+    color: var(--stage-muted);
+    border-style: dashed;
+  }
+
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--stage-line);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 460px) {
+    .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .tel-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .tel-k {
+    font-size: 0.75rem;
+    color: var(--stage-muted);
+  }
+
+  .tel-v {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--stage-ink);
+  }
+
+  /* 3D Explode view */
+  .explode-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13.5rem, 17.5rem);
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (max-width: 780px) {
+    .explode-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .explode-stage {
+    position: relative;
+    min-height: 27rem;
+    display: grid;
+    place-items: center;
+    perspective: 1100px;
+    overflow: visible;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .explode-stage.is-dragging { cursor: grabbing; }
+
+  .explode-stack {
+    position: relative;
+    width: 13.5rem;
+    aspect-ratio: 9 / 16;
+    transform-style: preserve-3d;
+  }
+
+  @media (max-width: 480px) {
+    .explode-stage { min-height: 23rem; }
+    .explode-stack { width: 11rem; }
+  }
+
+  .explode-plate {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.01) 48%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+    backface-visibility: visible;
+    pointer-events: none;
+  }
+
+  .explode-plate.is-opaque {
+    background: #0b1120;
+  }
+
+  .explode-plate.is-focused {
+    border: 2px solid var(--amber);
+    box-shadow:
+      0 0 0 1px rgba(240, 179, 81, 0.38),
+      0 0 28px rgba(240, 179, 81, 0.28),
+      0 20px 42px -18px rgba(0, 0, 0, 0.75);
+  }
+
+  .explode-plate.is-dimmed { opacity: 0.74; }
+
+  .explode-plate canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  html[data-motion="on"] .explode-stack {
+    transition: transform 240ms var(--ease);
+  }
+
+  html[data-motion="on"] .explode-plate {
+    transition: transform 420ms var(--ease), opacity 240ms ease, border-color 180ms ease;
+  }
+
+  .explode-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .explode-note {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--stage-muted);
+  }
+
+  .explode-legend {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .legend-btn {
+    width: 100%;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--stage-ink);
+    text-align: left;
+  }
+
+  .legend-btn:hover { background: rgba(255, 255, 255, 0.09); }
+
+  .legend-btn[aria-pressed="true"] {
+    border-color: var(--amber);
+    background: rgba(240, 179, 81, 0.12);
+  }
+
+  .legend-id {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .legend-btn[aria-pressed="true"] .legend-id {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .legend-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .legend-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .legend-z {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--stage-muted);
+  }
+
+  /* RGBA QA Contact Sheet */
+  .qa-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .qa-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .qa-summary {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: #9be0b0;
+  }
+
+  .qa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .qa-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .qa-card-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--stage-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qa-frame {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 2px solid #465472;
+    background: #141824;
+  }
+
+  .qa-card.is-comp .qa-frame {
+    border-color: #f5c84b;
+  }
+
+  .qa-frame canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .qa-stats {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--stage-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Teaching sections */
+  .lesson {
+    margin-top: 3rem;
+  }
+
+  .lesson h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .lesson > p {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .steps {
+    margin-top: 1.5rem;
+    padding-left: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
+    gap: 1rem;
+  }
+
+  .step-card {
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .step-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .step-body {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Preset comparison table */
+  .table-wrap {
+    margin-top: 1.5rem;
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--well);
+    white-space: nowrap;
+  }
+
+  tr.is-active-row {
+    background: #edf4f0;
+  }
+
+  .preset-pick {
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: var(--page);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .preset-pick[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  /* RGBA rules definition list */
+  .rules-dl {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .rule-item {
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .rule-item dt {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .rule-item dd {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* Copyable snippets */
+  .code-cards {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .copy-card {
+    padding: 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    min-width: 0;
+  }
+
+  .code-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .code-bar h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .code-note {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .copy {
+    appearance: none;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .copy:hover { border-color: var(--ink); background: var(--well); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: var(--fail);
+    border-color: var(--fail);
+    color: var(--primary-ink);
+  }
+
+  pre.code {
+    margin-top: 0.75rem;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: var(--code);
+    color: #f3efe6;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    tab-size: 2;
+  }
+
+  pre.code.is-wrap {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+</style>
+</head>
+<body data-page="parallax-25d">
+<main class="shell">
+  <header>
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Gallery</p>
+    <h1>2.5D parallax</h1>
+    <p class="lede">Turn one flat image into a 60fps parallax reel by extracting 3 to 6 native RGBA depth layers with auto-inpainted occlusions, then projecting each plane through a real 3D camera. Zero video redrawing means faces and brushwork never drift or morph.</p>
+    <p class="credit">Study after <a href="https://x.com/maobao_ai">猫宝 (@maobao_ai)</a>’s <a href="https://x.com/maobao_ai/status/2130814761554288987">X post</a> and open-source Antigravity skill <a href="https://github.com/maobao-ai/banana3-25d-parallax">banana3-25d-parallax</a> (MIT).</p>
+    <nav class="pills" aria-label="On this page">
+      <a href="#stage">Stage</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#presets">Presets</a>
+      <a href="#rgba-rules">RGBA rules</a>
+      <a href="#install">Install &amp; prompts</a>
+    </nav>
+  </header>
+
+  <section class="stage-sec" id="stage" aria-label="Interactive 2.5D parallax stage">
+    <div class="controls">
+      <div class="controls-row">
+        <div class="seg" role="radiogroup" aria-labelledby="view-label">
+          <span class="seg-label" id="view-label">View</span>
+          <button type="button" role="radio" data-view="live" aria-checked="true">Live 2.5D</button>
+          <button type="button" role="radio" data-view="explode" aria-checked="false">3D Explode</button>
+          <button type="button" role="radio" data-view="qa" aria-checked="false">RGBA QA</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-labelledby="depth-label">
+          <span class="seg-label" id="depth-label">Depth</span>
+          <button type="button" role="radio" data-depth="low" aria-checked="false">Low</button>
+          <button type="button" role="radio" data-depth="medium" aria-checked="false">Medium</button>
+          <button type="button" role="radio" data-depth="high" aria-checked="true">High</button>
+        </div>
+        <div class="act-group">
+          <button type="button" class="act-btn" id="btn-play" aria-pressed="true">Pause</button>
+          <button type="button" class="act-btn" id="btn-reset" disabled>Reset</button>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="seg" role="radiogroup" aria-labelledby="fx-label">
+          <span class="seg-label" id="fx-label">FX</span>
+          <button type="button" role="radio" data-fx="fairy_motes" aria-checked="true">Fairy motes</button>
+          <button type="button" role="radio" data-fx="embers" aria-checked="false">Embers</button>
+          <button type="button" role="radio" data-fx="stars" aria-checked="false">Stars</button>
+          <button type="button" role="radio" data-fx="rain" aria-checked="false">Rain</button>
+          <button type="button" role="radio" data-fx="none" aria-checked="false">None</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="plate" id="plate">
+      <!-- Live 2.5D view -->
+      <div class="view-panel" id="panel-live">
+        <div class="live-grid">
+          <div class="viewport-col">
+            <div class="viewport" id="viewport" tabindex="0" role="application" aria-label="Interactive 2.5D parallax camera viewport. Drag or press arrow keys to steer camera.">
+              <div class="layer-el" data-layer="0"><canvas id="live-c0" width="540" height="960"></canvas></div>
+              <div class="layer-el" data-layer="1"><canvas id="live-c1" width="540" height="960"></canvas></div>
+              <div class="layer-el" data-layer="2"><canvas id="live-c2" width="540" height="960"></canvas></div>
+              <div class="layer-el" data-layer="3"><canvas id="live-c3" width="540" height="960"></canvas></div>
+              <div class="layer-el" data-layer="4"><canvas id="live-c4" width="540" height="960"></canvas></div>
+              <canvas class="fx-canvas" id="fx-canvas" width="540" height="960" aria-hidden="true"></canvas>
+              <span class="viewport-badge" id="fps-badge">60fps · F 1400 · High</span>
+            </div>
+            <p class="viewport-hint">Drag viewport to steer camera · Toggle L4/L5 to reveal inpainted L1 water</p>
+          </div>
+
+          <aside class="inspector" aria-label="Layer stack and camera telemetry">
+            <div class="inspector-head">
+              <span class="inspector-title">5 native depth layers</span>
+              <span class="inspector-sub">Painter’s order: L1 → L5</span>
+            </div>
+            <div class="layer-list" id="layer-list"></div>
+            <div class="telemetry" aria-live="off">
+              <div class="tel-cell"><span class="tel-k">cam_x</span><span class="tel-v" id="tel-x">0.0</span></div>
+              <div class="tel-cell"><span class="tel-k">cam_y</span><span class="tel-v" id="tel-y">0.0</span></div>
+              <div class="tel-cell"><span class="tel-k">dolly_z</span><span class="tel-v" id="tel-z">0.0</span></div>
+              <div class="tel-cell"><span class="tel-k">yaw</span><span class="tel-v" id="tel-yaw">0.00°</span></div>
+              <div class="tel-cell"><span class="tel-k">base_zoom</span><span class="tel-v" id="tel-zoom">1.22×</span></div>
+              <div class="tel-cell"><span class="tel-k">loop (8s)</span><span class="tel-v" id="tel-t">0.00s</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 3D Explode view -->
+      <div class="view-panel" id="panel-explode" hidden>
+        <div class="explode-grid">
+          <div class="explode-stage" id="explode-stage" tabindex="0" role="application" aria-label="Exploded 3D layer stack. Drag to orbit or select a layer from the legend.">
+            <div class="explode-stack" id="explode-stack">
+              <div class="explode-plate is-opaque" data-layer="0"><canvas id="exp-c0" width="540" height="960"></canvas></div>
+              <div class="explode-plate" data-layer="1"><canvas id="exp-c1" width="540" height="960"></canvas></div>
+              <div class="explode-plate" data-layer="2"><canvas id="exp-c2" width="540" height="960"></canvas></div>
+              <div class="explode-plate is-focused" data-layer="3"><canvas id="exp-c3" width="540" height="960"></canvas></div>
+              <div class="explode-plate" data-layer="4"><canvas id="exp-c4" width="540" height="960"></canvas></div>
+            </div>
+          </div>
+          <div class="explode-side">
+            <div>
+              <p class="inspector-title">3D Z-plate explosion</p>
+              <p class="explode-note" id="explode-spec">Side tilt −32° · ±105px Z-spread. Drag to inspect angle; click a layer to highlight.</p>
+            </div>
+            <div class="explode-legend" id="explode-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RGBA QA view -->
+      <div class="view-panel" id="panel-qa" hidden>
+        <div class="qa-head">
+          <span class="qa-title">verify_layers.py · alpha &amp; composite audit</span>
+          <span class="qa-summary" id="qa-summary">540×960 · Measuring alpha channels…</span>
+        </div>
+        <div class="qa-grid" id="qa-grid"></div>
+      </div>
+    </div>
+    <p class="sr" id="stage-status" role="status"></p>
+  </section>
+
+  <section class="lesson" id="pipeline" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">Six-step pipeline</h2>
+    <p>Instead of asking a video diffusion model to re-synthesize every frame (which causes face drift and lottery retries), the skill decomposes the image once into pixel-locked RGBA plates and drives motion deterministically with projective math.</p>
+    <ol class="steps">
+      <li class="step-card">
+        <span class="step-num">01 · init_task.py</span>
+        <strong class="step-title">Workspace &amp; border crop</strong>
+        <p class="step-body">Creates an isolated <code>YYYYMMDD_HHMMSS</code> directory, trims any uniform outer frame into <code>original_clean.png</code>, and detects the nearest aspect ratio.</p>
+      </li>
+      <li class="step-card">
+        <span class="step-num">02 · prompts.md / .json</span>
+        <strong class="step-title">Dynamic 3–6 layer plan</strong>
+        <p class="step-body">Inspects physical depth planes first rather than forcing 5 layers. Saves both one-shot and per-layer English prompts before extraction starts.</p>
+      </li>
+      <li class="step-card">
+        <span class="step-num">03 · Nano Banana 3</span>
+        <strong class="step-title">Batched RGBA (max 3)</strong>
+        <p class="step-body">Calls <code>image-generator</code> in sequential batches of at most 3 concurrent calls and fails fast on <code>429</code>/<code>503</code> so partial layers can resume cleanly.</p>
+      </li>
+      <li class="step-card">
+        <span class="step-num">04 · verify_layers.py</span>
+        <strong class="step-title">Alpha &amp; composite QA</strong>
+        <p class="step-body">Checks genuine 4-channel RGBA transparency (<code>alpha == 0</code>), builds <code>qa_layers_composite.png</code> over a dark checkerboard, and checks painter’s order.</p>
+      </li>
+      <li class="step-card">
+        <span class="step-num">05 · render_25d_parallax.py</span>
+        <strong class="step-title">60fps perspective render</strong>
+        <p class="step-body">Projects each Z-plane through a seamless 8.0s 3D camera loop with <code>L1</code> Gaussian DOF, per-layer sway/rotation, atmospheric FX, and H.264 encoding.</p>
+      </li>
+      <li class="step-card">
+        <span class="step-num">06 · qa_video_keyframes.png</span>
+        <strong class="step-title">4-frame visual QA</strong>
+        <p class="step-body">Samples keyframes at <code>0.0s</code>, <code>2.0s</code>, <code>4.0s</code>, and <code>6.0s</code> to confirm depth separation, zero black borders, and clean framing before delivery.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lesson" id="presets" aria-labelledby="presets-title">
+    <h2 id="presets-title">Depth intensity presets</h2>
+    <p><code>high</code> is the default for stereoscopic pop and Z-plate separation; drop to <code>low</code> for tight portraits where edges sit near the frame.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>amp_x / amp_y</th>
+            <th>dolly_z</th>
+            <th>yaw_deg</th>
+            <th>base_zoom</th>
+            <th>L1 blur</th>
+            <th>3D explode</th>
+            <th>Apply</th>
+          </tr>
+        </thead>
+        <tbody id="preset-rows">
+          <tr data-preset-row="low">
+            <td><strong>low</strong> (gentle)</td>
+            <td>24 / 8</td>
+            <td>36</td>
+            <td>−0.9°</td>
+            <td>1.10×</td>
+            <td>0.6</td>
+            <td>−16° · ±45px</td>
+            <td><button type="button" class="preset-pick" data-apply-depth="low" aria-pressed="false">Use low</button></td>
+          </tr>
+          <tr data-preset-row="medium">
+            <td><strong>medium</strong> (balanced)</td>
+            <td>44 / 14</td>
+            <td>68</td>
+            <td>−1.55°</td>
+            <td>1.14×</td>
+            <td>1.0</td>
+            <td>−24° · ±76px</td>
+            <td><button type="button" class="preset-pick" data-apply-depth="medium" aria-pressed="false">Use medium</button></td>
+          </tr>
+          <tr data-preset-row="high" class="is-active-row">
+            <td><strong>high</strong> (default)</td>
+            <td>68 / 22</td>
+            <td>105</td>
+            <td>−2.2°</td>
+            <td>1.22×</td>
+            <td>1.5</td>
+            <td>−32° · ±105px</td>
+            <td><button type="button" class="preset-pick" data-apply-depth="high" aria-pressed="true">Active</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lesson" id="rgba-rules" aria-labelledby="rgba-rules-title">
+    <h2 id="rgba-rules-title">Native RGBA &amp; VFX rules</h2>
+    <dl class="rules-dl">
+      <div class="rule-item">
+        <dt>No green screen or solid-color fallback</dt>
+        <dd>Request <code>100% true transparent alpha background</code> with zero chroma-key fallback. Nano Banana 3 outputs a genuine 4-channel RGBA PNG that keeps semi-transparent hair, lantern glow, and haze intact.</dd>
+      </div>
+      <div class="rule-item">
+        <dt>Pixel-locked framing across every pass</dt>
+        <dd>Every layer prompt locks the exact aspect ratio, camera angle, lighting, and pixel coordinates of <code>original_clean.png</code> with zero zooming, cropping, or shifting.</dd>
+      </div>
+      <div class="rule-item">
+        <dt>Explicit occlusion inpainting &amp; watermark removal</dt>
+        <dd>On <code>L1</code>–<code>L3</code>, name every removed foreground element and describe the continuous surface behind it (water ripples, clouds, planks) while stripping corner watermarks.</dd>
+      </div>
+      <div class="rule-item">
+        <dt>Strip baked-in rain and sliding reflections</dt>
+        <dd>Painted rain streaks freeze in mid-air when a 3D camera moves, and sharp puddle reflections slide off shoes. Remove them from static plates and add live 3D particle rain via <code>fx</code> instead.</dd>
+      </div>
+      <div class="rule-item">
+        <dt>Check painter’s order around cutout notches</dt>
+        <dd>Inspect <code>qa_layers_composite.png</code> before rendering: if an overhanging prop was extracted with a notch carved around the hero, order it behind the hero in <code>scene_config.json</code> so parallax never opens a gap.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="lesson" id="install" aria-labelledby="install-title">
+    <h2 id="install-title">Install, prompt &amp; config</h2>
+    <p>Install the skill once in Antigravity, send any image with the single trigger prompt, or reuse the RGBA prompt template and live <code>scene_config.json</code> below.</p>
+    <div class="code-cards">
+      <article class="copy-card">
+        <div class="code-bar">
+          <h3>Install skill in Antigravity</h3>
+          <button type="button" class="copy" data-copy-target="src-install">Copy</button>
+        </div>
+        <p class="code-note">Clones the MIT repository into global skills and installs <code>pillow</code>, <code>numpy</code>, and <code>opencv-python</code>. Requires <code>ffmpeg</code> on <code>PATH</code>.</p>
+        <pre class="code"><code id="src-install">git clone https://github.com/maobao-ai/banana3-25d-parallax.git ~/.gemini/config/skills/banana3-25d-parallax
+pip install -r ~/.gemini/config/skills/banana3-25d-parallax/requirements.txt</code></pre>
+      </article>
+
+      <article class="copy-card">
+        <div class="code-bar">
+          <h3>Single-line Antigravity trigger</h3>
+          <button type="button" class="copy" data-copy-target="src-trigger">Copy</button>
+        </div>
+        <p class="code-note">Drop any flat image into chat alongside this line to run all six steps automatically.</p>
+        <pre class="code"><code id="src-trigger">Use banana3-25d-parallax to turn this image into a 2.5D parallax video</code></pre>
+      </article>
+
+      <article class="copy-card">
+        <div class="code-bar">
+          <h3>Native RGBA layer prompt rules</h3>
+          <button type="button" class="copy" data-copy-target="src-rgba">Copy</button>
+        </div>
+        <p class="code-note">Core constraints appended to each <code>L2..LN</code> extraction call (never specify green screen).</p>
+        <pre class="code is-wrap"><code id="src-rgba">Extract ONLY [subject / depth plane] from the reference image.
+Output a PNG with a 100% true transparent alpha background (no solid color fill, no white background, no black background, no checkerboard pattern).
+Preserve exact original framing, perspective, lighting, brushwork, and exact pixel coordinates—do not crop, zoom, pan, add borders, or shift any element.
+Remove all other foreground and background elements cleanly.</code></pre>
+      </article>
+
+      <article class="copy-card">
+        <div class="code-bar">
+          <h3>Live scene_config.json (<span id="cfg-label">high · fairy_motes</span>)</h3>
+          <button type="button" class="copy" data-copy-target="src-config">Copy</button>
+        </div>
+        <p class="code-note">Updates automatically as you switch Depth preset and FX controls in the stage above.</p>
+        <pre class="code"><code id="src-config"></code></pre>
+      </article>
+    </div>
+    <p class="sr" id="copy-status" role="status"></p>
+  </section>
+</main>
+
+<script src="shared/site-header.js?v=70" defer></script>
+<script>
+(function () {
+  "use strict";
+
+  var W = 540;
+  var H = 960;
+  var DURATION = 8.0;
+  var FOCAL = 1400.0;
+
+  var PRESETS = {
+    low: {
+      amp_x: 24.0, amp_y: 8.0, dolly_z: 36.0, yaw_deg: -0.9, pitch_deg: 0.35,
+      base_zoom: 1.10, blur: 0.6, sideRy: -16, explodeZ: 45, label: "Low"
+    },
+    medium: {
+      amp_x: 44.0, amp_y: 14.0, dolly_z: 68.0, yaw_deg: -1.55, pitch_deg: 0.55,
+      base_zoom: 1.14, blur: 1.0, sideRy: -24, explodeZ: 76, label: "Medium"
+    },
+    high: {
+      amp_x: 68.0, amp_y: 22.0, dolly_z: 105.0, yaw_deg: -2.2, pitch_deg: 0.75,
+      base_zoom: 1.22, blur: 1.5, sideRy: -32, explodeZ: 105, label: "High"
+    }
+  };
+
+  var LAYERS = [
+    {
+      id: "L1",
+      file: "L1.png",
+      name: "Twilight sky & moonlit sea",
+      role: "Opaque BG · auto-inpainted",
+      z: 2400,
+      hero: false,
+      motion: null,
+      spec: "z 2400 · optical DOF blur"
+    },
+    {
+      id: "L2",
+      file: "L2.png",
+      name: "Headland & lighthouse",
+      role: "Midground cape & beam",
+      z: 1550,
+      hero: false,
+      motion: { alpha_pulse: 0.14, pulse_freq: 2.0 },
+      spec: "z 1550 · lantern pulse"
+    },
+    {
+      id: "L3",
+      file: "L3.png",
+      name: "Sky lanterns & seabirds",
+      role: "Living micro-elements",
+      z: 1180,
+      hero: false,
+      motion: { bob_x: 5.0, bob_x_freq: 1.0, bob_y: 8.0, bob_y_freq: 2.0, alpha_pulse: 0.12, pulse_freq: 3.0 },
+      spec: "z 1180 · bob ±8px · pulse"
+    },
+    {
+      id: "L4",
+      file: "L4.png",
+      name: "Harbour junk & bow lantern",
+      role: "Hero subject",
+      z: 860,
+      hero: true,
+      motion: { bob_y: 5.0, bob_y_freq: 2.0, rot_deg: 0.7, rot_freq: 1.0, rot_pivot: [0.5, 0.78] },
+      spec: "z 860 · bob ±5px · tilt 0.7°"
+    },
+    {
+      id: "L5",
+      file: "L5.png",
+      name: "Pine bough & stone frame",
+      role: "Extreme foreground",
+      z: 560,
+      hero: false,
+      motion: { bob_x: 2.5, bob_x_freq: 1.0, rot_deg: 0.35, rot_freq: 1.0, rot_pivot: [0.1, 0.1] },
+      spec: "z 560 · near framing"
+    }
+  ];
+
+  /* Deterministic PRNG for procedural clouds, stars, and atmospheric FX */
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Paint 5 original layers onto offscreen 540x960 RGBA canvases */
+  function createLayerCanvases() {
+    var buffers = LAYERS.map(function () {
+      var c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      return c;
+    });
+
+    paintL1(buffers[0].getContext("2d"));
+    paintL2(buffers[1].getContext("2d"));
+    paintL3(buffers[2].getContext("2d"));
+    paintL4(buffers[3].getContext("2d"));
+    paintL5(buffers[4].getContext("2d"));
+    return buffers;
+  }
+
+  function paintL1(ctx) {
+    var rng = mulberry32(101);
+    /* Deep twilight sky gradient */
+    var sky = ctx.createLinearGradient(0, 0, 0, 645);
+    sky.addColorStop(0.0, "#09122b");
+    sky.addColorStop(0.28, "#142c58");
+    sky.addColorStop(0.56, "#2c5488");
+    sky.addColorStop(0.78, "#936c77");
+    sky.addColorStop(0.91, "#dc9063");
+    sky.addColorStop(1.0, "#f5cb8c");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 650);
+
+    /* Subtle high-sky background stars */
+    for (var i = 0; i < 65; i++) {
+      var sx = rng() * W;
+      var sy = rng() * 340;
+      var sr = 0.7 + rng() * 1.4;
+      ctx.fillStyle = "rgba(235, 244, 255," + (0.2 + rng() * 0.5).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* Moon glow + crescent */
+    var mx = 368, my = 164;
+    var moonGlow = ctx.createRadialGradient(mx, my, 8, mx, my, 130);
+    moonGlow.addColorStop(0, "rgba(255, 244, 208, 0.88)");
+    moonGlow.addColorStop(0.22, "rgba(250, 224, 175, 0.36)");
+    moonGlow.addColorStop(0.6, "rgba(130, 175, 225, 0.10)");
+    moonGlow.addColorStop(1, "rgba(130, 175, 225, 0)");
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath();
+    ctx.arc(mx, my, 130, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(mx, my, 24, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff5d8";
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.beginPath();
+    ctx.arc(mx + 9, my - 5, 21, 0, Math.PI * 2);
+    ctx.fillStyle = "#16315e";
+    ctx.fill();
+    ctx.restore();
+
+    /* Sweeping painted sky clouds */
+    function drawCloudBand(cx, cy, rx, ry, count, topCol, botCol) {
+      for (var j = 0; j < count; j++) {
+        var t = count === 1 ? 0.5 : j / (count - 1);
+        var px = cx + (t - 0.5) * rx * 1.65;
+        var py = cy + Math.sin(t * Math.PI) * (-ry * 0.45) + (rng() - 0.5) * 18;
+        var rad = ry * (0.65 + Math.sin(t * Math.PI) * 0.55);
+        var g = ctx.createLinearGradient(px, py - rad, px, py + rad);
+        g.addColorStop(0, topCol);
+        g.addColorStop(1, botCol);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    drawCloudBand(130, 245, 160, 42, 8, "rgba(96, 138, 194, 0.46)", "rgba(28, 52, 95, 0.55)");
+    drawCloudBand(410, 295, 150, 38, 7, "rgba(242, 186, 146, 0.42)", "rgba(52, 76, 122, 0.56)");
+    drawCloudBand(175, 435, 190, 46, 9, "rgba(255, 206, 156, 0.65)", "rgba(116, 98, 138, 0.68)");
+    drawCloudBand(395, 470, 170, 40, 8, "rgba(255, 214, 164, 0.62)", "rgba(128, 102, 138, 0.66)");
+
+    /* Warm horizon haze band */
+    var haze = ctx.createLinearGradient(0, 520, 0, 650);
+    haze.addColorStop(0, "rgba(247, 203, 140, 0)");
+    haze.addColorStop(0.75, "rgba(248, 198, 134, 0.42)");
+    haze.addColorStop(1, "rgba(252, 218, 162, 0.68)");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 520, W, 130);
+
+    /* Distant misty mountain range */
+    ctx.fillStyle = "#263a60";
+    ctx.beginPath();
+    ctx.moveTo(0, 642);
+    ctx.lineTo(0, 582);
+    ctx.quadraticCurveTo(85, 536, 168, 578);
+    ctx.quadraticCurveTo(240, 608, 316, 566);
+    ctx.quadraticCurveTo(410, 520, 490, 572);
+    ctx.lineTo(W, 564);
+    ctx.lineTo(W, 642);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#192948";
+    ctx.beginPath();
+    ctx.moveTo(0, 642);
+    ctx.lineTo(0, 604);
+    ctx.quadraticCurveTo(110, 576, 204, 606);
+    ctx.quadraticCurveTo(335, 628, 435, 590);
+    ctx.lineTo(W, 600);
+    ctx.lineTo(W, 642);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Seamless continuous moonlit ocean water down to y = H (inpainted cleanly behind L4/L5) */
+    var sea = ctx.createLinearGradient(0, 636, 0, H);
+    sea.addColorStop(0, "#2b4d6d");
+    sea.addColorStop(0.22, "#1c3858");
+    sea.addColorStop(0.65, "#11253f");
+    sea.addColorStop(1, "#0b182c");
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, 636, W, H - 636);
+
+    /* Sunset / moon reflection ribbon across continuous water */
+    var sunWash = ctx.createRadialGradient(340, 642, 12, 340, 740, 260);
+    sunWash.addColorStop(0, "rgba(255, 212, 146, 0.56)");
+    sunWash.addColorStop(0.45, "rgba(218, 136, 94, 0.22)");
+    sunWash.addColorStop(1, "rgba(218, 136, 94, 0)");
+    ctx.fillStyle = sunWash;
+    ctx.fillRect(0, 636, W, H - 636);
+
+    for (var y = 644; y < H; y += 7) {
+      var progress = (y - 644) / (H - 644);
+      var spread = 45 + progress * 175;
+      var cxWave = 335 + Math.sin(y * 0.14) * 24 + (rng() - 0.5) * 32;
+      var wWave = 18 + rng() * spread * 0.7;
+      var alpha = (0.36 - progress * 0.22) * (0.55 + rng() * 0.45);
+      ctx.fillStyle = rng() > 0.35
+        ? "rgba(255, 216, 152," + alpha.toFixed(3) + ")"
+        : "rgba(130, 178, 224," + (alpha * 0.75).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.roundRect(cxWave - wWave * 0.5, y, wWave, 2.2 + progress * 2.4, 2);
+      ctx.fill();
+    }
+
+    /* Subtle dark deep-water horizontal swells all the way across */
+    for (var k = 0; k < 55; k++) {
+      var wy = 655 + rng() * (H - 660);
+      var wx = rng() * W;
+      var ww = 40 + rng() * 110;
+      ctx.fillStyle = "rgba(7, 15, 30, 0.28)";
+      ctx.fillRect(wx - ww * 0.5, wy, ww, 2);
+    }
+  }
+
+  function paintL2(ctx) {
+    /* Left rocky headland cliff */
+    var leftCliff = ctx.createLinearGradient(0, 505, 195, 675);
+    leftCliff.addColorStop(0, "#1c334a");
+    leftCliff.addColorStop(1, "#0f1e30");
+    ctx.fillStyle = leftCliff;
+    ctx.beginPath();
+    ctx.moveTo(-12, 680);
+    ctx.lineTo(-12, 536);
+    ctx.lineTo(44, 524);
+    ctx.lineTo(106, 514);
+    ctx.lineTo(154, 530);
+    ctx.lineTo(194, 594);
+    ctx.lineTo(234, 646);
+    ctx.lineTo(158, 668);
+    ctx.lineTo(-12, 680);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Warm rim highlight on cliff shelf */
+    ctx.strokeStyle = "rgba(246, 190, 134, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(44, 524);
+    ctx.lineTo(106, 514);
+    ctx.lineTo(154, 530);
+    ctx.lineTo(194, 594);
+    ctx.stroke();
+
+    /* Right distant harbour headland & warm village windows */
+    var rightCliff = ctx.createLinearGradient(340, 560, 550, 665);
+    rightCliff.addColorStop(0, "#192d44");
+    rightCliff.addColorStop(1, "#0e1c2e");
+    ctx.fillStyle = rightCliff;
+    ctx.beginPath();
+    ctx.moveTo(352, 646);
+    ctx.lineTo(418, 608);
+    ctx.lineTo(476, 582);
+    ctx.lineTo(552, 562);
+    ctx.lineTo(552, 664);
+    ctx.lineTo(352, 646);
+    ctx.closePath();
+    ctx.fill();
+
+    var lights = [
+      [428, 622], [442, 616], [462, 614], [478, 602], [494, 606],
+      [508, 592], [522, 598], [454, 628], [488, 620], [516, 612]
+    ];
+    lights.forEach(function (pt, idx) {
+      var lg = ctx.createRadialGradient(pt[0], pt[1], 1, pt[0], pt[1], 9);
+      lg.addColorStop(0, "rgba(255, 224, 148, 0.95)");
+      lg.addColorStop(1, "rgba(255, 166, 78, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = idx % 2 === 0 ? "#ffe59e" : "#ffb968";
+      ctx.fillRect(pt[0] - 1.5, pt[1] - 1.5, 3, 3);
+    });
+
+    /* Coastal lighthouse on left cliff */
+    var lx = 104, baseY = 524, topY = 420;
+    /* Sweeping soft translucent lighthouse beam (true RGBA semi-transparency) */
+    var beam = ctx.createLinearGradient(lx + 4, topY + 10, 420, topY - 48);
+    beam.addColorStop(0, "rgba(255, 236, 174, 0.42)");
+    beam.addColorStop(0.5, "rgba(255, 225, 152, 0.14)");
+    beam.addColorStop(1, "rgba(255, 220, 148, 0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(lx + 4, topY + 7);
+    ctx.lineTo(435, topY - 76);
+    ctx.lineTo(435, topY + 42);
+    ctx.lineTo(lx + 4, topY + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Tower body */
+    var towerG = ctx.createLinearGradient(lx - 13, 0, lx + 13, 0);
+    towerG.addColorStop(0, "#8d9aae");
+    towerG.addColorStop(0.45, "#ece6db");
+    towerG.addColorStop(1, "#f7c79a");
+    ctx.fillStyle = towerG;
+    ctx.beginPath();
+    ctx.moveTo(lx - 13, baseY);
+    ctx.lineTo(lx - 8, topY + 20);
+    ctx.lineTo(lx + 8, topY + 20);
+    ctx.lineTo(lx + 13, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Red stripe & gallery */
+    ctx.fillStyle = "#b84532";
+    ctx.beginPath();
+    ctx.moveTo(lx - 10.5, topY + 62);
+    ctx.lineTo(lx - 9.2, topY + 42);
+    ctx.lineTo(lx + 9.2, topY + 42);
+    ctx.lineTo(lx + 10.5, topY + 62);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#192638";
+    ctx.fillRect(lx - 11, topY + 17, 22, 4);
+
+    /* Glowing lantern glass */
+    var lanG = ctx.createRadialGradient(lx, topY + 11, 2, lx, topY + 11, 26);
+    lanG.addColorStop(0, "rgba(255, 248, 212, 0.96)");
+    lanG.addColorStop(0.35, "rgba(255, 206, 114, 0.45)");
+    lanG.addColorStop(1, "rgba(255, 190, 90, 0)");
+    ctx.fillStyle = lanG;
+    ctx.beginPath();
+    ctx.arc(lx, topY + 11, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff4cb";
+    ctx.fillRect(lx - 6, topY + 5, 12, 12);
+
+    /* Dome cap */
+    ctx.fillStyle = "#a83828";
+    ctx.beginPath();
+    ctx.moveTo(lx - 9, topY + 5);
+    ctx.quadraticCurveTo(lx, topY - 8, lx + 9, topY + 5);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Soft coastal mist along waterlines */
+    var mist = ctx.createLinearGradient(0, 622, 0, 668);
+    mist.addColorStop(0, "rgba(182, 206, 232, 0)");
+    mist.addColorStop(0.5, "rgba(182, 206, 232, 0.16)");
+    mist.addColorStop(1, "rgba(182, 206, 232, 0)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 622, 240, 46);
+    ctx.fillRect(345, 616, 195, 46);
+  }
+
+  function paintL3(ctx) {
+    /* 6 luminous paper sky lanterns with soft RGBA halos */
+    var lanterns = [
+      { x: 162, y: 205, s: 1.0 },
+      { x: 248, y: 152, s: 0.72 },
+      { x: 432, y: 246, s: 0.92 },
+      { x: 118, y: 318, s: 0.84 },
+      { x: 312, y: 288, s: 1.08 },
+      { x: 472, y: 344, s: 0.68 }
+    ];
+    lanterns.forEach(function (l) {
+      var haloR = 34 * l.s;
+      var halo = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, haloR);
+      halo.addColorStop(0, "rgba(255, 222, 146, 0.68)");
+      halo.addColorStop(0.45, "rgba(246, 146, 74, 0.24)");
+      halo.addColorStop(1, "rgba(246, 146, 74, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(l.x, l.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      var w = 14 * l.s, h = 19 * l.s;
+      var body = ctx.createLinearGradient(l.x, l.y - h * 0.5, l.x, l.y + h * 0.5);
+      body.addColorStop(0, "#eb7a3c");
+      body.addColorStop(0.65, "#ffc268");
+      body.addColorStop(1, "#fff1c0");
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(l.x - w * 0.45, l.y - h * 0.48);
+      ctx.quadraticCurveTo(l.x, l.y - h * 0.6, l.x + w * 0.45, l.y - h * 0.48);
+      ctx.lineTo(l.x + w * 0.34, l.y + h * 0.48);
+      ctx.lineTo(l.x - w * 0.34, l.y + h * 0.48);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#fffbe4";
+      ctx.beginPath();
+      ctx.arc(l.x, l.y + h * 0.36, 2.2 * l.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    /* 5 banking seabirds */
+    var birds = [
+      { x: 205, y: 344, s: 1.0, tilt: -0.18 },
+      { x: 248, y: 374, s: 0.78, tilt: 0.12 },
+      { x: 388, y: 392, s: 0.92, tilt: -0.14 },
+      { x: 146, y: 404, s: 0.68, tilt: 0.16 },
+      { x: 344, y: 332, s: 0.65, tilt: -0.08 }
+    ];
+    birds.forEach(function (b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.tilt);
+      ctx.scale(b.s, b.s);
+      ctx.strokeStyle = "#f2e5d2";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-18, 4);
+      ctx.quadraticCurveTo(-8, -9, 0, 1);
+      ctx.quadraticCurveTo(9, -10, 19, 3);
+      ctx.stroke();
+      ctx.strokeStyle = "#24395a";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-17, 5);
+      ctx.quadraticCurveTo(-8, -7, 0, 2);
+      ctx.quadraticCurveTo(9, -8, 18, 4);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function paintL4(ctx) {
+    /* Soft water ripple & spray mist at the hero hull waterline */
+    var wake = ctx.createRadialGradient(272, 772, 16, 272, 776, 132);
+    wake.addColorStop(0, "rgba(235, 245, 255, 0.34)");
+    wake.addColorStop(0.55, "rgba(130, 180, 224, 0.14)");
+    wake.addColorStop(1, "rgba(130, 180, 224, 0)");
+    ctx.fillStyle = wake;
+    ctx.beginPath();
+    ctx.ellipse(272, 776, 134, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* Main & fore wooden masts + rigging */
+    ctx.strokeStyle = "#2b1c18";
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(266, 744);
+    ctx.lineTo(276, 464);
+    ctx.moveTo(192, 742);
+    ctx.lineTo(198, 540);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(42, 32, 34, 0.72)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(276, 468);
+    ctx.lineTo(118, 720);
+    ctx.moveTo(276, 468);
+    ctx.lineTo(392, 740);
+    ctx.moveTo(198, 544);
+    ctx.lineTo(118, 720);
+    ctx.stroke();
+
+    /* Fore battened junk sail */
+    var foreGrad = ctx.createLinearGradient(162, 548, 232, 718);
+    foreGrad.addColorStop(0, "#d49862");
+    foreGrad.addColorStop(0.55, "#b06e48");
+    foreGrad.addColorStop(1, "#6c3f34");
+    ctx.fillStyle = foreGrad;
+    ctx.beginPath();
+    ctx.moveTo(164, 566);
+    ctx.quadraticCurveTo(205, 550, 232, 558);
+    ctx.quadraticCurveTo(240, 640, 228, 718);
+    ctx.lineTo(158, 704);
+    ctx.quadraticCurveTo(168, 634, 164, 566);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(52, 28, 22, 0.55)";
+    ctx.lineWidth = 1.6;
+    [594, 626, 658, 688].forEach(function (by) {
+      ctx.beginPath();
+      ctx.moveTo(162, by);
+      ctx.quadraticCurveTo(198, by - 4, 231, by + 4);
+      ctx.stroke();
+    });
+
+    /* Main battened junk sail */
+    var mainGrad = ctx.createLinearGradient(246, 476, 356, 718);
+    mainGrad.addColorStop(0, "#f2c68b");
+    mainGrad.addColorStop(0.45, "#cf8b58");
+    mainGrad.addColorStop(1, "#7b483a");
+    ctx.fillStyle = mainGrad;
+    ctx.beginPath();
+    ctx.moveTo(246, 492);
+    ctx.quadraticCurveTo(304, 472, 344, 488);
+    ctx.quadraticCurveTo(366, 592, 346, 716);
+    ctx.lineTo(242, 706);
+    ctx.quadraticCurveTo(256, 594, 246, 492);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(62, 33, 24, 0.58)";
+    ctx.lineWidth = 1.8;
+    [526, 562, 598, 634, 670].forEach(function (by) {
+      ctx.beginPath();
+      ctx.moveTo(248, by);
+      ctx.quadraticCurveTo(302, by - 6, 352, by + 5);
+      ctx.stroke();
+    });
+
+    /* Warm bow lantern bounce on lower left of main sail */
+    var sailBounce = ctx.createRadialGradient(142, 710, 4, 178, 682, 92);
+    sailBounce.addColorStop(0, "rgba(255, 206, 118, 0.36)");
+    sailBounce.addColorStop(1, "rgba(255, 190, 96, 0)");
+    ctx.fillStyle = sailBounce;
+    ctx.beginPath();
+    ctx.arc(178, 682, 92, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* Wooden hull & stern cabin */
+    var hullGrad = ctx.createLinearGradient(125, 725, 405, 785);
+    hullGrad.addColorStop(0, "#5c3422");
+    hullGrad.addColorStop(0.55, "#422419");
+    hullGrad.addColorStop(1, "#261514");
+    ctx.fillStyle = hullGrad;
+    ctx.beginPath();
+    ctx.moveTo(116, 720);
+    ctx.quadraticCurveTo(244, 742, 396, 724);
+    ctx.lineTo(384, 770);
+    ctx.quadraticCurveTo(254, 786, 148, 768);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Warm deck trim stripe */
+    ctx.strokeStyle = "#cf8b57";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(126, 732);
+    ctx.quadraticCurveTo(246, 750, 390, 734);
+    ctx.stroke();
+
+    /* Stern cabin + traveler silhouette */
+    ctx.fillStyle = "#341e18";
+    ctx.beginPath();
+    ctx.roundRect(306, 704, 66, 26, 4);
+    ctx.fill();
+    ctx.fillStyle = "#ffc76c";
+    ctx.fillRect(322, 712, 10, 8);
+    ctx.fillRect(340, 712, 10, 8);
+
+    /* Traveler standing at helm looking forward */
+    ctx.fillStyle = "#191216";
+    ctx.beginPath();
+    ctx.arc(286, 692, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(278, 700);
+    ctx.lineTo(294, 700);
+    ctx.lineTo(298, 736);
+    ctx.lineTo(276, 736);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Glowing bow lantern hanging over bowsprit */
+    ctx.strokeStyle = "#2d1a14";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(132, 724);
+    ctx.lineTo(106, 706);
+    ctx.lineTo(106, 720);
+    ctx.stroke();
+
+    var bowGlow = ctx.createRadialGradient(106, 728, 3, 106, 728, 42);
+    bowGlow.addColorStop(0, "rgba(255, 245, 200, 0.96)");
+    bowGlow.addColorStop(0.32, "rgba(255, 194, 96, 0.56)");
+    bowGlow.addColorStop(1, "rgba(255, 166, 68, 0)");
+    ctx.fillStyle = bowGlow;
+    ctx.beginPath();
+    ctx.arc(106, 728, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff5cc";
+    ctx.beginPath();
+    ctx.roundRect(100, 721, 12, 15, 3);
+    ctx.fill();
+
+    /* Water foam rim hugging hull bottom */
+    ctx.strokeStyle = "rgba(232, 244, 255, 0.58)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(146, 770);
+    ctx.quadraticCurveTo(256, 788, 388, 772);
+    ctx.stroke();
+  }
+
+  function paintL5(ctx) {
+    /* Upper-left overhanging gnarled coastal pine branch (extends past edge for parallax margin) */
+    ctx.fillStyle = "#0e1722";
+    ctx.beginPath();
+    ctx.moveTo(-25, -20);
+    ctx.lineTo(92, -20);
+    ctx.quadraticCurveTo(104, 48, 166, 98);
+    ctx.quadraticCurveTo(192, 118, 224, 146);
+    ctx.lineTo(212, 156);
+    ctx.quadraticCurveTo(152, 116, 102, 74);
+    ctx.quadraticCurveTo(46, 84, -25, 96);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Pine needle clusters */
+    var clusters = [
+      [36, 48, 36], [96, 62, 42], [156, 96, 44], [202, 140, 34],
+      [62, 118, 32], [18, 142, 28], [134, 34, 30]
+    ];
+    clusters.forEach(function (c) {
+      var cx = c[0], cy = c[1], r = c[2];
+      for (var a = 0; a < 18; a++) {
+        var ang = (a / 18) * Math.PI * 2;
+        ctx.strokeStyle = a % 3 === 0 ? "#1b333d" : "#0b1620";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r * 0.85);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#0d1a26";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    /* Warm rim-lit blossoms on foreground pine */
+    var blossoms = [
+      [88, 66, 8], [148, 92, 9], [168, 106, 7], [204, 136, 8],
+      [68, 112, 7], [122, 44, 6], [186, 122, 6]
+    ];
+    blossoms.forEach(function (fl) {
+      var fg = ctx.createRadialGradient(fl[0], fl[1], 1, fl[0], fl[1], fl[2] * 2.1);
+      fg.addColorStop(0, "rgba(255, 212, 186, 0.72)");
+      fg.addColorStop(1, "rgba(240, 146, 126, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(fl[0], fl[1], fl[2] * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#f2b09a";
+      ctx.beginPath();
+      ctx.arc(fl[0], fl[1], fl[2] * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffe5d6";
+      ctx.beginPath();
+      ctx.arc(fl[0] - 1.5, fl[1] - 1.5, fl[2] * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    /* Lower-right foreground stone bluff, reeds, and timber lantern post */
+    var rockG = ctx.createLinearGradient(350, 790, 560, 980);
+    rockG.addColorStop(0, "#121f2d");
+    rockG.addColorStop(1, "#070c14");
+    ctx.fillStyle = rockG;
+    ctx.beginPath();
+    ctx.moveTo(334, H + 25);
+    ctx.lineTo(368, 888);
+    ctx.lineTo(426, 846);
+    ctx.lineTo(482, 834);
+    ctx.lineTo(W + 25, 796);
+    ctx.lineTo(W + 25, H + 25);
+    ctx.closePath();
+    ctx.fill();
+
+    /* Timber lantern post & hanging warm foreground lantern */
+    ctx.strokeStyle = "#171112";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(498, 868);
+    ctx.lineTo(498, 742);
+    ctx.lineTo(454, 742);
+    ctx.lineTo(454, 760);
+    ctx.stroke();
+
+    var postGlow = ctx.createRadialGradient(454, 774, 3, 454, 774, 58);
+    postGlow.addColorStop(0, "rgba(255, 240, 186, 0.94)");
+    postGlow.addColorStop(0.38, "rgba(255, 174, 84, 0.42)");
+    postGlow.addColorStop(1, "rgba(255, 150, 62, 0)");
+    ctx.fillStyle = postGlow;
+    ctx.beginPath();
+    ctx.arc(454, 774, 58, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1a1314";
+    ctx.fillRect(444, 760, 20, 4);
+    ctx.fillStyle = "#ffebb4";
+    ctx.beginPath();
+    ctx.roundRect(446, 764, 16, 20, 4);
+    ctx.fill();
+    ctx.fillStyle = "#1a1314";
+    ctx.fillRect(445, 784, 18, 4);
+
+    /* Slender harbour reed silhouettes */
+    ctx.strokeStyle = "#0b141e";
+    ctx.lineWidth = 2.4;
+    [
+      [392, 876, 368, 794], [402, 872, 388, 780],
+      [414, 866, 412, 804], [430, 858, 422, 792]
+    ].forEach(function (r) {
+      ctx.beginPath();
+      ctx.moveTo(r[0], r[1]);
+      ctx.quadraticCurveTo((r[0] + r[2]) * 0.5 - 6, (r[1] + r[3]) * 0.5, r[2], r[3]);
+      ctx.stroke();
+    });
+  }
+
+  /* Measure true RGBA stats matching verify_layers.py */
+  function auditLayers(buffers) {
+    var metrics = [];
+    for (var i = 0; i < buffers.length; i++) {
+      var ctx = buffers[i].getContext("2d");
+      var data = ctx.getImageData(0, 0, W, H).data;
+      var total = W * H;
+      var zero = 0;
+      var semi = 0;
+      for (var p = 3; p < data.length; p += 4) {
+        var a = data[p];
+        if (a === 0) zero++;
+        else if (a < 255) semi++;
+      }
+      var alpha0Pct = (zero / total) * 100;
+      var semiPct = (semi / total) * 100;
+      var isRgba = i > 0;
+      var pass = i === 0 ? alpha0Pct === 0 : alpha0Pct >= 1.0;
+      metrics.push({
+        mode: isRgba ? "RGBA" : "RGB",
+        alpha0Pct: alpha0Pct.toFixed(1),
+        semiPct: semiPct.toFixed(1),
+        pass: pass
+      });
+    }
+    return metrics;
+  }
+
+  /* 3D Homography matching render_25d_parallax.py */
+  function computePlaneCssTransform(w, h, f, zPlane, camPos, yawRad, pitchRad, baseZoom, extraOffset, extraRotDeg, rotPivot) {
+    var cx = w * 0.5;
+    var cy = h * 0.5;
+    var px = rotPivot ? rotPivot[0] * w : cx;
+    var py = rotPivot ? rotPivot[1] * h : cy;
+    var ox = extraOffset[0];
+    var oy = extraOffset[1];
+    var ang = (extraRotDeg * Math.PI) / 180;
+    var ca = Math.cos(ang);
+    var sa = Math.sin(ang);
+
+    var cyaw = Math.cos(yawRad), syaw = Math.sin(yawRad);
+    var cpitch = Math.cos(pitchRad), spitch = Math.sin(pitchRad);
+
+    /* R = Rx @ Ry; row-vector p_cam = (world - camPos) @ R */
+    var r00 = cyaw, r01 = 0, r02 = syaw;
+    var r10 = spitch * syaw, r11 = cpitch, r12 = -spitch * cyaw;
+    var r20 = -cpitch * syaw, r21 = spitch, r22 = cpitch * cyaw;
+
+    var s = zPlane / f;
+    var fEff = f * baseZoom;
+    var corners = [[0, 0], [w, 0], [w, h], [0, h]];
+    var dst = new Array(4);
+
+    for (var i = 0; i < 4; i++) {
+      var u = corners[i][0];
+      var v = corners[i][1];
+      var du = u - px;
+      var dv = v - py;
+      var ru = px + (du * ca - dv * sa) + ox;
+      var rv = py + (du * sa + dv * ca) + oy;
+
+      var dx = (ru - cx) * s - camPos[0];
+      var dy = (rv - cy) * s - camPos[1];
+      var dz = zPlane - camPos[2];
+
+      var Xc = dx * r00 + dy * r10 + dz * r20;
+      var Yc = dx * r01 + dy * r11 + dz * r21;
+      var Zc = Math.max(dx * r02 + dy * r12 + dz * r22, 10.0);
+
+      dst[i] = [cx + fEff * (Xc / Zc), cy + fEff * (Yc / Zc)];
+    }
+
+    var x0 = dst[0][0], y0 = dst[0][1];
+    var x1 = dst[1][0], y1 = dst[1][1];
+    var x2 = dst[2][0], y2 = dst[2][1];
+    var x3 = dst[3][0], y3 = dst[3][1];
+
+    var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
+    var dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+    var det = dx1 * dy2 - dx2 * dy1;
+    if (Math.abs(det) < 1e-9) return "none";
+
+    var g = (sx * dy2 - dx2 * sy) / det;
+    var hp = (dx1 * sy - sx * dy1) / det;
+    var a = x1 - x0 + g * x1;
+    var b = x3 - x0 + hp * x3;
+    var c = x0;
+    var dm = y1 - y0 + g * y1;
+    var e = y3 - y0 + hp * y3;
+    var fm = y0;
+
+    var h00 = a / w, h01 = b / h, h02 = c;
+    var h10 = dm / w, h11 = e / h, h12 = fm;
+    var h20 = g / w, h21 = hp / h;
+
+    return "matrix3d(" +
+      h00.toFixed(6) + "," + h10.toFixed(6) + ",0," + h20.toFixed(7) + "," +
+      h01.toFixed(6) + "," + h11.toFixed(6) + ",0," + h21.toFixed(7) + "," +
+      "0,0,1,0," +
+      h02.toFixed(3) + "," + h12.toFixed(3) + ",0,1)";
+  }
+
+  /* Atmospheric FX particles matching render_25d_parallax.py */
+  function buildParticles(type) {
+    var rng = mulberry32(42);
+    var items = [];
+    var count = type === "rain" ? 95 : type === "stars" ? 36 : 28;
+    if (type === "none") return items;
+    if (type === "rain") {
+      for (var i = 0; i < count; i++) {
+        var depth = 0.45 + rng() * 1.15;
+        var speeds = [3, 4, 5, 6];
+        items.push({
+          x0: rng() * W,
+          y0: rng() * H,
+          depth: depth,
+          speedY: speeds[Math.floor(rng() * 4)] * H * 0.45,
+          len: (22 + rng() * 34) * depth,
+          slant: -0.14,
+          bright: (0.22 + rng() * 0.33) * Math.min(depth, 1.15),
+          thick: depth < 1.15 ? 1 : 2
+        });
+      }
+      return items;
+    }
+    for (var j = 0; j < count; j++) {
+      var sp = type === "stars" ? 0 : (rng() > 0.5 ? 2 : 1) * H * 0.11;
+      items.push({
+        x0: (0.05 + rng() * 0.9) * W,
+        y0: (0.04 + rng() * 0.9) * H,
+        depth: 0.45 + rng() * 1.1,
+        speedY: sp,
+        swayAmp: 12 + rng() * 20,
+        swayPhase: rng() * Math.PI * 2,
+        radius: 1.8 + rng() * 3.0,
+        bright: 0.42 + rng() * 0.53,
+        twPhase: rng() * Math.PI * 2,
+        twFreq: 1 + Math.floor(rng() * 3),
+        alt: rng() > 0.5
+      });
+    }
+    return items;
+  }
+
+  function modPos(val, max) {
+    var r = val % max;
+    return r < 0 ? r + max : r;
+  }
+
+  function renderFxAndVignette(ctx, fxType, particles, tSec, theta, camX, camY) {
+    ctx.clearRect(0, 0, W, H);
+    if (fxType !== "none" && particles.length) {
+      if (fxType === "rain") {
+        ctx.save();
+        ctx.lineCap = "round";
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          var sy = modPos(p.y0 + p.speedY * tSec - camY * p.depth, H);
+          var sx = modPos(p.x0 + sy * p.slant - camX * p.depth, W);
+          ctx.strokeStyle = "rgba(184, 214, 245," + p.bright.toFixed(3) + ")";
+          ctx.lineWidth = p.thick;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + p.len * p.slant, sy + p.len);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (var j = 0; j < particles.length; j++) {
+          var m = particles[j];
+          var px = modPos(m.x0 + m.swayAmp * Math.sin(theta + m.swayPhase) - camX * m.depth, W);
+          var py = modPos(m.y0 - m.speedY * tSec - camY * m.depth, H);
+          var tw = 0.4 + 0.6 * Math.sin(m.twFreq * theta + m.twPhase);
+          var edge = m.speedY === 0 ? 1 : Math.max(0, Math.min(py / 110, (H - py) / 110, 1));
+          var alpha = Math.min(1, m.bright * tw * edge * 0.85);
+          var rgb;
+          if (fxType === "embers") {
+            rgb = "255, 188, 86";
+          } else if (fxType === "fairy_motes") {
+            rgb = m.alt ? "115, 217, 255" : "255, 235, 132";
+          } else {
+            rgb = m.alt ? "255, 230, 122" : "198, 240, 255";
+          }
+          var gr = ctx.createRadialGradient(px, py, 0, px, py, m.radius * 3.4);
+          gr.addColorStop(0, "rgba(" + rgb + "," + alpha.toFixed(3) + ")");
+          gr.addColorStop(0.35, "rgba(" + rgb + "," + (alpha * 0.45).toFixed(3) + ")");
+          gr.addColorStop(1, "rgba(" + rgb + ",0)");
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(px, py, m.radius * 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    /* Soft corner vignette matching create_vignette */
+    var vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.36, W * 0.5, H * 0.5, H * 0.62);
+    vig.addColorStop(0, "rgba(6, 10, 18, 0)");
+    vig.addColorStop(1, "rgba(6, 10, 18, 0.34)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  /* Application state */
+  var buffers = createLayerCanvases();
+  var metrics = auditLayers(buffers);
+
+  var q = location.search || "";
+  function getParam(key) {
+    var m = q.match(new RegExp("(?:^|[?&])" + key + "=([^&]+)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  var initialReduced = document.documentElement.getAttribute("data-motion") === "reduce";
+  var state = {
+    view: (function () {
+      var v = getParam("view");
+      return (v === "live" || v === "explode" || v === "qa") ? v : "live";
+    })(),
+    depth: (function () {
+      var d = getParam("depth");
+      return (d === "low" || d === "medium" || d === "high") ? d : "high";
+    })(),
+    fx: (function () {
+      var f = getParam("fx");
+      return (f === "fairy_motes" || f === "embers" || f === "stars" || f === "rain" || f === "none") ? f : "fairy_motes";
+    })(),
+    playing: !initialReduced,
+    tSec: initialReduced ? 1.6 : 0.0,
+    focusedLayer: 3,
+    hiddenLayers: [false, false, false, false, false],
+    dragX: 0,
+    dragY: 0,
+    orbitRyOffset: 0,
+    orbitRxOffset: 6
+  };
+
+  var fxParticles = buildParticles(state.fx);
+
+  /* Populate layer canvases across Live 2.5D and 3D Explode */
+  for (var li = 0; li < LAYERS.length; li++) {
+    var liveCanvas = document.getElementById("live-c" + li);
+    var expCanvas = document.getElementById("exp-c" + li);
+    liveCanvas.getContext("2d").drawImage(buffers[li], 0, 0);
+    expCanvas.getContext("2d").drawImage(buffers[li], 0, 0);
+  }
+
+  /* Build Inspector Layer Rows */
+  var layerListEl = document.getElementById("layer-list");
+  var legendEl = document.getElementById("explode-legend");
+  var layerRows = [];
+  var layerVisBtns = [];
+  var legendBtns = [];
+
+  LAYERS.forEach(function (layer, idx) {
+    var row = document.createElement("div");
+    row.className = "layer-row" + (layer.hero ? " is-hero" : "") + (idx === state.focusedLayer ? " is-selected" : "");
+
+    var pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "layer-pick";
+    pick.setAttribute("aria-pressed", idx === state.focusedLayer ? "true" : "false");
+    pick.innerHTML =
+      '<span class="layer-tag">' + layer.id + '</span>' +
+      '<span class="layer-meta">' +
+        '<span class="layer-name">' + layer.name + (layer.hero ? " (Hero)" : "") + '</span>' +
+        '<span class="layer-spec">' + layer.spec + '</span>' +
+      '</span>';
+    pick.addEventListener("click", function () {
+      setFocusedLayer(idx);
+    });
+
+    var vis = document.createElement("button");
+    vis.type = "button";
+    vis.className = "layer-vis";
+    vis.textContent = "Shown";
+    vis.setAttribute("aria-pressed", "true");
+    vis.setAttribute("aria-label", "Toggle " + layer.id + " visibility");
+    vis.addEventListener("click", function () {
+      state.hiddenLayers[idx] = !state.hiddenLayers[idx];
+      syncLayerVisibility();
+      syncResetButton();
+    });
+
+    row.appendChild(pick);
+    row.appendChild(vis);
+    layerListEl.appendChild(row);
+    layerRows.push(row);
+    layerVisBtns.push(vis);
+
+    /* Legend item in 3D Explode */
+    var lbtn = document.createElement("button");
+    lbtn.type = "button";
+    lbtn.className = "legend-btn";
+    lbtn.setAttribute("aria-pressed", idx === state.focusedLayer ? "true" : "false");
+    lbtn.innerHTML =
+      '<span class="legend-id">' + layer.id + '</span>' +
+      '<span class="legend-copy">' +
+        '<span class="legend-name">' + layer.name + (layer.hero ? " (Hero)" : "") + '</span>' +
+        '<span class="legend-z">' + layer.role + ' · z ' + layer.z + '</span>' +
+      '</span>';
+    lbtn.addEventListener("click", function () {
+      setFocusedLayer(idx);
+    });
+    legendEl.appendChild(lbtn);
+    legendBtns.push(lbtn);
+  });
+
+  /* Build RGBA QA Contact Sheet (6 cards: L1..L5 + Re-Composited) */
+  var qaGridEl = document.getElementById("qa-grid");
+  var qaSummaryEl = document.getElementById("qa-summary");
+  var qaAllOk = metrics.every(function (m) { return m.pass; });
+  qaSummaryEl.textContent = W + "×" + H + " · L2–L5 genuine RGBA · " + (qaAllOk ? "QA PASS" : "CHECK ALPHA");
+
+  function drawCheckerboard(ctx, w, h, cell) {
+    for (var y = 0; y < h; y += cell) {
+      for (var x = 0; x < w; x += cell) {
+        ctx.fillStyle = ((x / cell + y / cell) % 2 === 0) ? "#141824" : "#222838";
+        ctx.fillRect(x, y, cell, cell);
+      }
+    }
+  }
+
+  LAYERS.forEach(function (layer, idx) {
+    var m = metrics[idx];
+    var card = document.createElement("div");
+    card.className = "qa-card";
+    var lbl = document.createElement("span");
+    lbl.className = "qa-card-label";
+    lbl.textContent = layer.id + " (" + m.mode + ")";
+
+    var frame = document.createElement("div");
+    frame.className = "qa-frame";
+    var c = document.createElement("canvas");
+    c.width = 270;
+    c.height = 480;
+    var cctx = c.getContext("2d");
+    if (idx > 0) drawCheckerboard(cctx, 270, 480, 10);
+    cctx.drawImage(buffers[idx], 0, 0, 270, 480);
+    frame.appendChild(c);
+
+    var stats = document.createElement("span");
+    stats.className = "qa-stats";
+    stats.textContent = idx === 0
+      ? "alpha0 " + m.alpha0Pct + "% · z " + layer.z
+      : "alpha0 " + m.alpha0Pct + "% · soft " + m.semiPct + "%";
+
+    card.appendChild(lbl);
+    card.appendChild(frame);
+    card.appendChild(stats);
+    qaGridEl.appendChild(card);
+  });
+
+  /* Re-Composited card */
+  (function buildCompositeCard() {
+    var card = document.createElement("div");
+    card.className = "qa-card is-comp";
+    var lbl = document.createElement("span");
+    lbl.className = "qa-card-label";
+    lbl.textContent = "Re-Composited";
+
+    var frame = document.createElement("div");
+    frame.className = "qa-frame";
+    var c = document.createElement("canvas");
+    c.width = 270;
+    c.height = 480;
+    var cctx = c.getContext("2d");
+    for (var i = 0; i < buffers.length; i++) {
+      cctx.drawImage(buffers[i], 0, 0, 270, 480);
+    }
+    frame.appendChild(c);
+
+    var stats = document.createElement("span");
+    stats.className = "qa-stats";
+    stats.textContent = "5 planes · 0 halo";
+
+    card.appendChild(lbl);
+    card.appendChild(frame);
+    card.appendChild(stats);
+    qaGridEl.appendChild(card);
+  })();
+
+  /* DOM refs */
+  var viewportEl = document.getElementById("viewport");
+  var liveLayerEls = Array.prototype.slice.call(viewportEl.querySelectorAll(".layer-el"));
+  var fxCanvasEl = document.getElementById("fx-canvas");
+  var fxCtx = fxCanvasEl.getContext("2d");
+  var fpsBadgeEl = document.getElementById("fps-badge");
+
+  var telX = document.getElementById("tel-x");
+  var telY = document.getElementById("tel-y");
+  var telZ = document.getElementById("tel-z");
+  var telYaw = document.getElementById("tel-yaw");
+  var telZoom = document.getElementById("tel-zoom");
+  var telT = document.getElementById("tel-t");
+
+  var panelLive = document.getElementById("panel-live");
+  var panelExplode = document.getElementById("panel-explode");
+  var panelQa = document.getElementById("panel-qa");
+  var explodeStageEl = document.getElementById("explode-stage");
+  var explodeStackEl = document.getElementById("explode-stack");
+  var explodePlateEls = Array.prototype.slice.call(explodeStackEl.querySelectorAll(".explode-plate"));
+  var explodeSpecEl = document.getElementById("explode-spec");
+
+  var btnPlay = document.getElementById("btn-play");
+  var btnReset = document.getElementById("btn-reset");
+  var stageStatus = document.getElementById("stage-status");
+  var srcConfigEl = document.getElementById("src-config");
+  var cfgLabelEl = document.getElementById("cfg-label");
+
+  var viewportW = 304;
+  var viewportH = 540;
+
+  function measureViewport() {
+    var rect = viewportEl.getBoundingClientRect();
+    if (rect.width > 40 && rect.height > 40) {
+      viewportW = rect.width;
+      viewportH = rect.height;
+    }
+  }
+
+  function setFocusedLayer(idx) {
+    state.focusedLayer = idx;
+    layerRows.forEach(function (row, i) {
+      var on = i === idx;
+      row.classList.toggle("is-selected", on);
+      row.querySelector(".layer-pick").setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    legendBtns.forEach(function (btn, i) {
+      btn.setAttribute("aria-pressed", i === idx ? "true" : "false");
+    });
+    explodePlateEls.forEach(function (el, i) {
+      el.classList.toggle("is-focused", i === idx);
+      el.classList.toggle("is-dimmed", i !== idx);
+    });
+    if (state.view === "explode") syncExplodeTransforms();
+  }
+
+  function syncLayerVisibility() {
+    LAYERS.forEach(function (layer, i) {
+      var hidden = state.hiddenLayers[i];
+      liveLayerEls[i].setAttribute("data-hidden", hidden ? "true" : "false");
+      layerRows[i].classList.toggle("is-hidden-layer", hidden);
+      layerVisBtns[i].setAttribute("aria-pressed", hidden ? "false" : "true");
+      layerVisBtns[i].textContent = hidden ? "Hidden" : "Shown";
+    });
+  }
+
+  function syncResetButton() {
+    var dirty = state.hiddenLayers.some(Boolean)
+      || Math.abs(state.dragX) > 0.5
+      || Math.abs(state.dragY) > 0.5
+      || Math.abs(state.orbitRyOffset) > 0.5
+      || Math.abs(state.orbitRxOffset - 6) > 0.5;
+    btnReset.disabled = !dirty;
+  }
+
+  function syncExplodeTransforms() {
+    var p = PRESETS[state.depth];
+    var spread = p.explodeZ;
+    var count = explodePlateEls.length;
+    var ry = p.sideRy + state.orbitRyOffset;
+    var rx = state.orbitRxOffset;
+    explodeStackEl.style.transform = "rotateY(" + ry.toFixed(1) + "deg) rotateX(" + rx.toFixed(1) + "deg)";
+    for (var i = 0; i < count; i++) {
+      var frac = (i / (count - 1)) * 2 - 1; /* -1 .. +1 */
+      var zOff = frac * spread;
+      var lift = i === state.focusedLayer ? " translateY(-6px)" : "";
+      explodePlateEls[i].style.transform = "translateZ(" + zOff.toFixed(1) + "px)" + lift;
+    }
+    explodeSpecEl.textContent = "Side tilt " + p.sideRy + "° · ±" + spread + "px Z-spread. Drag to orbit 3D stack; click a layer to focus.";
+  }
+
+  function updateConfigSnippet() {
+    var p = PRESETS[state.depth];
+    cfgLabelEl.textContent = state.depth + " · " + state.fx;
+    var obj = {
+      width: 1080,
+      height: 1920,
+      fps: 60,
+      duration: 8.0,
+      depth_intensity: state.depth,
+      focal_length: 1400.0,
+      base_zoom: p.base_zoom,
+      vignette: 0.16,
+      output_name: "parallax_25d_60fps.mp4",
+      camera: {
+        amp_x: p.amp_x,
+        amp_y: p.amp_y,
+        dolly_z: p.dolly_z,
+        yaw_deg: p.yaw_deg,
+        pitch_deg: p.pitch_deg
+      },
+      fx: {
+        type: state.fx,
+        count: state.fx === "none" ? 0 : (state.fx === "rain" ? 95 : 28),
+        seed: 42
+      },
+      layers: [
+        { file: "L1.png", z: 2400, blur_sigma: p.blur },
+        { file: "L2.png", z: 1550, motion: { alpha_pulse: 0.14 } },
+        { file: "L3.png", z: 1180, motion: { bob_x: 5.0, bob_y: 8.0, alpha_pulse: 0.12 } },
+        { file: "L4.png", z: 860, motion: { bob_y: 5.0, rot_deg: 0.7, rot_pivot: [0.5, 0.78] } },
+        { file: "L5.png", z: 560 }
+      ]
+    };
+    srcConfigEl.textContent = JSON.stringify(obj, null, 2);
+  }
+
+  function updateControlsUI() {
+    document.querySelectorAll("[data-view]").forEach(function (btn) {
+      btn.setAttribute("aria-checked", btn.getAttribute("data-view") === state.view ? "true" : "false");
+    });
+    document.querySelectorAll("[data-depth]").forEach(function (btn) {
+      btn.setAttribute("aria-checked", btn.getAttribute("data-depth") === state.depth ? "true" : "false");
+    });
+    document.querySelectorAll("[data-fx]").forEach(function (btn) {
+      btn.setAttribute("aria-checked", btn.getAttribute("data-fx") === state.fx ? "true" : "false");
+    });
+    document.querySelectorAll("[data-apply-depth]").forEach(function (btn) {
+      var active = btn.getAttribute("data-apply-depth") === state.depth;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.textContent = active ? "Active" : ("Use " + btn.getAttribute("data-apply-depth"));
+      var tr = btn.closest("tr");
+      if (tr) tr.classList.toggle("is-active-row", active);
+    });
+
+    panelLive.hidden = state.view !== "live";
+    panelExplode.hidden = state.view !== "explode";
+    panelQa.hidden = state.view !== "qa";
+
+    var reduce = document.documentElement.getAttribute("data-motion") === "reduce";
+    btnPlay.hidden = state.view !== "live";
+    btnReset.hidden = state.view === "qa";
+    btnPlay.setAttribute("aria-pressed", state.playing ? "true" : "false");
+    btnPlay.textContent = state.playing ? "Pause" : "Play";
+
+    var p = PRESETS[state.depth];
+    fpsBadgeEl.textContent = (reduce || !state.playing ? "Still · " : "60fps · ") + "F 1400 · " + p.label;
+
+    if (state.view === "live") {
+      requestAnimationFrame(function () {
+        measureViewport();
+        renderLiveFrame();
+      });
+    } else if (state.view === "explode") {
+      syncExplodeTransforms();
+    }
+    updateConfigSnippet();
+  }
+
+  function renderLiveFrame() {
+    var p = PRESETS[state.depth];
+    var tNorm = (state.tSec % DURATION) / DURATION;
+    var theta = 2.0 * Math.PI * tNorm;
+    var reduce = document.documentElement.getAttribute("data-motion") === "reduce";
+
+    var animScale = reduce ? 0.5 : 1.0;
+    var camX1080 = p.amp_x * Math.sin(theta) * animScale + state.dragX;
+    var camY1080 = p.amp_y * Math.sin(2.0 * theta) * animScale + state.dragY;
+    var camZ1080 = p.dolly_z * (1.0 - Math.cos(theta)) * animScale;
+    var yawDeg = p.yaw_deg * Math.sin(theta) * animScale - (state.dragX * 0.025);
+    var pitchDeg = p.pitch_deg * Math.sin(2.0 * theta) * animScale + (state.dragY * 0.02);
+
+    var scale = viewportW / 1080.0;
+    var fCss = FOCAL * scale;
+    var camPosCss = [camX1080 * scale, camY1080 * scale, camZ1080 * scale];
+    var yawRad = (yawDeg * Math.PI) / 180;
+    var pitchRad = (pitchDeg * Math.PI) / 180;
+
+    for (var i = 0; i < LAYERS.length; i++) {
+      var layer = LAYERS[i];
+      var el = liveLayerEls[i];
+      var m = layer.motion || {};
+
+      var bx = m.bob_x ? m.bob_x * Math.cos((m.bob_x_freq || 1.0) * theta) * scale : 0;
+      var by = m.bob_y ? m.bob_y * Math.sin((m.bob_y_freq || 2.0) * theta) * scale : 0;
+      var rot = m.rot_deg ? m.rot_deg * Math.sin((m.rot_freq || 1.0) * theta) : 0;
+      var aPulse = m.alpha_pulse || 0;
+      var aMul = aPulse > 0 ? (1.0 - aPulse) + aPulse * (0.5 + 0.5 * Math.sin((m.pulse_freq || 3.0) * theta)) : 1.0;
+
+      var tf = computePlaneCssTransform(
+        viewportW,
+        viewportH,
+        fCss,
+        layer.z * scale,
+        camPosCss,
+        yawRad,
+        pitchRad,
+        p.base_zoom,
+        [bx, by],
+        rot,
+        m.rot_pivot || null
+      );
+      el.style.transform = tf;
+      el.style.opacity = aMul.toFixed(3);
+      if (i === 0) {
+        el.style.filter = "blur(" + (p.blur * 0.6).toFixed(2) + "px)";
+      }
+    }
+
+    renderFxAndVignette(fxCtx, state.fx, fxParticles, state.tSec, theta, camX1080 * 0.5, camY1080 * 0.5);
+
+    telX.textContent = camX1080.toFixed(1);
+    telY.textContent = camY1080.toFixed(1);
+    telZ.textContent = camZ1080.toFixed(1);
+    telYaw.textContent = yawDeg.toFixed(2) + "°";
+    telZoom.textContent = p.base_zoom.toFixed(2) + "×";
+    telT.textContent = (state.tSec % DURATION).toFixed(2) + "s";
+  }
+
+  /* Animation loop with visibility and off-screen pause */
+  var rafId = 0;
+  var lastTime = 0;
+  var stageVisible = true;
+
+  function canRunLoop() {
+    var reduce = document.documentElement.getAttribute("data-motion") === "reduce";
+    return !reduce && state.playing && state.view === "live" && stageVisible && !document.hidden;
+  }
+
+  function tick(now) {
+    rafId = 0;
+    if (!canRunLoop()) return;
+    if (lastTime > 0) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      state.tSec = (state.tSec + dt) % DURATION;
+    }
+    lastTime = now;
+    renderLiveFrame();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function syncLoop() {
+    if (canRunLoop()) {
+      if (!rafId) {
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      stageVisible = entries[0].isIntersecting;
+      syncLoop();
+    }, { threshold: 0.05 });
+    io.observe(document.getElementById("plate"));
+  }
+
+  document.addEventListener("visibilitychange", syncLoop);
+
+  /* Segmented control wiring */
+  document.querySelectorAll("[data-view]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.view = btn.getAttribute("data-view");
+      updateControlsUI();
+      syncLoop();
+      stageStatus.textContent = "Switched view to " + btn.textContent;
+    });
+  });
+
+  function applyDepth(next) {
+    state.depth = next;
+    updateControlsUI();
+    if (state.view === "live") renderLiveFrame();
+    stageStatus.textContent = "Depth preset set to " + next;
+  }
+
+  document.querySelectorAll("[data-depth], [data-apply-depth]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var next = btn.getAttribute("data-depth") || btn.getAttribute("data-apply-depth");
+      applyDepth(next);
+    });
+  });
+
+  document.querySelectorAll("[data-fx]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.fx = btn.getAttribute("data-fx");
+      fxParticles = buildParticles(state.fx);
+      updateControlsUI();
+      if (state.view === "live") renderLiveFrame();
+      stageStatus.textContent = "Atmospheric FX set to " + btn.textContent;
+    });
+  });
+
+  btnPlay.addEventListener("click", function () {
+    if (document.documentElement.getAttribute("data-motion") === "reduce" && !state.playing) {
+      /* Even under reduced motion, Play steps smoothly only when explicitly requested? Keep paused unless motion=1, or step 1s pose */
+      state.tSec = (state.tSec + 1.0) % DURATION;
+      renderLiveFrame();
+      stageStatus.textContent = "Stepped static pose to " + state.tSec.toFixed(1) + "s";
+      return;
+    }
+    state.playing = !state.playing;
+    updateControlsUI();
+    syncLoop();
+  });
+
+  btnReset.addEventListener("click", function () {
+    state.hiddenLayers = [false, false, false, false, false];
+    state.dragX = 0;
+    state.dragY = 0;
+    state.orbitRyOffset = 0;
+    state.orbitRxOffset = 6;
+    syncLayerVisibility();
+    syncResetButton();
+    if (state.view === "live") renderLiveFrame();
+    if (state.view === "explode") syncExplodeTransforms();
+    stageStatus.textContent = "Reset camera offset and restored all layers";
+  });
+
+  /* Interactive pointer drag on Live 2.5D viewport */
+  (function wireLiveDrag() {
+    var activeId = null;
+    var sx = 0, sy = 0, ox = 0, oy = 0;
+    viewportEl.addEventListener("pointerdown", function (e) {
+      activeId = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+      ox = state.dragX;
+      oy = state.dragY;
+      viewportEl.classList.add("is-dragging");
+      viewportEl.setPointerCapture(e.pointerId);
+    });
+    viewportEl.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== activeId) return;
+      var dx = e.clientX - sx;
+      var dy = e.clientY - sy;
+      state.dragX = Math.max(-52, Math.min(52, ox - dx * 0.45));
+      state.dragY = Math.max(-28, Math.min(28, oy - dy * 0.35));
+      syncResetButton();
+      if (!canRunLoop()) renderLiveFrame();
+    });
+    function end(e) {
+      if (e.pointerId !== activeId) return;
+      activeId = null;
+      viewportEl.classList.remove("is-dragging");
+    }
+    viewportEl.addEventListener("pointerup", end);
+    viewportEl.addEventListener("pointercancel", end);
+
+    viewportEl.addEventListener("keydown", function (e) {
+      var step = 8;
+      if (e.key === "ArrowLeft") state.dragX = Math.max(-52, state.dragX - step);
+      else if (e.key === "ArrowRight") state.dragX = Math.min(52, state.dragX + step);
+      else if (e.key === "ArrowUp") state.dragY = Math.max(-28, state.dragY - step);
+      else if (e.key === "ArrowDown") state.dragY = Math.min(28, state.dragY + step);
+      else return;
+      e.preventDefault();
+      syncResetButton();
+      if (!canRunLoop()) renderLiveFrame();
+    });
+  })();
+
+  /* Interactive pointer drag on 3D Explode stack */
+  (function wireExplodeDrag() {
+    var activeId = null;
+    var sx = 0, sy = 0, ory = 0, orx = 6;
+    explodeStageEl.addEventListener("pointerdown", function (e) {
+      activeId = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+      ory = state.orbitRyOffset;
+      orx = state.orbitRxOffset;
+      explodeStageEl.classList.add("is-dragging");
+      explodeStageEl.setPointerCapture(e.pointerId);
+    });
+    explodeStageEl.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== activeId) return;
+      state.orbitRyOffset = Math.max(-35, Math.min(45, ory + (e.clientX - sx) * 0.28));
+      state.orbitRxOffset = Math.max(-18, Math.min(22, orx - (e.clientY - sy) * 0.2));
+      syncExplodeTransforms();
+      syncResetButton();
+    });
+    function end(e) {
+      if (e.pointerId !== activeId) return;
+      activeId = null;
+      explodeStageEl.classList.remove("is-dragging");
+    }
+    explodeStageEl.addEventListener("pointerup", end);
+    explodeStageEl.addEventListener("pointercancel", end);
+  })();
+
+  /* Resize observer keeps CSS-pixel homography accurate */
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function () {
+      measureViewport();
+      if (state.view === "live") renderLiveFrame();
+    }).observe(viewportEl);
+  } else {
+    window.addEventListener("resize", function () {
+      measureViewport();
+      if (state.view === "live") renderLiveFrame();
+    });
+  }
+
+  /* Copy buttons with Clipboard API + execCommand fallback */
+  var copyStatus = document.getElementById("copy-status");
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.setAttribute("aria-hidden", "true");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+    var timer = 0;
+    btn.addEventListener("click", function () {
+      var target = document.getElementById(btn.getAttribute("data-copy-target"));
+      if (!target) return;
+      copyText(target.textContent).then(function () {
+        btn.textContent = "Copied";
+        btn.classList.add("is-done");
+        btn.classList.remove("is-fail");
+        copyStatus.textContent = "";
+        copyStatus.textContent = "Copied snippet";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-done", "is-fail");
+        }, 1600);
+      }).catch(function () {
+        btn.textContent = "Failed";
+        btn.classList.add("is-fail");
+        btn.classList.remove("is-done");
+        copyStatus.textContent = "";
+        copyStatus.textContent = "Could not copy";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-done", "is-fail");
+        }, 1600);
+      });
+    });
+  });
+
+  /* Initial sync */
+  measureViewport();
+  setFocusedLayer(state.focusedLayer);
+  syncLayerVisibility();
+  updateControlsUI();
+  renderLiveFrame();
+  syncLoop();
+})();
+</script>
+</body>
+</html>
