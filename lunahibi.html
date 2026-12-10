@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lunahibi · ui-kit</title>
+<meta name="description" content="A sideways passage from Tokyo to Taipei. Scroll scrubs the recorded film: leaves and a wooden door move farther than the sky and the landmarks.">
+<meta name="theme-color" content="#f3f0e8">
+<!--
+Lunahibi is a sideways passage from Tokyo to Taipei. Scroll progress maps onto the recorded film: the cover title holds, the camera drifts, a wooden door wipes the frame around 3.4 seconds, and Taipei 101 remains. Foreground leaves, the roof eave, and the door travel farther than the sky and the landmarks. The opening has no corner chrome. prefers-reduced-motion and ?reduce=1 drop the long scroll and keep the passage control. ?motion=1 uses the scroll unless ?reduce=1 is also set. The page does not call Gemini.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --header: var(--site-header-h, 56px);
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p, dl, dd { margin: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+
+  .shell {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 1rem;
+    min-width: 0;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  @media (min-width: 64rem) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  h2 {
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .planes {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .planes div { min-width: 0; }
+
+  .planes dt {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .planes dd {
+    margin-top: 0.25rem;
+    max-width: 65ch;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .words {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  .credit {
+    margin-top: 1rem;
+    max-width: 65ch;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .runway {
+    height: 640dvh;
+    background: var(--page);
+  }
+
+  html[data-motion="reduce"] .runway { height: auto; }
+
+  .stage {
+    --transport: 10.5rem;
+    position: sticky;
+    top: var(--header);
+    z-index: 1;
+    height: calc(100dvh - var(--header));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--page);
+  }
+
+  @media (min-width: 48rem) {
+    .stage { --transport: 5.75rem; }
+  }
+
+  html[data-motion="reduce"] .stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    justify-content: flex-start;
+  }
+
+  .frame {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem 0;
+    overflow: hidden;
+  }
+
+  .frame video {
+    width: min(100%, calc((100dvh - var(--header) - var(--transport) - 1.5rem) * 16 / 9));
+    height: auto;
+    max-height: calc(100dvh - var(--header) - var(--transport) - 1.5rem);
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+  }
+
+  .film-error {
+    margin: 0.75rem 1rem 0;
+    color: var(--muted);
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    min-width: 0;
+    background: var(--page);
+  }
+
+  @media (min-width: 48rem) {
+    .transport {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1rem;
+    }
+  }
+
+  .jumps {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .jumps button {
+    appearance: none;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.875rem/1.2 var(--sans);
+    cursor: pointer;
+  }
+
+  .jumps button[aria-current="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .passage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .chapter {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .passage input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+</style>
+</head>
+<body data-page="lunahibi">
+<main>
+  <div class="shell">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Gallery</p>
+    <h1>Lunahibi</h1>
+    <p class="lede">A sideways camera leaves Tokyo, passes a wooden door, and arrives in Taipei. The leaves and the door travel farther than the sky and the landmarks.</p>
+
+    <h2>Three planes</h2>
+    <dl class="planes">
+      <div>
+        <dt>Background</dt>
+        <dd>Dusk bands and the moon. This plane drifts the least.</dd>
+      </div>
+      <div>
+        <dt>Midground</dt>
+        <dd>Tokyo Tower, the roof rows, Taipei 101, the cities, and the mountains. One slower speed than the leaves.</dd>
+      </div>
+      <div>
+        <dt>Foreground</dt>
+        <dd>Maple leaves, the roof eave, and the plants at the Taipei edges. They sit close to the lens, so the same camera move carries them farther.</dd>
+      </div>
+      <div>
+        <dt>The door</dt>
+        <dd>The nearest plane. Just after 3.4 seconds it slides in from the right, covers the cut between the cities, and leaves to the left. Tokyo stays behind it until it has passed. Taipei is on the other side.</dd>
+      </div>
+    </dl>
+    <p class="lede">The cover holds the serif wordmark with no corner chrome. As that title leaves, a small LUNAHIBI sits at the top left and ログイン at the top right. Scroll the passage, or use the control under the film. Tokyo, Door, and Taipei jump to those moments. The scroll gives the door a longer stretch than its fraction of a second in the recording, so the wipe can be held. The passage control stays even with the film.</p>
+    <p class="lede">Nano Banana 3 can separate a picture into a transparent foreground, a midground, and a background. The <a href="https://github.com/google-gemini/demolab/tree/main/skills/nano-banana-parallax">nano-banana-parallax</a> skill plans those planes and builds a scroll site from them. It needs the Gemini API while the pictures are made. The finished site does not. The transparent PNGs for this passage were not published with the post, so this page scrubs the recording itself and does not call Gemini.</p>
+
+    <h2>Words in the film</h2>
+    <div class="words" lang="ja">
+      <p>今日も気軽に、楽しく。</p>
+      <p>東京から、台北へ。</p>
+      <p>気が向いたときに、ふらっと開ける毎日のちいさな寄り道。今日も気軽に、楽しく。</p>
+      <p>ログイン</p>
+      <p>Googleアカウントでログインしてください</p>
+      <p>Google でログイン</p>
+      <p>許可された Google アカウントでログインすると、中のホームへ移動します</p>
+    </div>
+
+    <p class="credit">Study after <a href="https://x.com/awe0_io/status/2130556325046411535">阿零 (@awe0_io)</a>. The film is the passage in that post. The skill is <a href="https://github.com/google-gemini/demolab/tree/main/skills/nano-banana-parallax">nano-banana-parallax</a> from Google Gemini, Apache-2.0. <code>?t=door</code>, <code>?t=taipei</code>, or <code>?t=</code> a time in seconds opens that moment. <code>?reduce=1</code> drops the long scroll. <code>?motion=1</code> keeps it, unless reduce is also set.</p>
+  </div>
+
+  <div class="runway" id="passage">
+    <div class="stage">
+      <div class="frame">
+        <video id="film" poster="vendor/lunahibi/poster.jpg" preload="auto" playsinline muted disablepictureinpicture aria-label="Lunahibi passage, Tokyo to Taipei">
+          <source src="vendor/lunahibi/passage.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="film-error" id="film-error" hidden>The passage film did not load.</p>
+      <div class="transport">
+        <div class="jumps" role="group" aria-label="Moments">
+          <button type="button" data-jump="tokyo" data-t="0">Tokyo</button>
+          <button type="button" data-jump="door" data-t="3.5">Door</button>
+          <button type="button" data-jump="taipei" data-t="5.2">Taipei</button>
+        </div>
+        <label class="passage">
+          <span class="chapter" id="chapter">Cover · 0.0s</span>
+          <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Passage" aria-valuetext="Cover · 0.0s">
+        </label>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="shared/site-header.js?v=69" defer></script>
+<script>
+/* Scroll scrubs the recorded Lunahibi passage. The planes are already composited in the film. */
+(function () {
+  var NAMED = { tokyo: 0, cover: 0, door: 3.5, taipei: 5.2 };
+  var FALLBACK = 8.633333;
+  var reduce = document.documentElement.getAttribute("data-motion") === "reduce";
+  var runway = document.getElementById("passage");
+  var stage = runway.querySelector(".stage");
+  var video = document.getElementById("film");
+  var scrub = document.getElementById("scrub");
+  var chapter = document.getElementById("chapter");
+  var error = document.getElementById("film-error");
+  var jumps = Array.prototype.slice.call(runway.querySelectorAll("[data-jump]"));
+  var want = 0;
+  var seeking = false;
+  var fromControl = false;
+
+  video.playsInline = true;
+  video.muted = true;
+
+  function clamp(n, a, b) {
+    return Math.min(b, Math.max(a, n));
+  }
+
+  function duration() {
+    var d = video.duration;
+    return d && isFinite(d) ? d : FALLBACK;
+  }
+
+  function headerHeight() {
+    var raw = getComputedStyle(document.documentElement).getPropertyValue("--site-header-h");
+    var n = parseFloat(raw);
+    return n || 56;
+  }
+
+  function metrics() {
+    var stick = headerHeight();
+    var travel = runway.offsetHeight - window.innerHeight + stick;
+    if (travel < 1) travel = 1;
+    return { stick: stick, travel: travel };
+  }
+
+  function progressFromScroll() {
+    var m = metrics();
+    var passed = m.stick - runway.getBoundingClientRect().top;
+    return clamp(passed / m.travel, 0, 1);
+  }
+
+  // The door is a fraction of a second in the film. Scroll gives that beat
+  // a longer stretch so it can be held. The passage control stays linear.
+  var DOOR_IN = 3.45;
+  var DOOR_OUT = 3.62;
+
+  function progressFromTime(t) {
+    var d = duration();
+    var time = clamp(t, 0, d);
+    if (time <= DOOR_IN) return (time / DOOR_IN) * 0.42;
+    if (time <= DOOR_OUT) return 0.42 + ((time - DOOR_IN) / (DOOR_OUT - DOOR_IN)) * 0.18;
+    return 0.6 + ((time - DOOR_OUT) / (d - DOOR_OUT)) * 0.4;
+  }
+
+  function timeFromProgress(p) {
+    var d = duration();
+    var x = clamp(p, 0, 1);
+    if (x <= 0.42) return (x / 0.42) * DOOR_IN;
+    if (x <= 0.6) return DOOR_IN + ((x - 0.42) / 0.18) * (DOOR_OUT - DOOR_IN);
+    return DOOR_OUT + ((x - 0.6) / 0.4) * (d - DOOR_OUT);
+  }
+
+  function chapterName(t) {
+    if (t < 3) return "Cover";
+    if (t < 3.45) return "Tokyo";
+    if (t < 3.62) return "Door";
+    return "Taipei";
+  }
+
+  function jumpName(t) {
+    if (t < 3.45) return "tokyo";
+    if (t < 3.62) return "door";
+    return "taipei";
+  }
+
+  function seek(t) {
+    want = t;
+    if (video.readyState < 1) return;
+    if (seeking) return;
+    if (Math.abs((video.currentTime || 0) - want) < 0.02) return;
+    seeking = true;
+    try {
+      video.currentTime = want;
+    } catch (err) {
+      seeking = false;
+    }
+  }
+
+  function labelFor(t) {
+    return chapterName(t) + " · " + t.toFixed(1) + "s";
+  }
+
+  function renderTime(t) {
+    var time = clamp(t, 0, duration());
+    var text = labelFor(time);
+    seek(time);
+    chapter.textContent = text;
+    scrub.value = String(Math.round((time / duration()) * 1000));
+    scrub.setAttribute("aria-valuetext", text);
+    var current = jumpName(time);
+    jumps.forEach(function (btn) {
+      if (btn.getAttribute("data-jump") === current) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
+  }
+
+  function scrollToProgress(p) {
+    if (reduce) return;
+    var m = metrics();
+    var top = runway.getBoundingClientRect().top + window.scrollY;
+    var y = top - m.stick + clamp(p, 0, 1) * m.travel;
+    fromControl = true;
+    window.scrollTo(0, y);
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { fromControl = false; });
+    });
+  }
+
+  function goToTime(t) {
+    var time = clamp(t, 0, duration());
+    scrollToProgress(progressFromTime(time));
+    renderTime(time);
+  }
+
+  function timeFromQuery() {
+    var q;
+    try { q = new URLSearchParams(location.search).get("t"); } catch (err) { return null; }
+    if (q == null || q === "") return null;
+    var key = String(q).toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(NAMED, key)) return NAMED[key];
+    var n = Number(q);
+    if (!isFinite(n)) return null;
+    return n;
+  }
+
+  video.addEventListener("seeked", function () {
+    seeking = false;
+    if (Math.abs((video.currentTime || 0) - want) >= 0.02) seek(want);
+  });
+
+  video.addEventListener("loadedmetadata", function () {
+    seek(want);
+  });
+
+  video.addEventListener("error", function () {
+    error.hidden = false;
+  });
+
+  scrub.addEventListener("input", function () {
+    goToTime((Number(scrub.value) / 1000) * duration());
+  });
+
+  scrub.addEventListener("keydown", function (e) {
+    var step = 0;
+    if (e.key === "ArrowRight") step = 0.05;
+    else if (e.key === "ArrowLeft") step = -0.05;
+    else if (e.key === "PageDown") step = 0.5;
+    else if (e.key === "PageUp") step = -0.5;
+    else return;
+    e.preventDefault();
+    goToTime((Number(scrub.value) / 1000) * duration() + step);
+  });
+
+  jumps.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      goToTime(Number(btn.getAttribute("data-t")));
+    });
+  });
+
+  if (!reduce) {
+    window.addEventListener("scroll", function () {
+      if (fromControl) return;
+      renderTime(timeFromProgress(progressFromScroll()));
+    }, { passive: true });
+    window.addEventListener("resize", function () {
+      if (fromControl) return;
+      renderTime(timeFromProgress(progressFromScroll()));
+    });
+  }
+
+  var start = timeFromQuery();
+  if (start == null) {
+    renderTime(reduce ? 0 : timeFromProgress(progressFromScroll()));
+  } else if (reduce) {
+    renderTime(clamp(start, 0, duration()));
+    var top = stage.getBoundingClientRect().top + window.scrollY - headerHeight();
+    window.scrollTo(0, Math.max(0, top));
+  } else {
+    goToTime(start);
+  }
+})();
+</script>
+</body>
+</html>
