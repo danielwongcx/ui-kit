@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner check · ui-kit</title>
+<meta name="description" content="A checkbox card cuts its top-left corner around the check. border-shape and polygon(round) draw the cut from the check size and the gap, so it scales with the type.">
+<meta name="theme-color" content="#f3f0e8">
+<!--
+A checkbox card cuts the top-left corner around its check. --check is 1.5em, --gap is 0.25em, --r is half the check plus the gap, and --c is --r times sqrt(2). polygon(round) rounds the notch until three corners become one circle. The check center is (var(--c), var(--c)) from the border box. border-shape is Chromium-new; other browsers keep a rounded rectangle.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+  if (/(?:^|[?&])shape=0(?:&|$)/.test(q)) {
+    document.documentElement.setAttribute("data-shape", "off");
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --code: #241f1c;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p, dl, dd { margin: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sr:focus { outline: none; }
+
+  .shell {
+    width: 100%;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  .credit {
+    margin-top: 0.75rem;
+    max-width: 40rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .size {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .size input {
+    width: 12rem;
+    max-width: 100%;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  .size output {
+    min-width: 3rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .plate {
+    container-type: inline-size;
+    display: grid;
+    place-items: center;
+    margin-top: 0.75rem;
+    padding: 2rem 1rem;
+    border-radius: 1rem;
+    background-color: #101318;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 0.85rem 0.85rem;
+    overflow-x: auto;
+  }
+
+  /*
+    Shape from Haz (@diegohaz). The check is a sibling of the card so a
+    snapped border width cannot shift it. Its center is (var(--c), var(--c))
+    from the card’s border box, which is the fit box.
+  */
+  .fit {
+    --check: 1.5em;
+    --gap: 0.25em;
+    --r: calc(var(--check) / 2 + var(--gap));
+    --c: calc(var(--r) * sqrt(2));
+    --stroke: 0.125em;
+    --blue: #4b8dff;
+    --navy: #212d43;
+    position: relative;
+    /* 16em wide: check 1.5em is 0.094 of the card, and --c lands at 0.088, matching the reel. */
+    width: 16em;
+    height: calc(16em * 187 / 362);
+    flex: 0 0 auto;
+    font-size: min(1.414rem, calc(100cqi / 17));
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 1.08em 1.02em 1.05em;
+    border: var(--stroke) solid var(--blue);
+    border-radius: 1em;
+    background: var(--navy);
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @supports (border-shape: polygon(round 1px, 0 0, 100% 0, 100% 100%, 0 100%)) {
+    html:not([data-shape="off"]) .card {
+      border-radius: 0;
+      border-shape: polygon(round var(--r),
+        0 var(--c), var(--c) calc(var(--c) * 2),
+        calc(var(--c) * 2) var(--c), var(--c) 0,
+        100% 0, 100% 100%, 0 100%);
+    }
+  }
+
+  .fit { cursor: pointer; }
+
+  .fit:hover .card { background: #28344e; }
+
+  .fit:has(:focus-visible) .card {
+    outline: 2px solid #f4f1ea;
+    outline-offset: 4px;
+  }
+
+  .check {
+    position: absolute;
+    z-index: 1;
+    top: calc(0.85em + var(--stroke));
+    left: calc(0.85em + var(--stroke));
+    display: grid;
+    place-items: center;
+    width: var(--check);
+    height: var(--check);
+    border: var(--stroke) solid var(--blue);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+  }
+
+  @supports (border-shape: polygon(round 1px, 0 0, 100% 0, 100% 100%, 0 100%)) {
+    html:not([data-shape="off"]) .check {
+      top: var(--c);
+      left: var(--c);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .fit:has(:checked) .check { background: var(--blue); }
+
+  html[data-motion="on"] .check {
+    transition: background-color 150ms ease;
+  }
+
+  .tick {
+    width: 68%;
+    height: 68%;
+    opacity: 0;
+  }
+
+  .fit:has(:checked) .tick { opacity: 1; }
+
+  html[data-motion="on"] .tick {
+    transition: opacity 150ms ease;
+  }
+
+  .probe {
+    position: absolute;
+    width: var(--c);
+    height: var(--r);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .price,
+  .title {
+    font-size: 0.93em;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .price { align-self: end; }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12em;
+    min-width: 0;
+  }
+
+  .sub {
+    font-size: 0.78em;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: #afbac7;
+  }
+
+  .readout {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .support {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .support-yes { display: none; }
+
+  @supports (border-shape: polygon(round 1px, 0 0, 100% 0, 100% 100%, 0 100%)) {
+    html:not([data-shape="off"]) .support-yes { display: block; }
+    html:not([data-shape="off"]) .support-no { display: none; }
+  }
+
+  .lesson {
+    margin-top: 3rem;
+  }
+
+  .lesson h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .terms {
+    margin-top: 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .terms div { min-width: 0; }
+
+  .terms dt {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .terms dd {
+    margin-top: 0.25rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  .lesson p {
+    margin-top: 1rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .code-bar h2 { margin: 0; }
+
+  .copy {
+    appearance: none;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .copy:hover { border-color: var(--ink); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: #8c2f2a;
+    border-color: #8c2f2a;
+    color: var(--primary-ink);
+  }
+
+  pre.code {
+    margin: 0.75rem 0 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--code);
+    color: #f3efe6;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    tab-size: 2;
+  }
+
+  @media (min-width: 1024px) {
+    pre.code { font-size: 0.875rem; }
+  }
+</style>
+</head>
+<body data-page="corner-check">
+<main class="shell">
+  <header>
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Gallery</p>
+    <h1>Corner check</h1>
+    <p class="lede">A checkbox card cuts its top-left corner around the check. <code>border-shape</code> and <code>polygon(round)</code> draw that cut. Every length comes from the check size and the gap, so the cut scales with the type.</p>
+    <p class="credit">Study after <a href="https://x.com/diegohaz">Haz (@diegohaz)</a>. <a href="https://x.com/diegohaz/status/2130820943236730979">The post</a> builds the same rule, then lands on the CSS below.</p>
+  </header>
+
+  <div class="controls">
+    <label class="size" for="type-size">Type size
+      <input id="type-size" type="range" min="12" max="32" step="1" value="23" aria-describedby="readout">
+      <output id="size-value" for="type-size">16px</output>
+    </label>
+  </div>
+
+  <div class="plate" id="plate">
+    <label class="fit" id="fit">
+      <input class="sr" type="checkbox" checked id="warranty">
+      <span class="card" id="card">
+        <span class="price">$49</span>
+        <span class="text">
+          <span class="title">Extended warranty</span>
+          <span class="sub">Two more years of free repairs</span>
+        </span>
+      </span>
+      <span class="check" aria-hidden="true">
+        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6.2 12.4 10.2 16.3 18 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="probe" id="probe" aria-hidden="true"></span>
+    </label>
+  </div>
+  <p class="readout" id="readout"></p>
+  <p class="support support-yes">This browser draws the cut with <code>border-shape</code>. <code>?shape=0</code> shows the rounded rectangle.</p>
+  <p class="support support-no">This browser keeps a rounded rectangle. <code>border-shape</code> and <code>polygon(round)</code> are new in Chromium, so the check sits in the corner and the cut is not drawn.</p>
+
+  <section class="lesson" id="cut" aria-labelledby="cut-title">
+    <h2 id="cut-title">The cut</h2>
+    <dl class="terms">
+      <div>
+        <dt>--check</dt>
+        <dd>The check is a circle this wide and tall. <code>1.5em</code>, so it follows the card’s font size.</dd>
+      </div>
+      <div>
+        <dt>--gap</dt>
+        <dd>The band between the check and the border. <code>0.25em</code>.</dd>
+      </div>
+      <div>
+        <dt>--r</dt>
+        <dd>The radius of the circle that wraps the check: half the check, plus the gap. At 16px type that is 12 + 4 = 16.</dd>
+      </div>
+      <div>
+        <dt>--c</dt>
+        <dd><code>--r</code> times √2. The four notch points sit on a diamond around the check, each one <code>--c</code> from the center. The check is centered on that same point, <code>(var(--c), var(--c))</code> from the border box.</dd>
+      </div>
+    </dl>
+    <p><code>polygon(round var(--r))</code> rounds every vertex with that radius. A corner can take at most half of each side beside it. Each side of this diamond is <code>2 × --r</code>, so half a side is <code>--r</code> and the straight pieces between the inner corners disappear. Three corners become one circle. That circle hugs the lower right of the check, and the gap stays even. The card’s other three corners take the same radius.</p>
+    <p>The reel reaches this from an earlier pair, <code>--c: calc(var(--r) * tan(15deg))</code> and <code>--e: calc(var(--r) + var(--c))</code>. The final rule drops <code>--e</code> and sets <code>--c</code> to <code>--r * sqrt(2)</code>.</p>
+  </section>
+
+  <section class="lesson" id="rule" aria-labelledby="rule-title">
+    <div class="code-bar">
+      <h2 id="rule-title">The rule</h2>
+      <button type="button" class="copy" id="copy">Copy</button>
+    </div>
+    <pre class="code"><code id="css-src">.card {
+  --check: 1.5em;
+  --gap: 0.25em;
+  --r: calc(var(--check) / 2 + var(--gap));
+  --c: calc(var(--r) * sqrt(2));
+  border-shape: polygon(round var(--r),
+    0 var(--c), var(--c) calc(var(--c) * 2),
+    calc(var(--c) * 2) var(--c), var(--c) 0,
+    100% 0, 100% 100%, 0 100%);
+}</code></pre>
+    <p>Color, type, and padding sit around this block. The cut itself is these four variables and <code>border-shape</code>.</p>
+    <p class="sr" id="copy-status" role="status"></p>
+  </section>
+</main>
+<script src="shared/site-header.js?v=68" defer></script>
+<script>
+(function () {
+  var fit = document.getElementById("fit");
+  var card = document.getElementById("card");
+  var probe = document.getElementById("probe");
+  var check = fit.querySelector(".check");
+  var slider = document.getElementById("type-size");
+  var sizeValue = document.getElementById("size-value");
+  var readout = document.getElementById("readout");
+  var input = document.getElementById("warranty");
+  var touched = false;
+
+  function px(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  function measure() {
+    var box = card.getBoundingClientRect();
+    var mark = check.getBoundingClientRect();
+    var span = probe.getBoundingClientRect();
+    var cx = mark.left + mark.width / 2 - box.left;
+    var cy = mark.top + mark.height / 2 - box.top;
+    var checkPx = mark.width;
+    var radius = span.height;
+    var center = span.width;
+    var gap = radius - checkPx / 2;
+    card.dataset.centerX = String(px(cx));
+    card.dataset.centerY = String(px(cy));
+    card.dataset.check = String(px(checkPx));
+    card.dataset.radius = String(px(radius));
+    card.dataset.cut = String(px(center));
+    var line = px(checkPx) + "px check · " + px(gap) + "px gap · " +
+      px(radius) + "px radius · c " + px(center);
+    if (Math.abs(cx - center) > 0.6 || Math.abs(cy - center) > 0.6) {
+      line += " · check at " + px(cx) + ", " + px(cy);
+    }
+    readout.textContent = line;
+  }
+
+  function apply(value) {
+    fit.style.fontSize = value + "px";
+    sizeValue.textContent = value + "px";
+    slider.setAttribute("aria-valuetext", value + " pixels");
+    measure();
+  }
+
+  function fitted() {
+    fit.style.fontSize = "";
+    var value = Math.round(parseFloat(getComputedStyle(fit).fontSize));
+    if (value < 12) value = 12;
+    if (value > 32) value = 32;
+    return value;
+  }
+
+  function sync() {
+    if (touched) {
+      measure();
+      return;
+    }
+    var value = fitted();
+    slider.value = String(value);
+    apply(value);
+  }
+
+  var typeMatch = (location.search || "").match(/(?:^|[?&])type=(\d{1,2})(?:&|$)/);
+  if (typeMatch) {
+    var asked = Number(typeMatch[1]);
+    if (asked >= 12 && asked <= 32) {
+      touched = true;
+      slider.value = String(asked);
+      apply(asked);
+    } else {
+      sync();
+    }
+  } else {
+    sync();
+  }
+
+  slider.addEventListener("input", function () {
+    touched = true;
+    apply(Number(slider.value));
+  });
+
+  input.addEventListener("change", measure);
+  window.addEventListener("resize", sync);
+
+  var button = document.getElementById("copy");
+  var status = document.getElementById("copy-status");
+  var code = document.getElementById("css-src");
+  var timer = 0;
+
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.setAttribute("aria-hidden", "true");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  function resetCopy() {
+    button.textContent = "Copy";
+    button.classList.remove("is-done", "is-fail");
+  }
+
+  button.addEventListener("click", function () {
+    copyText(code.textContent).then(function () {
+      button.textContent = "Copied";
+      button.classList.add("is-done");
+      button.classList.remove("is-fail");
+      status.textContent = "";
+      status.textContent = "Copied";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(resetCopy, 1600);
+    }).catch(function () {
+      button.textContent = "Failed";
+      button.classList.add("is-fail");
+      button.classList.remove("is-done");
+      status.textContent = "";
+      status.textContent = "Could not copy";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(resetCopy, 1600);
+    });
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      measure();
+      document.documentElement.setAttribute("data-font-ready", "1");
+    });
+  }
+})();
+</script>
+</body>
+</html>
