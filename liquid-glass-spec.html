@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass spec · ui-kit</title>
+<meta name="description" content="Douasa’s Liquid Glass spec, distilled from QuotaView: clear glass on macOS 26+ with a dark feathered gradient. Adjust starting blackness, bottom tint, anchor, feather, and curve. A web study, not SwiftUI.">
+<meta name="theme-color" content="#f3f0e8">
+<!--
+Douasa's Liquid Glass spec, from QuotaView, is clear glass on macOS 26+ with a dark feathered gradient from the top. Starting blackness, bottom tint, anchor length, feather length, and curve steepness are adjustable. This page demonstrates those visual rules in the browser. SwiftUI Liquid Glass and AppKit are the native path. The spec's web appendix is optional exploration.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p, dl, dd, figure { margin: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.875em;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede,
+  .credit,
+  .lesson p,
+  .lesson li,
+  .lesson dd {
+    max-width: 65ch;
+  }
+
+  .lede { margin-top: 0.75rem; line-height: 1.6; }
+
+  .credit {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .study {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    align-items: start;
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .study { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); }
+    .controls {
+      position: sticky;
+      top: 4.5rem;
+      max-height: calc(100dvh - 5.5rem);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  .stage {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    border-radius: 1rem;
+    background: #000;
+    padding: 0.75rem 0.75rem 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .stage { padding: 1.5rem 1rem 2rem; }
+  }
+
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .island {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 36rem);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  /*
+    Specimen tokens, from Duoasa/Liquid-Glass-Design-Spec tokens.json.
+    1pt = 1px = 0.0625rem at a 16px root.
+    Shell radius 26pt, card radius 14pt, control sm 28pt, group gap 10pt.
+  */
+  .panel {
+    --ink: rgba(255, 255, 255, 0.96);
+    --ink-2: rgba(255, 255, 255, 0.62);
+    --ink-3: rgba(255, 255, 255, 0.46);
+    --emerald: #4cdb90;
+    --amber: #fabe52;
+    --blue: #5c94fa;
+    --cyan: #52d1eb;
+    --wash: rgba(255, 255, 255, 0.06);
+    --line: rgba(255, 255, 255, 0.07);
+    --focus: rgba(255, 255, 255, 0.38);
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    border-radius: 1.625rem;
+    corner-shape: squircle;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    isolation: isolate;
+  }
+
+  .panel-glass,
+  .panel-feather,
+  .panel-stroke {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+  }
+
+  .panel-glass { z-index: 0; }
+
+  .panel-feather { z-index: 1; }
+
+  .panel-stroke {
+    z-index: 4;
+    padding: 0.75px;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.24),
+      rgba(255, 255, 255, 0.08) 42%,
+      rgba(255, 255, 255, 0.04)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  .panel-body {
+    position: relative;
+    z-index: 2;
+    container-type: inline-size;
+    padding: 1rem;
+    min-width: 0;
+  }
+
+  .stage :focus-visible {
+    outline: 1px solid var(--focus, rgba(255, 255, 255, 0.38));
+    outline-offset: 2px;
+  }
+
+  .on-glass { text-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.32); }
+
+  .topbar,
+  .topbar-start,
+  .topbar-end,
+  .chips,
+  .foot-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .topbar { justify-content: space-between; }
+
+  .topbar-end,
+  .foot-actions { flex: 0 0 auto; }
+
+  .usage-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .chip,
+  .icon-btn,
+  .modes button {
+    appearance: none;
+    margin: 0;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .chip {
+    min-height: 1.75rem;
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+  }
+
+  .chip[aria-checked="true"] {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.96);
+  }
+
+  .chip:hover,
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+  .chip:active,
+  .icon-btn:active { background: rgba(255, 255, 255, 0.18); }
+
+  .icon-btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.86);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn svg,
+  .chip svg,
+  .tile svg {
+    width: 0.65625rem;
+    height: 0.65625rem;
+    display: block;
+    pointer-events: none;
+  }
+
+  .chip svg.mark {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  html[data-motion="on"] .chip,
+  html[data-motion="on"] .icon-btn {
+    transition: transform 0.14s ease-out, background-color 0.14s ease-out;
+  }
+
+  html[data-motion="on"] .chip:hover { transform: scale(1.01); }
+
+  html[data-motion="on"] .chip:active {
+    transform: scale(0.985);
+    transition-duration: 0.09s;
+  }
+
+  html[data-motion="on"] .icon-btn {
+    transition-duration: 0.12s;
+  }
+
+  html[data-motion="on"] .icon-btn:hover { transform: scale(1.04); }
+
+  html[data-motion="on"] .icon-btn:active {
+    transform: scale(0.96);
+    transition-duration: 0.08s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) .chip,
+    html:not([data-motion="on"]) .icon-btn {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    min-width: 0;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  @container (max-width: 28rem) {
+    .stat-row { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .card {
+    min-width: 0;
+    border-radius: 0.875rem;
+    border: 0.5px solid var(--line);
+    background: var(--wash);
+    backdrop-filter: brightness(0.78);
+    -webkit-backdrop-filter: brightness(0.78);
+    padding: 0.75rem 1rem;
+  }
+
+  .stat-row > .card { height: 100%; }
+
+  .card-kicker,
+  .quiet {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+
+  .card-head,
+  .hero,
+  .kv,
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hero { align-items: baseline; margin-top: 0.5rem; }
+
+  .remain {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .remain strong {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+
+  .meter {
+    height: 0.5rem;
+    margin-top: 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    display: block;
+    width: 97%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--emerald);
+  }
+
+  .hairline {
+    height: 0.5px;
+    margin: 0.75rem 0.625rem;
+    border: 0;
+    background: var(--line);
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .metrics span,
+  .fig span,
+  .reset span {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .metrics strong,
+  .reset strong {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .plan {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .kv { margin-top: 0.75rem; }
+
+  .kv strong { font-size: 0.875rem; font-weight: 600; }
+
+  .reset {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+  }
+
+  .tile {
+    width: 2.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f0f0f;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+
+  .cost {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: end;
+  }
+
+  .fig strong {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .fig-end { text-align: end; }
+
+  .bars {
+    height: 3rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.46);
+  }
+
+  .bars span {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 1px 1px 0 0;
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .heat-title {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .modes {
+    display: flex;
+    align-items: center;
+    min-height: 1.25rem;
+    padding: 0 0.125rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    flex: 0 1 auto;
+  }
+
+  .modes button {
+    height: 1.25rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  .modes button[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--ink);
+  }
+
+  .heat {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin-top: 0.75rem;
+  }
+
+  .heat i {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    margin-top: 0.375rem;
+    font-size: 0.625rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .foot { margin-top: 0.75rem; }
+
+  .foot p {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .pill {
+    margin: 0;
+    min-height: 1.75rem;
+    padding: 0 0.625rem;
+    border-radius: 999px;
+    border: 0.5px solid rgba(255, 255, 255, 0.07);
+    background: rgba(0, 0, 0, 0.24);
+    color: rgba(255, 255, 255, 0.96);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+  }
+
+  .dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: #4cdb90;
+    box-shadow: 0 0 3px rgba(76, 219, 144, 0.65);
+    flex: 0 0 auto;
+  }
+
+  .stage.is-solid .panel {
+    background: rgba(16, 16, 16, 0.98);
+  }
+
+  .stage.is-solid .panel-feather { visibility: hidden; }
+
+  .stage.is-solid .panel-stroke {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .stage.is-solid .card {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .stage.is-solid .chip,
+  .stage.is-solid .icon-btn,
+  .stage.is-solid .pill {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+  }
+
+  .stage.is-solid .chip[aria-checked="true"] {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .stage.is-solid .pill { background: rgba(0, 0, 0, 0.4); }
+
+  .stage.is-solid .on-glass { text-shadow: none; }
+
+  .controls { min-width: 0; }
+
+  .controls h2 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .swatch {
+    position: relative;
+    height: 4.5rem;
+    margin-top: 0.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background:
+      radial-gradient(120% 140% at 15% 100%, rgba(130, 140, 247, 0.95), transparent 60%),
+      radial-gradient(90% 120% at 90% 0%, rgba(56, 189, 247, 0.8), transparent 55%),
+      #000;
+  }
+
+  .swatch div { position: absolute; inset: 0; }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .examples button,
+  .copy,
+  .check {
+    appearance: none;
+    min-height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    background: transparent;
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    cursor: pointer;
+  }
+
+  .examples button { padding: 0.5rem 0.875rem; }
+
+  .examples button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .examples button:disabled { opacity: 0.45; cursor: default; }
+
+  .note,
+  .sum,
+  .solid-note {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .field { margin-top: 0.75rem; }
+
+  .field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .field output {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .field input[type="range"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0.25rem 0 0;
+    accent-color: var(--primary);
+  }
+
+  .controls.is-locked input[type="range"] { opacity: 0.45; }
+
+  .check {
+    margin-top: 1rem;
+    padding: 0 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+
+  .check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  .copy {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.875rem;
+  }
+
+  .copy:hover,
+  .examples button:hover:not(:disabled),
+  .check:hover { border-color: var(--ink); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: #8c2f2a;
+    border-color: #8c2f2a;
+    color: var(--primary-ink);
+  }
+
+  .lesson { margin-top: 2rem; }
+
+  .lesson h2 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .lesson p,
+  .lesson ul { margin-top: 0.75rem; }
+
+  .lesson li + li { margin-top: 0.5rem; }
+
+  .terms { margin-top: 0.25rem; }
+
+  .terms div {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .terms dt { font-size: 0.875rem; font-weight: 700; }
+
+  .terms dd { margin-top: 0.25rem; color: var(--muted); }
+
+  .table-wrap {
+    max-width: 40rem;
+    margin-top: 1rem;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    text-align: left;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .squircle-yes,
+  .squircle-no { display: none; }
+
+  @supports (corner-shape: squircle) {
+    .squircle-yes { display: block; }
+  }
+
+  @supports not (corner-shape: squircle) {
+    .squircle-no { display: block; }
+  }
+</style>
+</head>
+<body data-page="liquid-glass-spec">
+<main class="shell">
+  <header>
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Gallery</p>
+    <h1>Liquid Glass spec</h1>
+    <p class="lede">Douasa’s Liquid Glass spec, distilled from QuotaView, is clear glass for macOS 26+ with a dark feathered gradient from the top. Starting blackness, bottom tint, anchor length, feather length, and curve steepness all move. This page demonstrates those rules in the browser. The native path is SwiftUI Liquid Glass and AppKit. The spec treats a web version as optional exploration.</p>
+    <p class="credit">Study after <a href="https://x.com/double_asa">Douasa (@double_asa)</a>. <a href="https://github.com/Duoasa/Liquid-Glass-Design-Spec">Liquid Glass Design Spec</a>. <a href="https://x.com/double_asa/status/2130941879516852703">The post</a>. Distilled from <a href="https://github.com/Duoasa/QuotaView">QuotaView</a>.</p>
+  </header>
+
+  <div class="study">
+    <div class="stage" id="plate">
+      <svg class="wallpaper" viewBox="0 0 800 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <filter id="lg-blur" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="18"/>
+          </filter>
+          <radialGradient id="lg-glow" cx="50%" cy="8%" r="46%">
+            <stop offset="0" stop-color="#5C94FA" stop-opacity="0.15"/>
+            <stop offset="1" stop-color="#5C94FA" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="1100" fill="#000"/>
+        <ellipse cx="400" cy="640" rx="420" ry="460" fill="#4238C9" opacity="0.55" filter="url(#lg-blur)"/>
+        <ellipse cx="250" cy="860" rx="300" ry="240" fill="#6E29D9" opacity="0.5" filter="url(#lg-blur)"/>
+        <ellipse cx="560" cy="780" rx="320" ry="220" fill="#2663EB" opacity="0.42" filter="url(#lg-blur)"/>
+        <path d="M-60 640 C 160 520, 280 760, 430 680 S 660 520, 880 700" fill="none" stroke="#4F45E6" stroke-width="130" stroke-linecap="round" opacity="0.8" filter="url(#lg-blur)"/>
+        <path d="M-40 700 C 180 580, 300 820, 460 740 S 690 580, 900 760" fill="none" stroke="#828CF7" stroke-width="7" stroke-linecap="round" opacity="0.95"/>
+        <path d="M40 820 C 220 740, 360 980, 540 860 S 720 700, 860 900" fill="none" stroke="#38BDF7" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+        <path d="M80 -40 C 20 220, 200 320, 120 560 S 40 900, 180 1160" fill="none" stroke="#6E29D9" stroke-width="150" stroke-linecap="round" opacity="0.42" filter="url(#lg-blur)"/>
+        <path d="M110 0 C 50 250, 230 350, 150 580 S 70 920, 210 1140" fill="none" stroke="#828CF7" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+        <path d="M720 -20 C 860 200, 680 380, 840 580 S 900 900, 700 1160" fill="none" stroke="#4238C9" stroke-width="160" stroke-linecap="round" opacity="0.5" filter="url(#lg-blur)"/>
+        <path d="M760 20 C 900 240, 720 420, 880 620 S 940 940, 740 1160" fill="none" stroke="#38BDF7" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+        <rect width="800" height="1100" fill="url(#lg-glow)"/>
+      </svg>
+
+      <div class="island">
+        <article class="panel" id="panel" aria-label="Usage plate on clear glass">
+          <div class="panel-glass" aria-hidden="true"></div>
+          <div class="panel-feather" id="feather" aria-hidden="true"></div>
+          <div class="panel-stroke" aria-hidden="true"></div>
+          <div class="panel-body">
+            <div class="topbar">
+              <div class="topbar-start">
+                <button class="chip" type="button">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Tasks
+                </button>
+                <p class="usage-title on-glass">Usage</p>
+              </div>
+              <div class="topbar-end" role="group" aria-label="Window controls">
+                <button class="icon-btn" type="button" aria-label="Filter">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M2.5 3.5h11M4.5 8h7M6.5 12.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <button class="icon-btn" type="button" aria-label="Collapse">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M3.5 10 8 5.5 12.5 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="chips" role="radiogroup" aria-label="Agents">
+              <button class="chip" type="button" role="radio" aria-checked="true" data-agent="Codex">
+                <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <circle cx="8" cy="8" r="1.4" fill="currentColor"/>
+                </svg>
+                Codex
+              </button>
+              <button class="chip" type="button" role="radio" aria-checked="false" data-agent="Claude Code">
+                <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <circle cx="8" cy="8" r="2" fill="#FABE52"/>
+                  <path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" fill="none" stroke="#FABE52" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                Claude Code
+              </button>
+              <button class="chip" type="button" role="radio" aria-checked="false" data-agent="Antigravity">
+                <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M8 2.6 13 12.4H3L8 2.6Z" fill="none" stroke="#5C94FA" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+                Antigravity
+              </button>
+              <button class="chip" type="button" role="radio" aria-checked="false" data-agent="DeepSeek">
+                <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M3.4 8.2 6.4 11.2 12.6 4.8" fill="none" stroke="#52D1EB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                DeepSeek
+              </button>
+            </div>
+
+            <div class="stack">
+              <div class="stat-row">
+                <section class="card" aria-label="Weekly quota">
+                  <div class="card-head">
+                    <p class="card-kicker">Weekly quota</p>
+                    <p class="quiet">Resets in 6d 23h</p>
+                  </div>
+                  <div class="hero">
+                    <p class="remain"><strong>97%</strong> <span class="quiet">left</span></p>
+                    <p class="quiet">3% used</p>
+                  </div>
+                  <div class="meter" role="meter" aria-valuenow="97" aria-valuemin="0" aria-valuemax="100" aria-label="Weekly quota remaining">
+                    <span class="meter-fill"></span>
+                  </div>
+                  <hr class="hairline">
+                  <div class="metrics">
+                    <p><span>Last day</span><strong>16.9M</strong></p>
+                    <p><span>30 days</span><strong>2.6B</strong></p>
+                    <p><span>Total</span><strong>14.3B</strong></p>
+                  </div>
+                </section>
+                <section class="card" aria-label="Account">
+                  <p class="card-kicker">Account</p>
+                  <p class="plan">Pro 5x</p>
+                  <div class="kv">
+                    <span class="quiet">Credits</span>
+                    <strong>0</strong>
+                  </div>
+                  <div class="reset">
+                    <span class="tile" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" focusable="false">
+                        <circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                        <circle cx="8" cy="8" r="1.3" fill="currentColor"/>
+                      </svg>
+                    </span>
+                    <p><span>Resets</span><strong>2</strong></p>
+                  </div>
+                </section>
+              </div>
+
+              <section class="card" aria-label="Cost estimate">
+                <div class="cost">
+                  <p class="fig">
+                    <span>Cost estimate</span>
+                    <strong>US$1,300.68</strong>
+                    <span>Last 30 days</span>
+                  </p>
+                  <div class="bars" role="img" aria-label="Illustrative cost bars for the last 30 days">
+                    <span style="height:22%"></span><span style="height:30%"></span><span style="height:18%"></span><span style="height:36%"></span><span style="height:28%"></span><span style="height:44%"></span><span style="height:26%"></span><span style="height:40%"></span><span style="height:34%"></span><span style="height:52%"></span><span style="height:38%"></span><span style="height:48%"></span><span style="height:32%"></span><span style="height:58%"></span><span style="height:46%"></span><span style="height:64%"></span><span style="height:42%"></span><span style="height:72%"></span><span style="height:55%"></span><span style="height:80%"></span><span style="height:62%"></span><span style="height:88%"></span><span style="height:70%"></span><span style="height:76%"></span>
+                  </div>
+                  <p class="fig fig-end">
+                    <span>Last day</span>
+                    <strong>US$8.45</strong>
+                    <span>Estimate</span>
+                  </p>
+                </div>
+              </section>
+
+              <section class="card" aria-label="Token activity">
+                <div class="card-head">
+                  <p class="heat-title">Token activity</p>
+                  <div class="modes" role="group" aria-label="Activity range">
+                    <button type="button" data-mode="day" aria-pressed="true">Day</button>
+                    <button type="button" data-mode="week" aria-pressed="false">Week</button>
+                    <button type="button" data-mode="total" aria-pressed="false">Total</button>
+                  </div>
+                </div>
+                <div class="heat" id="heat" aria-hidden="true"></div>
+                <div class="months" aria-hidden="true">
+                  <span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>
+                </div>
+              </section>
+            </div>
+
+            <div class="foot">
+              <p class="on-glass">Updated 18:09</p>
+              <div class="foot-actions" role="group" aria-label="Plate actions">
+                <button class="icon-btn" type="button" aria-label="Refresh">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M13 8a5 5 0 1 1-1.4-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M12.8 2.6v2.6H10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="icon-btn" type="button" aria-label="Settings">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <p class="pill"><span class="dot" aria-hidden="true"></span>Weekly 97% · 6d</p>
+      </div>
+    </div>
+
+    <aside class="controls" id="controls" aria-labelledby="feather-title">
+      <h2 id="feather-title">Feather</h2>
+      <div class="swatch" aria-hidden="true"><div id="swatch"></div></div>
+      <div class="examples" role="radiogroup" aria-label="Section 2.4 examples">
+        <button type="button" role="radio" data-example="clear" aria-checked="false">Clearer</button>
+        <button type="button" role="radio" data-example="default" aria-checked="true">Default</button>
+        <button type="button" role="radio" data-example="dark" aria-checked="false">Darker</button>
+      </div>
+      <p class="note" id="example-note">Default · degree 0.45</p>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="start">Starting blackness</label>
+          <output id="start-out" for="start">1</output>
+        </div>
+        <input id="start" type="range" min="0" max="1" step="0.01" value="1" aria-describedby="start-hint">
+        <span class="sr" id="start-hint">0 to 1. Default 1.</span>
+      </div>
+      <div class="field">
+        <div class="field-top">
+          <label for="floor">Bottom tint</label>
+          <output id="floor-out" for="floor">0.18</output>
+        </div>
+        <input id="floor" type="range" min="0" max="0.55" step="0.01" value="0.18" aria-describedby="floor-hint">
+        <span class="sr" id="floor-hint">0 to 0.55. Default 0.18.</span>
+      </div>
+      <div class="field">
+        <div class="field-top">
+          <label for="anchor">Anchor length</label>
+          <output id="anchor-out" for="anchor">36.9%</output>
+        </div>
+        <input id="anchor" type="range" min="0" max="1" step="0.001" value="0.369" aria-describedby="anchor-hint">
+        <span class="sr" id="anchor-hint">Share of the shell that stays at the starting blackness. Default 36.9 percent. Anchor plus feather stays within the shell.</span>
+      </div>
+      <div class="field">
+        <div class="field-top">
+          <label for="feather-length">Feather length</label>
+          <output id="feather-out" for="feather-length">48.6%</output>
+        </div>
+        <input id="feather-length" type="range" min="0" max="1" step="0.001" value="0.486" aria-describedby="feather-hint">
+        <span class="sr" id="feather-hint">Share of the shell that falls from the starting blackness to the bottom tint. Default 48.6 percent.</span>
+      </div>
+      <div class="field">
+        <div class="field-top">
+          <label for="curve">Curve steepness</label>
+          <output id="curve-out" for="curve">1.65</output>
+        </div>
+        <input id="curve" type="range" min="1" max="3" step="0.01" value="1.65" aria-describedby="curve-hint">
+        <span class="sr" id="curve-hint">The spec leaves the range open. This slider runs from 1 to 3 so the examples 1.4, 1.65, and 2 fit on it. A larger exponent drops faster in the front of the feather.</span>
+      </div>
+      <p class="sum" id="sum">Anchor plus feather covers 85.5% of the shell.</p>
+      <label class="check">
+        <input id="solid" type="checkbox">
+        <span>Reduced transparency</span>
+      </label>
+      <p class="solid-note" id="solid-note" hidden>Solid fill replaces clear glass. The feather is a mask on clear glass, so these sliders wait.</p>
+      <button class="copy" type="button" id="copy">Copy</button>
+      <p class="sr" id="copy-status" role="status"></p>
+      <p class="sr" id="feather-status" role="status"></p>
+    </aside>
+  </div>
+
+  <section class="lesson" id="mask" aria-labelledby="mask-title">
+    <h2 id="mask-title">The mask</h2>
+    <p>The shell under the mask is clear. The wallpaper shows through. The feather is black, from the top of the shell to the bottom, and it never becomes a blur.</p>
+    <dl class="terms">
+      <div>
+        <dt>Starting blackness</dt>
+        <dd>Opacity of the black at the top edge. Range 0 to 1. Default 1.</dd>
+      </div>
+      <div>
+        <dt>Bottom tint</dt>
+        <dd>Opacity that remains at the end of the fall, so a bright wallpaper still keeps the type readable. Range 0 to 0.55. Default 0.18.</dd>
+      </div>
+      <div>
+        <dt>Anchor length</dt>
+        <dd>The stretch from the top that holds the starting blackness. Default 36.9% of the shell.</dd>
+      </div>
+      <div>
+        <dt>Feather length</dt>
+        <dd>The stretch that moves from the starting blackness to the bottom tint. Default 48.6% of the shell. Anchor plus feather stays inside the shell. A longer anchor shortens the feather when the two would pass the bottom.</dd>
+      </div>
+      <div>
+        <dt>Curve steepness</dt>
+        <dd>Across the feather, <code>u</code> runs from 0 to 1. Hermite smoothstep is <code>u² (3 − 2u)</code>. Remaining blackness is <code>(1 − smoothstep)</code> raised to the exponent. A larger exponent drops faster in the front of the feather. The spec describes that curve and does not publish a single function, and it does not fix a numeric range. The examples are 2, 1.65, and 1.4. This slider runs from 1 to 3 so those three sit on it.</dd>
+      </div>
+    </dl>
+    <div class="table-wrap">
+      <table>
+        <caption>Section 2.4 examples</caption>
+        <thead>
+          <tr><th>Example</th><th>Degree</th><th>Anchor</th><th>Feather</th><th>Curve</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Clearer</td><td>0.8</td><td>6%</td><td>62%</td><td>2</td></tr>
+          <tr><td>Default</td><td>0.45</td><td>36.9%</td><td>48.6%</td><td>1.65</td></tr>
+          <tr><td>Darker</td><td>0.2</td><td>70%</td><td>28%</td><td>1.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each example uses starting blackness 1 and bottom tint 0.18. Degree is QuotaView’s mapping, where starting blackness stays at 1. Changing the starting blackness is the blackness control.</p>
+  </section>
+
+  <section class="lesson" id="plate-rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">The plate</h2>
+    <ul>
+      <li>Reading groups sit on one inset card. The card keeps a white wash of 0.06 and darkens what shows through it by 22%. The edge is a 0.5px hairline at white 0.07. The card has no blur of its own.</li>
+      <li>Chips and round icon buttons are the glass controls. Neighbors sit 10pt apart, the spec’s group spacing. The round controls are 28pt. The activity switch is 20pt.</li>
+      <li>The shell corner is 26pt. The card corner is 14pt. The status pill under the shell is a capsule, 28pt tall, filled at black 0.24, with a 6pt emerald dot.</li>
+      <li>Type that sits on the clear glass with no fill of its own carries a black shadow at opacity 0.32, blur 2px, offset 0.5px. Numbers use tabular figures.</li>
+      <li>The window stroke is the spec’s top-lit white gradient, 0.75px, from 0.24 to 0.08 to 0.04. The plate draws no window shadow.</li>
+    </ul>
+    <p class="squircle-yes">This browser rounds the shell with <code>corner-shape: squircle</code>, a stand-in for the continuous corner.</p>
+    <p class="squircle-no">This browser rounds the shell with a standard corner. <code>corner-shape: squircle</code> is the stand-in for the continuous corner where the engine has it.</p>
+  </section>
+
+  <section class="lesson" id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">Browser plate</h2>
+    <ul>
+      <li>SwiftUI <code>glassEffect</code> bends the wallpaper at the rim. This page leaves the picture straight. The bright system highlight on a real Liquid Glass edge is absent. The stroke above is the top-lit gradient from the spec.</li>
+      <li><code>GlassEffectContainer</code> merges the optics of neighboring controls. Here the 10pt gap is spacing only.</li>
+      <li>The type is the system UI font with tabular figures, in place of SF Pro, SF Mono, and AstaSans.</li>
+      <li>The field behind the shell is a still SVG painted from the spec’s aurora stops: brand blue, substage indigo, and a top glow of accent blue at 0.15. It is a stand-in for the Metal micro-aurora and for the desktop wallpaper.</li>
+      <li>Reduced transparency fills the shell with the scrim at 98% opacity, the inset cards with black 0.40, and the stroke with white 0.30 at 0.5px. Text shadows on the glass clear. macOS 14–15 materials have no browser equivalent on this page.</li>
+      <li>Reduced motion, <code>?reduce=1</code>, holds chip and icon scale at 1. <code>?motion=1</code> brings the scale back unless <code>?reduce=1</code> is also set. The feather is a still mask either way. <code>?solid=1</code> opens the solid fill.</li>
+    </ul>
+  </section>
+</main>
+<script src="shared/site-header.js?v=69" defer></script>
+<script>
+(function () {
+  var EXAMPLES = {
+    clear: { name: "Clearer", degree: 0.8, start: 1, floor: 0.18, anchor: 0.06, feather: 0.62, curve: 2 },
+    default: { name: "Default", degree: 0.45, start: 1, floor: 0.18, anchor: 0.369, feather: 0.486, curve: 1.65 },
+    dark: { name: "Darker", degree: 0.2, start: 1, floor: 0.18, anchor: 0.7, feather: 0.28, curve: 1.4 }
+  };
+
+  var params = new URLSearchParams(location.search);
+  var dirty = false;
+  var state = {
+    start: readNum("start", 1, 0, 1),
+    floor: readNum("floor", 0.18, 0, 0.55),
+    anchor: readNum("anchor", 0.369, 0, 1),
+    feather: readNum("feather", 0.486, 0, 1),
+    curve: readNum("curve", 1.65, 1, 3),
+    solid: false
+  };
+  if (state.anchor + state.feather > 1) state.feather = 1 - state.anchor;
+
+  var solidParam = params.get("solid");
+  var reduceTransparency = false;
+  try {
+    reduceTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
+  } catch (e) {}
+  if (solidParam === "1") state.solid = true;
+  else if (solidParam === "0") state.solid = false;
+  else state.solid = reduceTransparency;
+
+  var panel = document.getElementById("panel");
+  var featherEl = document.getElementById("feather");
+  var swatch = document.getElementById("swatch");
+  var stage = document.getElementById("plate");
+  var controls = document.getElementById("controls");
+  var sum = document.getElementById("sum");
+  var note = document.getElementById("example-note");
+  var solidBox = document.getElementById("solid");
+  var solidNote = document.getElementById("solid-note");
+  var status = document.getElementById("feather-status");
+  var copyBtn = document.getElementById("copy");
+  var copyStatus = document.getElementById("copy-status");
+  var heat = document.getElementById("heat");
+  var ranges = {
+    start: document.getElementById("start"),
+    floor: document.getElementById("floor"),
+    anchor: document.getElementById("anchor"),
+    feather: document.getElementById("feather-length"),
+    curve: document.getElementById("curve")
+  };
+  var outputs = {
+    start: document.getElementById("start-out"),
+    floor: document.getElementById("floor-out"),
+    anchor: document.getElementById("anchor-out"),
+    feather: document.getElementById("feather-out"),
+    curve: document.getElementById("curve-out")
+  };
+
+  function readNum(name, fallback, min, max) {
+    if (!params.has(name)) return fallback;
+    var v = Number(params.get(name));
+    if (!isFinite(v)) return fallback;
+    if (v < min) return min;
+    if (v > max) return max;
+    return v;
+  }
+
+  function trimNum(n) {
+    return String(Math.round(n * 1000) / 1000);
+  }
+
+  function pct(n) {
+    var s = (n * 100).toFixed(1);
+    if (s.slice(-2) === ".0") s = s.slice(0, -2);
+    return s + "%";
+  }
+
+  function smoothstep(t) {
+    var u = t < 0 ? 0 : t > 1 ? 1 : t;
+    return u * u * (3 - 2 * u);
+  }
+
+  function opacityAt(y) {
+    if (y <= state.anchor || state.feather <= 0) {
+      if (state.feather <= 0 && y > state.anchor) return state.floor;
+      return state.start;
+    }
+    var end = state.anchor + state.feather;
+    if (y >= end) return state.floor;
+    var u = (y - state.anchor) / state.feather;
+    var remain = Math.pow(1 - smoothstep(u), state.curve);
+    return state.floor + (state.start - state.floor) * remain;
+  }
+
+  function featherImage() {
+    var parts = [];
+    var n = 72;
+    var i;
+    for (i = 0; i <= n; i++) {
+      var y = i / n;
+      var o = opacityAt(y);
+      if (o < 0) o = 0;
+      if (o > 1) o = 1;
+      parts.push("rgba(0,0,0," + o.toFixed(4) + ") " + (y * 100).toFixed(2) + "%");
+    }
+    return "linear-gradient(to bottom," + parts.join(",") + ")";
+  }
+
+  function matchExample() {
+    var ids = ["clear", "default", "dark"];
+    var i;
+    for (i = 0; i < ids.length; i++) {
+      var ex = EXAMPLES[ids[i]];
+      if (Math.abs(state.start - ex.start) < 0.005 &&
+          Math.abs(state.floor - ex.floor) < 0.005 &&
+          Math.abs(state.anchor - ex.anchor) < 0.0008 &&
+          Math.abs(state.feather - ex.feather) < 0.0008 &&
+          Math.abs(state.curve - ex.curve) < 0.005) return ids[i];
+    }
+    return "";
+  }
+
+  function syncRange(key, value) {
+    var el = ranges[key];
+    if (document.activeElement === el && Math.abs(Number(el.value) - value) < 0.0004) return;
+    el.value = String(value);
+  }
+
+  function render() {
+    var image = featherImage();
+    featherEl.style.backgroundImage = image;
+    swatch.style.backgroundImage = image;
+    stage.classList.toggle("is-solid", state.solid);
+    controls.classList.toggle("is-locked", state.solid);
+    solidBox.checked = state.solid;
+    solidNote.hidden = !state.solid;
+
+    var preset = matchExample();
+    var radios = controls.querySelectorAll(".examples [role='radio']");
+    var r;
+    for (r = 0; r < radios.length; r++) {
+      var on = radios[r].getAttribute("data-example") === preset;
+      radios[r].setAttribute("aria-checked", on ? "true" : "false");
+      radios[r].disabled = state.solid;
+    }
+    ["start", "floor", "anchor", "feather", "curve"].forEach(function (key) {
+      ranges[key].disabled = state.solid;
+    });
+
+    syncRange("start", state.start);
+    syncRange("floor", state.floor);
+    syncRange("anchor", state.anchor);
+    syncRange("feather", state.feather);
+    syncRange("curve", state.curve);
+
+    outputs.start.textContent = trimNum(state.start);
+    outputs.floor.textContent = trimNum(state.floor);
+    outputs.anchor.textContent = pct(state.anchor);
+    outputs.feather.textContent = pct(state.feather);
+    outputs.curve.textContent = trimNum(state.curve);
+
+    ranges.start.setAttribute("aria-valuetext", trimNum(state.start));
+    ranges.floor.setAttribute("aria-valuetext", trimNum(state.floor));
+    ranges.anchor.setAttribute("aria-valuetext", pct(state.anchor));
+    ranges.feather.setAttribute("aria-valuetext", pct(state.feather));
+    ranges.curve.setAttribute("aria-valuetext", trimNum(state.curve));
+
+    var cover = state.anchor + state.feather;
+    sum.textContent = "Anchor plus feather covers " + pct(cover) + " of the shell.";
+    note.textContent = preset ? EXAMPLES[preset].name + " · degree " + EXAMPLES[preset].degree : "Custom";
+
+    var top = opacityAt(0);
+    var mid = opacityAt(0.5);
+    var bottom = opacityAt(1);
+    panel.dataset.start = trimNum(state.start);
+    panel.dataset.floor = trimNum(state.floor);
+    panel.dataset.anchor = trimNum(state.anchor);
+    panel.dataset.feather = trimNum(state.feather);
+    panel.dataset.curve = trimNum(state.curve);
+    panel.dataset.preset = preset || "custom";
+    panel.dataset.solid = state.solid ? "1" : "0";
+    panel.dataset.top = top.toFixed(3);
+    panel.dataset.mid = mid.toFixed(3);
+    panel.dataset.bottom = bottom.toFixed(3);
+
+    if (dirty) writeQuery();
+  }
+
+  function announce() {
+    var preset = matchExample();
+    var name = preset ? EXAMPLES[preset].name + " example. " : "Custom. ";
+    status.textContent = name +
+      "Starting blackness " + trimNum(state.start) +
+      ", bottom tint " + trimNum(state.floor) +
+      ", anchor " + pct(state.anchor) +
+      ", feather " + pct(state.feather) +
+      ", curve " + trimNum(state.curve) + ".";
+  }
+
+  function writeQuery() {
+    var q = new URLSearchParams(location.search);
+    q.set("start", trimNum(state.start));
+    q.set("floor", trimNum(state.floor));
+    q.set("anchor", trimNum(state.anchor));
+    q.set("feather", trimNum(state.feather));
+    q.set("curve", trimNum(state.curve));
+    if (state.solid) q.set("solid", "1");
+    else q.delete("solid");
+    var next = "?" + q.toString();
+    if (location.search === next) return;
+    history.replaceState(null, "", next);
+  }
+
+  function bindRange(key) {
+    ranges[key].addEventListener("input", function () {
+      var v = Number(ranges[key].value);
+      dirty = true;
+      if (key === "anchor") {
+        state.anchor = v;
+        if (state.anchor + state.feather > 1) state.feather = 1 - state.anchor;
+      } else if (key === "feather") {
+        var max = 1 - state.anchor;
+        state.feather = v > max ? max : v;
+      } else {
+        state[key] = v;
+      }
+      render();
+    });
+    ranges[key].addEventListener("change", announce);
+  }
+
+  ["start", "floor", "anchor", "feather", "curve"].forEach(bindRange);
+
+  controls.querySelector(".examples").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-example]");
+    if (!btn || btn.disabled) return;
+    var ex = EXAMPLES[btn.getAttribute("data-example")];
+    dirty = true;
+    state.start = ex.start;
+    state.floor = ex.floor;
+    state.anchor = ex.anchor;
+    state.feather = ex.feather;
+    state.curve = ex.curve;
+    render();
+    announce();
+  });
+
+  controls.querySelector(".examples").addEventListener("keydown", function (event) {
+    var keys = ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"];
+    if (keys.indexOf(event.key) === -1) return;
+    var buttons = [].slice.call(controls.querySelectorAll(".examples [role='radio']:not(:disabled)"));
+    if (!buttons.length) return;
+    var i = buttons.indexOf(document.activeElement);
+    if (i < 0) i = 0;
+    if (event.key === "Home") i = 0;
+    else if (event.key === "End") i = buttons.length - 1;
+    else if (event.key === "ArrowRight" || event.key === "ArrowDown") i = (i + 1) % buttons.length;
+    else i = (i - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    buttons[i].focus();
+    buttons[i].click();
+  });
+
+  solidBox.addEventListener("change", function () {
+    dirty = true;
+    state.solid = solidBox.checked;
+    render();
+    announce();
+  });
+
+  var agents = document.querySelector(".chips");
+  function selectAgent(btn) {
+    var all = agents.querySelectorAll("[role='radio']");
+    var i;
+    for (i = 0; i < all.length; i++) all[i].setAttribute("aria-checked", all[i] === btn ? "true" : "false");
+  }
+  agents.addEventListener("click", function (event) {
+    var btn = event.target.closest("[role='radio']");
+    if (!btn) return;
+    selectAgent(btn);
+  });
+  agents.addEventListener("keydown", function (event) {
+    var keys = ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"];
+    if (keys.indexOf(event.key) === -1) return;
+    var buttons = [].slice.call(agents.querySelectorAll("[role='radio']"));
+    var i = buttons.indexOf(document.activeElement);
+    if (i < 0) i = 0;
+    if (event.key === "Home") i = 0;
+    else if (event.key === "End") i = buttons.length - 1;
+    else if (event.key === "ArrowRight" || event.key === "ArrowDown") i = (i + 1) % buttons.length;
+    else i = (i - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    buttons[i].focus();
+    selectAgent(buttons[i]);
+  });
+
+  var mode = "day";
+  var cols = 35;
+  var rows = 7;
+  var grid = [];
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rand = mulberry32(2130941);
+  var c;
+  var row;
+  for (c = 0; c < cols; c++) {
+    var col = [];
+    var t = c / (cols - 1);
+    var base = Math.pow(t, 0.85);
+    for (row = 0; row < rows; row++) {
+      var n = rand();
+      var level = 0;
+      if (n > 0.48 - base * 0.36) level = Math.min(1, base * 0.5 + n * 0.65);
+      if (t > 0.74 && n > 0.62) level = Math.min(1, level + 0.3);
+      col.push(level);
+    }
+    grid.push(col);
+  }
+  var cells = [];
+  for (c = 0; c < cols; c++) {
+    for (row = 0; row < rows; row++) {
+      var cell = document.createElement("i");
+      heat.appendChild(cell);
+      cells.push(cell);
+    }
+  }
+  function paintHeat() {
+    var i = 0;
+    for (c = 0; c < cols; c++) {
+      var mean = 0;
+      for (row = 0; row < rows; row++) mean += grid[c][row];
+      mean /= rows;
+      for (row = 0; row < rows; row++) {
+        var v = grid[c][row];
+        if (mode === "week") v = mean;
+        else if (mode === "total") v = v <= 0 ? 0.12 : Math.min(1, 0.4 + v * 0.6);
+        var color = "rgba(255,255,255,0.06)";
+        if (v > 0.02) {
+          var alpha = 0.28 + 0.72 * v;
+          color = "rgba(92,148,250," + alpha.toFixed(3) + ")";
+        }
+        cells[i].style.background = color;
+        i++;
+      }
+    }
+  }
+  paintHeat();
+  var modes = document.querySelector(".modes");
+  modes.addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-mode]");
+    if (!btn) return;
+    mode = btn.getAttribute("data-mode");
+    var all = modes.querySelectorAll("button");
+    var i;
+    for (i = 0; i < all.length; i++) all[i].setAttribute("aria-pressed", all[i] === btn ? "true" : "false");
+    paintHeat();
+  });
+
+  function copyText(text) {
+    function done(ok) {
+      copyBtn.classList.toggle("is-done", ok);
+      copyBtn.classList.toggle("is-fail", !ok);
+      copyBtn.textContent = ok ? "Copied" : "Copy failed";
+      copyStatus.textContent = ok ? "Copied the feather parameters." : "Copy failed.";
+      window.setTimeout(function () {
+        copyBtn.classList.remove("is-done", "is-fail");
+        copyBtn.textContent = "Copy";
+      }, 1600);
+    }
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-999px";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(area);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var preset = matchExample();
+    var lines = [
+      "Liquid Glass feather, from Duoasa/Liquid-Glass-Design-Spec section 2.4.",
+      "Web study of the visual rules. Native path: SwiftUI .glassEffect(.clear) and AppKit.",
+      "startOpacity: " + trimNum(state.start),
+      "floorOpacity: " + trimNum(state.floor),
+      "anchor: " + pct(state.anchor),
+      "feather: " + pct(state.feather),
+      "curve: " + trimNum(state.curve),
+      preset ? "example: " + EXAMPLES[preset].name + " (degree " + EXAMPLES[preset].degree + ")" : "example: custom",
+      "Anchor plus feather stays within the shell."
+    ];
+    copyText(lines.join("\n"));
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

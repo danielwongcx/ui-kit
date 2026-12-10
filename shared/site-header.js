@@ -28,7 +28,8 @@
         { id: 'soft-delete', label: 'Soft delete', href: 'soft-delete.html' },
         { id: 'morph-pill-cta', label: 'Morph pill', href: 'morph-pill-cta.html' },
         { id: 'orbital-elements', label: 'Orbitals', href: 'orbital-elements.html' },
-        { id: 'corner-check', label: 'Corner check', href: 'corner-check.html' }
+        { id: 'corner-check', label: 'Corner check', href: 'corner-check.html' },
+        { id: 'liquid-glass-spec', label: 'Glass spec', href: 'liquid-glass-spec.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
