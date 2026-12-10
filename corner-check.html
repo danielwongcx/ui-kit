@@ -207,10 +207,11 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
     --blue: #4b8dff;
     --navy: #212d43;
     position: relative;
-    width: 22.6875em;
-    height: 11.6875em;
+    /* 16em wide: check 1.5em is 0.094 of the card, and --c lands at 0.088, matching the reel. */
+    width: 16em;
+    height: calc(16em * 187 / 362);
     flex: 0 0 auto;
-    font-size: min(1rem, calc(100cqi / 24));
+    font-size: min(1.414rem, calc(100cqi / 17));
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -223,7 +224,7 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
     width: 100%;
     height: 100%;
     margin: 0;
-    padding: 1.35em 1.45em 1.45em;
+    padding: 1.08em 1.02em 1.05em;
     border: var(--stroke) solid var(--blue);
     border-radius: 1em;
     background: var(--navy);
@@ -302,10 +303,10 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
 
   .price,
   .title {
-    font-size: 1.5em;
+    font-size: 0.93em;
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
   }
 
   .price { align-self: end; }
@@ -314,14 +315,14 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.35em;
+    gap: 0.12em;
     min-width: 0;
   }
 
   .sub {
-    font-size: 1.0625em;
+    font-size: 0.78em;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.25;
     letter-spacing: -0.01em;
     color: #afbac7;
   }
@@ -459,7 +460,7 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
 
   <div class="controls">
     <label class="size" for="type-size">Type size
-      <input id="type-size" type="range" min="12" max="28" step="1" value="16" aria-describedby="readout">
+      <input id="type-size" type="range" min="12" max="32" step="1" value="23" aria-describedby="readout">
       <output id="size-value" for="type-size">16px</output>
     </label>
   </div>
@@ -578,9 +579,9 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
 
   function fitted() {
     fit.style.fontSize = "";
-    var value = Math.floor(parseFloat(getComputedStyle(card).fontSize) + 0.01);
+    var value = Math.round(parseFloat(getComputedStyle(fit).fontSize));
     if (value < 12) value = 12;
-    if (value > 16) value = 16;
+    if (value > 32) value = 32;
     return value;
   }
 
@@ -597,7 +598,7 @@ A checkbox card cuts the top-left corner around its check. --check is 1.5em, --g
   var typeMatch = (location.search || "").match(/(?:^|[?&])type=(\d{1,2})(?:&|$)/);
   if (typeMatch) {
     var asked = Number(typeMatch[1]);
-    if (asked >= 12 && asked <= 28) {
+    if (asked >= 12 && asked <= 32) {
       touched = true;
       slider.value = String(asked);
       apply(asked);
