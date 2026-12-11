@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smooth interactions v2 · ui-kit</title>
+<meta name="description" content="After applying six Google design skills: Alpine Ink and Atmospheric Glass, scroll-driven progress, native details accordions, View Transitions, and WCAG AA accessibility across sixteen micro-interactions.">
+<meta name="theme-color" content="#0b1326">
+<!--
+Applied Google design skills:
+1. gemini-frontend-design: Alpine Ink & Atmospheric Glass palette, monumental full-bleed hero, 3-size body scale, zero decorative badges or kickers.
+2. design-md + Atmospheric Glass: layered translucent glass surfaces, specular borders, and semantic token architecture (.stitch/DESIGN.md).
+3. modern-web-guidance: pure CSS scroll() progress bar, view() section reveals, linear() spring easing, native details/::details-content accordion, @starting-style overlays, :has() selection, and View Transitions API.
+4. a11y-debugging: semantic label checkboxes, logical h1->h2->h3 order, >= 44px touch targets, and WCAG AA contrast.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<link rel="stylesheet" href="smooth-interactions-v2.css">
+</head>
+<body data-page="smooth-interactions-v2">
+<main>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Opening Full-Bleed Atmospheric Glass Hero -->
+  <section class="glass-band hero" id="weather-scrub" aria-labelledby="hero-title">
+    <div class="rail hero-inner">
+      <h1 class="hero-title" id="hero-title">Motion you feel before you see it</h1>
+      <p class="hero-lede">Sixteen tactile interfaces rebuilt with Alpine Ink, Atmospheric Glass, native CSS primitives, and audited accessibility.</p>
+      <a class="hero-cta" href="smooth-interactions.html">Compare with v1</a>
+
+      <div class="hero-stage">
+        <div class="weather-card" id="weather-card">
+          <div class="weather-top">
+            <div>
+              <h2 class="weather-city">Seoul hourly forecast</h2>
+              <p class="weather-date" id="weather-date">Thursday, Nov 12</p>
+              <p class="weather-cond" id="weather-cond">Windy, High 11°, Low 3°</p>
+            </div>
+            <div class="weather-temp">
+              <span class="roller" id="weather-temp-val">10</span>°
+            </div>
+          </div>
+
+          <div class="weather-scrub-area" id="weather-scrub-area" tabindex="0" role="slider" aria-label="Scrub hourly forecast" aria-valuemin="0" aria-valuemax="23" aria-valuenow="13">
+            <span class="weather-time-pill" id="weather-time-pill">13:00</span>
+            <svg class="weather-svg" viewBox="0 0 360 88" preserveAspectRatio="none" aria-hidden="true">
+              <path class="weather-curve-fill" id="weather-fill-path"></path>
+              <path class="weather-curve-path" id="weather-line-path"></path>
+              <line class="weather-guide" id="weather-guide" x1="195" y1="0" x2="195" y2="88"></line>
+              <circle class="weather-dot" id="weather-dot" cx="195" cy="24" r="6"></circle>
+            </svg>
+            <div class="weather-hours" aria-hidden="true">
+              <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+            </div>
+          </div>
+
+          <div class="weather-days" id="weather-days" role="group" aria-label="Day selector">
+            <button type="button" class="weather-day" data-day="0" aria-pressed="false"><span>Mon</span><span>12°</span></button>
+            <button type="button" class="weather-day" data-day="1" aria-pressed="false"><span>Tue</span><span>14°</span></button>
+            <button type="button" class="weather-day" data-day="2" aria-pressed="false"><span>Wed</span><span>9°</span></button>
+            <button type="button" class="weather-day" data-day="3" aria-pressed="true"><span>Thu</span><span>11°</span></button>
+            <button type="button" class="weather-day" data-day="4" aria-pressed="false"><span>Fri</span><span>13°</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Jump Strip -->
+  <div class="jump-band">
+    <div class="rail">
+      <nav class="jump" aria-label="Interaction studies">
+        <a href="#weather-scrub">Weather scrub</a>
+        <a href="#onboarding">Checklist</a>
+        <a href="#otp">OTP verify</a>
+        <a href="#sdk-tabs">SDK tabs</a>
+        <a href="#multi-delete">Soft delete</a>
+        <a href="#commute">Commute</a>
+        <a href="#holo-card">Holo checkout</a>
+        <a href="#tab-groups">Tab groups</a>
+        <a href="#cover-import">Cover import</a>
+        <a href="#faq-accordion">FAQ accordion</a>
+        <a href="#pause-picker">Pause plan</a>
+        <a href="#folder-drill">Drill-in</a>
+        <a href="#desk-drag">Desk folders</a>
+        <a href="#ai-stream">AI stream</a>
+        <a href="#api-keys">API keys</a>
+        <a href="#ai-rewrite">Word FLIP</a>
+        <a href="#v1-vs-v2">Before vs after</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Light Editorial Band 1 -->
+  <section class="light-band" aria-label="Setup, verification, and selection controls">
+    <div class="rail">
+      <article class="split-study" id="onboarding">
+        <div class="study-copy">
+          <h2>Guide setup without layout jumps</h2>
+          <p>Completing a step shimmers the button, fades the row out, collapses its height cleanly, updates the segmented ring, and reveals the dashboard call to action with @starting-style.</p>
+          <button type="button" class="study-reset" id="ob-reset">Reset checklist</button>
+        </div>
+        <div class="stage" id="ob-card">
+          <div class="ob-head">
+            <div>
+              <h3 class="ob-title blur-swap" id="ob-title">Get started</h3>
+              <p class="ob-sub">
+                <span class="roller" id="ob-done-count" aria-live="polite">2</span>
+                <span>of 5 complete</span>
+              </p>
+            </div>
+            <div class="ob-ring" aria-hidden="true">
+              <svg viewBox="0 0 40 40" id="ob-ring-svg"></svg>
+              <span class="ob-ring-check">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="ob-list" id="ob-active-list"></div>
+
+          <button type="button" class="ob-completed-toggle" id="ob-completed-toggle" aria-expanded="false" aria-controls="ob-completed-drawer">
+            <span>Completed (<span class="roller" id="ob-completed-num">2</span>)</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="ob-completed-drawer" id="ob-completed-drawer" style="height: 0px;">
+            <div class="ob-completed-list" id="ob-completed-list"></div>
+          </div>
+
+          <div class="ob-finish-cta" id="ob-finish-cta" hidden>
+            <button type="button" class="ui-btn ui-btn--primary" id="ob-dashboard-btn">Go to dashboard →</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-study" id="otp">
+        <div class="study-copy">
+          <h2>Verify codes with physical feedback</h2>
+          <p>A spring-driven focus outline glides across digits, wrong codes trigger a crisp damped shake, and valid entries blur-morph cleanly into the confirmed greeting.</p>
+          <button type="button" class="study-reset" id="otp-reset">Reset code</button>
+        </div>
+        <div class="stage otp-stage" id="otp-card">
+          <div class="otp-head">
+            <div>
+              <h3 class="ob-title blur-swap" id="otp-title">Check your email</h3>
+              <p class="ob-sub blur-swap" id="otp-sub">Enter the 6-digit code sent to maya@arden.studio</p>
+            </div>
+            <span class="otp-verified-note" aria-hidden="true">✓ Verified</span>
+          </div>
+
+          <div class="otp-boxes-wrap" id="otp-boxes-wrap">
+            <span class="otp-focus-ring" id="otp-focus-ring" aria-hidden="true"></span>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1 of 6" data-otp-idx="0">
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2 of 6" data-otp-idx="1">
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3 of 6" data-otp-idx="2">
+            <span class="otp-dash" aria-hidden="true">-</span>
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4 of 6" data-otp-idx="3">
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5 of 6" data-otp-idx="4">
+            <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6 of 6" data-otp-idx="5">
+          </div>
+
+          <p class="otp-status blur-swap" id="otp-status" aria-live="polite">Type any 6 digits or test a preset below.</p>
+
+          <div class="otp-actions" id="otp-actions">
+            <button type="button" class="ui-btn ui-btn--primary" id="otp-autofill-btn">Autofill 204 816</button>
+            <button type="button" class="ui-btn" id="otp-wrong-btn">Test wrong code</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-study" id="sdk-tabs">
+        <div class="study-copy">
+          <h2>Switch code samples at matching height</h2>
+          <p>Switching languages slides the segmented thumb with spring inertia while measuring the incoming snippet height synchronously so the code block never snaps.</p>
+        </div>
+        <div class="stage">
+          <div class="sdk-top">
+            <h3 class="ob-title">Send your first event</h3>
+            <span class="sdk-endpoint">POST /v1/track</span>
+          </div>
+          <div class="sdk-bar">
+            <div class="seg-group" role="tablist" aria-label="SDK language" id="sdk-seg">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="seg-btn" role="tab" aria-selected="true" data-lang="node">Node.js</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-lang="python">Python</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-lang="go">Go</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-lang="curl">cURL</button>
+            </div>
+            <button type="button" class="ui-btn" id="sdk-copy-btn">Copy snippet</button>
+          </div>
+          <div class="sdk-code-shell" id="sdk-code-shell">
+            <pre class="sdk-pre" id="sdk-pre"><code id="sdk-code"></code></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-study" id="multi-delete">
+        <div class="study-copy">
+          <h2>Delete rows gently with instant recovery</h2>
+          <p>Real checkbox labels use parent-aware CSS :has() styling. Removing selected rows staggers fade before height collapse and floats an Undo bar via @starting-style.</p>
+          <button type="button" class="study-reset" id="del-reset">Reset files</button>
+        </div>
+        <div class="stage del-stage" id="del-stage">
+          <div class="del-bar">
+            <div class="del-count">
+              <span class="roller" id="del-count-num">3</span>
+              <span id="del-count-label">selected</span>
+            </div>
+            <button type="button" class="ui-btn ui-btn--primary" id="del-action-btn">Delete selected</button>
+          </div>
+          <div class="del-list" id="del-list" role="group" aria-label="Recent files"></div>
+          <div class="undo-toast" id="undo-toast" role="status" aria-live="polite" hidden>
+            <span id="undo-toast-text">3 files deleted</span>
+            <button type="button" class="undo-toast-btn" id="undo-toast-btn">Undo</button>
+            <span class="undo-progress" id="undo-progress"></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-study" id="commute">
+        <div class="study-copy">
+          <h2>Compare travel modes in real time</h2>
+          <p>Selecting Drive, Transit, Walk, or Bike drives a shared spring pill, rolls tabular minutes vertically, and morphs the SVG route path between solid, dashed, and dotted strokes.</p>
+        </div>
+        <div class="stage">
+          <div class="commute-head">
+            <h3 class="ob-title">Work, 535 Mission St</h3>
+            <div class="seg-group" role="tablist" aria-label="Commute mode" id="commute-seg">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="seg-btn" role="tab" aria-selected="true" data-mode="drive">Drive</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-mode="transit">Transit</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-mode="walk">Walk</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-mode="bike">Bike</button>
+            </div>
+          </div>
+
+          <div class="commute-metrics">
+            <div class="commute-time">
+              <span class="roller" id="commute-min">16</span>
+              <span class="commute-unit">min</span>
+            </div>
+            <span class="commute-eta blur-swap" id="commute-eta">Arrive 8:56 AM</span>
+          </div>
+
+          <svg class="commute-route-svg" viewBox="0 0 360 36" aria-hidden="true">
+            <path class="route-track" d="M 14 18 L 346 18"/>
+            <path class="route-line" id="commute-route-line" d="M 14 18 L 346 18"/>
+            <circle class="route-node" id="commute-node-a" cx="14" cy="18" r="5"/>
+            <circle class="route-node" id="commute-node-b" cx="346" cy="18" r="5"/>
+          </svg>
+          <p class="commute-via blur-swap" id="commute-via">via Howard St, 2.6 mi, light traffic</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Atmospheric Glass Band 1: Holographic Checkout + Browser Tab Grouping -->
+  <section class="glass-band glass-showcase" aria-label="Atmospheric glass checkout and workspace studies">
+    <div class="rail">
+      <article class="glass-split" id="holo-card">
+        <div class="study-copy">
+          <h2>Tilt payment surfaces with zero lag</h2>
+          <p>Pointer coordinates update CSS custom properties through requestAnimationFrame springs without re-rendering DOM nodes, while inline card declines expand smoothly in place.</p>
+          <button type="button" class="study-reset" id="holo-reset">Reset checkout</button>
+        </div>
+        <div class="glass-stage">
+          <div class="checkout-grid">
+            <div>
+              <h3 class="checkout-title">Subscribe to Studio Ultra</h3>
+              <div style="margin-top: 0.75rem;">
+                <div class="seg-group" role="tablist" aria-label="Billing interval" id="checkout-seg">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button type="button" class="seg-btn" role="tab" aria-selected="false" data-bill="monthly">Monthly</button>
+                  <button type="button" class="seg-btn" role="tab" aria-selected="true" data-bill="yearly">Yearly −20%</button>
+                </div>
+              </div>
+              <div class="checkout-price">
+                <span class="roller" id="checkout-price">$2,400.00</span>
+                <span class="checkout-period" id="checkout-period">per year</span>
+              </div>
+              <div class="checkout-rows">
+                <div class="checkout-line"><span>Workspace seats</span><strong>Unlimited</strong></div>
+                <div class="checkout-line"><span>Priority rendering</span><strong>Included</strong></div>
+                <div class="checkout-line"><span>Tax estimate</span><strong>$0.00</strong></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="holo-wrap">
+                <div class="holo-card" id="holo-card-el" tabindex="0" aria-label="Interactive 3D payment card">
+                  <div class="holo-sheen" aria-hidden="true"></div>
+                  <div class="holo-top">
+                    <span class="holo-chip" aria-hidden="true"></span>
+                    <span id="holo-brand">Visa</span>
+                  </div>
+                  <div class="holo-num" id="holo-num">•••• •••• •••• 4242</div>
+                  <div class="holo-foot">
+                    <span>hello@arden.studio</span>
+                    <span id="holo-exp">08 / 29</span>
+                  </div>
+                </div>
+              </div>
+              <div class="holo-controls">
+                <button type="button" class="ui-btn ui-btn--glass" id="holo-change-btn">Change card</button>
+                <button type="button" class="ui-btn ui-btn--glass-solid" id="holo-pay-btn">Subscribe</button>
+              </div>
+              <div class="checkout-feedback-wrap" id="checkout-feedback-wrap" style="height: 0px; opacity: 0;">
+                <div class="checkout-feedback is-error" id="checkout-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="glass-split" id="tab-groups">
+        <div class="study-copy">
+          <h2>Collapse open tabs into one capsule</h2>
+          <p>Persistent tab nodes measure their first and last rectangles and glide with translate-only FLIP transforms when grouped or expanded again.</p>
+          <button type="button" class="study-reset" id="tabs-reset">Reset tabs</button>
+        </div>
+        <div class="glass-stage">
+          <div class="browser-shell" id="browser-shell">
+            <div class="browser-chrome">
+              <div class="browser-tabs" id="browser-tabs"></div>
+              <button type="button" class="browser-action-pill" id="tabs-group-btn">
+                <span id="tabs-group-label">Group 2 tabs</span>
+              </button>
+            </div>
+            <div class="browser-body" aria-hidden="true">
+              <div class="mood-tile"><svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#fed7aa"/><circle cx="76" cy="36" r="18" fill="#ea580c" opacity=".8"/><path d="M0 72 Q40 50 120 75 L120 90 L0 90 Z" fill="#9a3412" opacity=".7"/></svg></div>
+              <div class="mood-tile"><svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#bfdbfe"/><rect x="24" y="20" width="72" height="50" rx="8" fill="#2563eb" opacity=".6"/><circle cx="48" cy="40" r="10" fill="#ffffff" opacity=".85"/></svg></div>
+              <div class="mood-tile"><svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#ddd6fe"/><path d="M18 70 L56 26 L98 70 Z" fill="#6d28d9" opacity=".75"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Light Editorial Band 2: Cover Import, Native Details Accordion, Pause Plan, ViewTransition Drill-in -->
+  <section class="light-band" aria-label="Progressive reveal and navigation transitions">
+    <div class="rail">
+      <article class="split-study" id="cover-import">
+        <div class="study-copy">
+          <h2>Resolve imported images from blur to sharp</h2>
+          <p>Picking a Drive asset blurs and scales the canvas while percentage digits roll to completion, sharpening into crisp focus as the transfer lands.</p>
+        </div>
+        <div class="stage">
+          <div class="import-shell">
+            <div class="import-thumbs" role="group" aria-label="Drive photos">
+              <button type="button" class="import-thumb is-selected" data-photo="0" aria-label="Import coast-street.jpg">
+                <svg viewBox="0 0 160 120"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="160" height="120" fill="url(#g0)"/><path d="M0 78 Q55 62 110 76 T160 72 L160 120 L0 120 Z" fill="#1e293b" opacity=".82"/><circle cx="118" cy="36" r="14" fill="#fff7ed" opacity=".9"/></svg>
+              </button>
+              <button type="button" class="import-thumb" data-photo="1" aria-label="Import cedar-gate.jpg">
+                <svg viewBox="0 0 160 120"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#065f46"/></linearGradient></defs><rect width="160" height="120" fill="url(#g1)"/><rect x="36" y="34" width="12" height="86" fill="#991b1b"/><rect x="112" y="34" width="12" height="86" fill="#991b1b"/><rect x="22" y="28" width="116" height="10" rx="3" fill="#b91c1c"/><rect x="30" y="48" width="100" height="7" fill="#dc2626"/></svg>
+              </button>
+              <button type="button" class="import-thumb" data-photo="2" aria-label="Import kyoto-dusk.jpg">
+                <svg viewBox="0 0 160 120"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="60%" stop-color="#db2777"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs><rect width="160" height="120" fill="url(#g2)"/><path d="M0 95 L45 72 L95 88 L135 66 L160 82 L160 120 L0 120 Z" fill="#1e1b4b"/><circle cx="80" cy="54" r="16" fill="#fde047" opacity=".85"/></svg>
+              </button>
+              <button type="button" class="import-thumb" data-photo="3" aria-label="Import alley-rain.jpg">
+                <svg viewBox="0 0 160 120"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs><rect width="160" height="120" fill="url(#g3)"/><circle cx="52" cy="48" r="12" fill="#f43f5e" opacity=".85"/><circle cx="108" cy="58" r="10" fill="#38bdf8" opacity=".85"/><rect x="30" y="92" width="100" height="6" rx="3" fill="#94a3b8" opacity=".4"/></svg>
+              </button>
+            </div>
+
+            <div class="import-main">
+              <p class="import-breadcrumb">Projects / <strong>Japan, on film</strong></p>
+              <div class="import-canvas" id="import-canvas">
+                <div class="import-cover-art" id="import-cover-art"></div>
+                <span class="import-status-bar shimmer-text" id="import-pill">Importing</span>
+              </div>
+              <div class="import-status">
+                <div class="import-meta">
+                  <span id="import-filename">coast-street.jpg, 2.6 MB</span>
+                  <span><span class="roller" id="import-pct">100</span>%</span>
+                </div>
+                <div class="import-track"><div class="import-fill" id="import-fill"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-study" id="faq-accordion">
+        <div class="study-copy">
+          <h2>Expand answers with native CSS sizing</h2>
+          <p>Built on semantic &lt;details&gt; and &lt;summary&gt; elements using interpolate-size: allow-keywords and ::details-content, allowing multiple open items and instant find-in-page support.</p>
+        </div>
+        <div class="stage">
+          <div class="faq-head">
+            <h3 class="ob-title">Plans and billing</h3>
+            <button type="button" class="ui-btn" id="faq-toggle-all" aria-expanded="false">Expand all</button>
+          </div>
+          <div class="faq-list" id="faq-list"></div>
+        </div>
+      </article>
+
+      <article class="split-study" id="pause-picker">
+        <div class="study-copy">
+          <h2>Preview billing pauses before confirming</h2>
+          <p>Selecting pause length ripples across six calendar tiles with a 35ms stagger, marks the exact resume month in teal, and updates savings with rolling numerals.</p>
+        </div>
+        <div class="stage">
+          <div class="pause-head">
+            <div>
+              <h3 class="ob-title">Pro plan, $12 per month</h3>
+              <p class="ob-sub blur-swap" id="pause-next-charge">Next charge after pause: Feb 14, 2027 ($12.00)</p>
+            </div>
+            <div class="seg-group" role="tablist" aria-label="Pause duration" id="pause-seg">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-months="1">1 month</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="true" data-months="2">2 months</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-months="3">3 months</button>
+            </div>
+          </div>
+
+          <div class="pause-months" id="pause-months"></div>
+
+          <div class="pause-foot">
+            <span class="pause-savings">You will not be charged <strong>$<span class="roller" id="pause-save-val">24</span></strong></span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" class="ui-btn" id="pause-keep-btn">Keep plan</button>
+              <button type="button" class="ui-btn ui-btn--primary" id="pause-confirm-btn">Pause 2 months</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-study" id="folder-drill">
+        <div class="study-copy">
+          <h2>Drill into folders with View Transitions</h2>
+          <p>Navigating directories triggers progressive document.startViewTransition() snapshots when available, pairing directional blur crossfades with FLIP-animated breadcrumbs.</p>
+        </div>
+        <div class="stage">
+          <nav class="drill-crumbs" id="drill-crumbs" aria-label="Folder path"></nav>
+          <div class="drill-viewport" id="drill-viewport">
+            <div class="drill-panel" id="drill-panel"></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Atmospheric Glass Band 2: Frosted Folder Drag-and-Drop -->
+  <section class="glass-band glass-showcase" aria-label="Frosted-glass folder drag and drop">
+    <div class="rail">
+      <article class="glass-split" id="desk-drag">
+        <div class="study-copy">
+          <h2>Move stacked files into frosted folders</h2>
+          <p>Dragging selected cards gathers them into a 3D fanned stack, tilts the target frosted-glass folder flap open on hover, and increments the folder count with rolling numerals.</p>
+          <button type="button" class="study-reset" id="desk-reset-btn">Reset desk</button>
+        </div>
+        <div class="glass-stage" id="desk-stage">
+          <div class="desk-bar">
+            <div>
+              <h3 class="checkout-title">Workspace desk</h3>
+              <p class="desk-sub" id="desk-sub">3 files selected, drag to a folder</p>
+            </div>
+            <button type="button" class="ui-btn ui-btn--glass-solid" id="desk-demo-btn">Demo move to Clients</button>
+          </div>
+
+          <div class="desk-files" id="desk-files"></div>
+
+          <div class="desk-folders" id="desk-folders">
+            <div class="desk-folder desk-folder--brand" data-folder="brand">
+              <div class="folder-tab"></div>
+              <div class="folder-back"></div>
+              <div class="folder-papers"></div>
+              <div class="folder-front">
+                <span class="folder-name">Brand</span>
+                <span class="folder-count roller" id="folder-count-brand">12</span>
+              </div>
+            </div>
+            <div class="desk-folder desk-folder--clients" data-folder="clients">
+              <div class="folder-tab"></div>
+              <div class="folder-back"></div>
+              <div class="folder-papers"></div>
+              <div class="folder-front">
+                <span class="folder-name">Clients</span>
+                <span class="folder-count roller" id="folder-count-clients">4</span>
+              </div>
+            </div>
+            <div class="desk-folder desk-folder--archive" data-folder="archive">
+              <div class="folder-tab"></div>
+              <div class="folder-back"></div>
+              <div class="folder-papers"></div>
+              <div class="folder-front">
+                <span class="folder-name">Archive</span>
+                <span class="folder-count roller" id="folder-count-archive">31</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Light Editorial Band 3: AI Stream, API Keys, Word Rewrite, and Before vs After -->
+  <section class="light-band" aria-label="Streaming answers, credentials, and word reflow">
+    <div class="rail">
+      <article class="split-study" id="ai-stream">
+        <div class="study-copy">
+          <h2>Stream answers with chromatic leading edges</h2>
+          <p>Each newly streamed token enters through soft blur and chromatic highlight tints before settling smoothly into crisp dark body ink alongside inline source citations.</p>
+          <button type="button" class="study-reset" id="stream-replay-btn">Replay stream</button>
+        </div>
+        <div class="stage">
+          <div class="stream-prompt">When do the autumn leaves peak in Kyoto this year?</div>
+          <p class="stream-status" id="stream-status">Kept 6 of 9 pages, writing...</p>
+          <div class="stream-body" id="stream-body" aria-live="polite"></div>
+        </div>
+      </article>
+
+      <article class="split-study" id="api-keys">
+        <div class="study-copy">
+          <h2>Reveal and copy secrets cleanly in place</h2>
+          <p>Copying a key expands the row smoothly to show the token and confirmation copy while transforming the action control without shifting neighboring items.</p>
+        </div>
+        <div class="stage">
+          <h3 class="ob-title">API keys, 3 of 4 active</h3>
+          <div class="key-list" id="key-list"></div>
+        </div>
+      </article>
+
+      <article class="split-study" id="ai-rewrite">
+        <div class="study-copy">
+          <h2>Condense drafts with keyed word FLIP</h2>
+          <p>Applying a concise edit keeps shared words mounted so every retained word glides across line breaks while removed facts dissolve cleanly into the summary rail.</p>
+        </div>
+        <div class="stage">
+          <div class="rw-head">
+            <div>
+              <h3 class="ob-title">October update</h3>
+              <p class="rw-word-delta" id="rw-word-delta">56 to 30 words</p>
+            </div>
+            <div class="rw-actions">
+              <button type="button" class="ui-btn" id="rw-discard-btn">Original</button>
+              <button type="button" class="ui-btn ui-btn--primary" id="rw-accept-btn">Apply suggestion</button>
+            </div>
+          </div>
+          <div class="rw-grid">
+            <div class="rw-prose" id="rw-prose"></div>
+            <div class="rw-facts">
+              <span class="rw-facts-title" id="rw-facts-title">Facts removed: 0</span>
+              <div class="rw-chip" id="rw-chip-0">We launched in early September</div>
+              <div class="rw-chip" id="rw-chip-1">Churn stayed under 1% for a third month</div>
+              <div class="rw-chip" id="rw-chip-2">Kobe Freight</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <section class="diff-band" id="v1-vs-v2" aria-labelledby="diff-heading">
+        <h2 id="diff-heading">Before vs after: v1 to v2</h2>
+        <div class="diff-grid">
+          <div class="diff-col">
+            <h3>Before (v1 baseline)</h3>
+            <ul>
+              <li>Uniform warm beige palette (`#f3efe8`) with centered single-column cards inside grey wells.</li>
+              <li>Tracked uppercase eyebrow labels, numbered prefixes (`01` to `16`), and non-interactive spec pills above every stage.</li>
+              <li>Custom JavaScript `animateHeight` accordion using `div` buttons and manual ARIA synchronization.</li>
+              <li>Manual DOM height transitions for toast alerts and inline status banners without `@starting-style`.</li>
+            </ul>
+          </div>
+          <div class="diff-col">
+            <h3>After (6 Google design skills applied)</h3>
+            <ul>
+              <li>Cool Porcelain (`#f4f6fa`) editorial splits alternating with Midnight Sapphire (`#0b1326`) Atmospheric Glass bands and a `.stitch/DESIGN.md` spec.</li>
+              <li>Monumental full-bleed opening hero with live frosted glass weather scrubber above the fold, zero eyebrows, zero decorative pills, and 3-size body discipline.</li>
+              <li>Native CSS `scroll()` progress hairline, `view()` scroll entry, `linear()` spring easing, `interpolate-size` `<details>` accordions, `:has()` selection, `@starting-style`, and `startViewTransition()`.</li>
+              <li>Audited accessibility with semantic `<label>` checkboxes, logical heading order, `>= 44px` touch targets, and WCAG AA contrast across glass and porcelain.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="colophon">
+          Rebuilt in plain HTML, CSS, and JavaScript using the six Google design skills installed in this project
+          (<code>gemini-frontend-design</code>, <code>design-md</code>, <code>extract-design-md</code>,
+          <code>enhance-prompt</code>, <code>modern-web-guidance</code>, and <code>a11y-debugging</code>).
+          Compare directly with <a href="smooth-interactions.html">v1 (Smooth interactions)</a>.
+          <code>?reduce=1</code> disables travel, tilt, and blur; <code>?motion=1</code> plays motion unless <code>?reduce=1</code> is also set.
+        </p>
+      </section>
+    </div>
+  </section>
+</main>
+<script src="smooth-interactions-v2.js" defer></script>
+<script src="shared/site-header.js?v=72" defer></script>
+</body>
+</html>
