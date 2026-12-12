@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Never lose the question · ui-kit</title>
-<meta name="description" content="The question stays visible after typing. A floating label, a glow on the focused field only, and a hint under the field. 03042027 becomes 03/04/2027. Each field has a clear control, and Clear all fields empties the form. The button says Book the call.">
+<meta name="description" content="The question stays visible after typing. A floating label, a glow on the focused field only, and a hint under the field. 03042027 becomes 03/04/2027. Dissolve clear and error shake included, with Light and Dark specimen modes.">
 <meta name="theme-color" content="#f3f0e8">
 <!--
-Never lose the question. The placeholder is an example, not the label. After typing, the floating label stays, only the focused field glows (border #4F7CFF and a soft 4px shadow, including keyboard focus), and the date hint DAY / MONTH / YEAR stays under the field. 03042027 becomes 03/04/2027. An error replaces the hint and does not clear the field. Each field has a trailing clear control, and Clear all fields empties every field, restoring the empty label, hint, and validation state. The button says Book the call. Study after @theglidestudio.
+Never lose the question. The placeholder is an example, not the label. After typing, the floating label stays, only the focused field glows (border #4F7CFF and a soft 4px shadow, including keyboard focus), and the date hint DAY / MONTH / YEAR stays under the field. 03042027 becomes 03/04/2027. An error replaces the hint with an Error state shake and does not clear the field. Each field has an Input clear with dissolve control, and Clear all fields empties every field, restoring the empty label, hint, and validation state. Specimen includes Light and Dark mode. The button says Book the call. Study after @theglidestudio.
 -->
 <script>
 (function () {
@@ -34,12 +34,11 @@ Never lose the question. The placeholder is an example, not the label. After typ
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="shared/site-header.css?v=10">
 <style>
-  /* Warm paper chrome, same as 16 words. The specimen is the dark form.
-     Glow values are the lesson and stay in px: 1px border #4F7CFF, 4px soft shadow.
-     The source note left several colors as empty literals (background:#). Those are restored below. */
+  /* Warm paper chrome, same as 16 words. The specimen supports Light and Dark mode.
+     Glow values stay exact in px: 1px border #4F7CFF, 4px soft shadow. */
   :root {
     --page: #f3f0e8;
     --ink: #1c1916;
@@ -55,12 +54,29 @@ Never lose the question. The placeholder is an example, not the label. After typ
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --glow: #4f7cff;
     --glow-soft: rgba(79, 124, 255, 0.18);
-    --field: #0c0c0c;
-    --field-on: #10131c;
-    --field-line: #6a6a6a;
-    --demo-ink: #fff;
-    --demo-muted: #c8c8c8;
-    --label-on: #d5e2ff;
+
+    /* Transitions.dev — Input clear with dissolve */
+    --clear-dur: 1000ms;
+    --clear-out-dur: 400ms;
+    --clear-in-dur: 400ms;
+    --clear-out-fly: 12px;
+    --clear-in-fly: 12px;
+    --clear-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --clear-in-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --clear-blur: 2px;
+    --glow-delay: 50ms;
+    --glow-peak-at: 0.15;
+    --glow-opacity: 0.42;
+    --glow-spread: 1.5;
+
+    /* Transitions.dev — Error state shake */
+    --shake-distance: 6px;
+    --shake-overshoot: 4px;
+    --shake-dur-a: 80ms;
+    --shake-dur-b: 60ms;
+    --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --revert-hold: 3000ms;
+    --revert-dur: 280ms;
   }
 
   *,
@@ -187,12 +203,12 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .pills a {
     flex: 0 0 auto;
     white-space: nowrap;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 2rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
     border: 1px solid var(--line);
     color: var(--ink);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
     text-decoration: none;
@@ -238,17 +254,26 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .sheet b { color: var(--code-em); font-weight: 700; }
 
   .copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-top: 0.75rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
+    min-height: 2rem;
+    padding: 0.375rem 0.875rem;
     border: 1px solid var(--btn);
-    border-radius: 2rem;
+    border-radius: 999px;
     background: transparent;
     color: var(--btn);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.2;
   }
+
+  html[data-motion="on"] .copy {
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  }
+
+  .copy:hover { background: rgba(28, 25, 22, 0.06); }
 
   .copy.is-done {
     background: var(--primary);
@@ -262,57 +287,231 @@ Never lose the question. The placeholder is an example, not the label. After typ
     color: var(--btn-ink);
   }
 
-  /* Dark specimen. Empty source colors are filled in here. */
+  /* Specimen stage — Light mode default, Dark mode toggleable */
   .stage-wrap {
+    --wrap-bg: #ebe7dd;
+    --wrap-line: rgba(28, 25, 22, 0.08);
+    --stage-bg: #fcfbf8;
+    --stage-border: rgba(28, 25, 22, 0.10);
+    --demo-ink: #181614;
+    --demo-muted: #57534e;
+    --stage-line: rgba(24, 22, 20, 0.10);
+    --toggle-bg: #efece4;
+    --toggle-on-bg: #ffffff;
+    --toggle-on-ink: #181614;
+    --toggle-on-shadow: 0 1px 2px rgba(24, 22, 20, 0.08), 0 0 0 1px rgba(24, 22, 20, 0.06);
+    --badge-bg: rgba(79, 124, 255, 0.12);
+    --badge-line: rgba(79, 124, 255, 0.24);
+    --badge-ink: #234dc4;
+    --field: #ffffff;
+    --field-on: #f8faff;
+    --field-line: #8c877d;
+    --field-line-hover: #6e6a61;
+    --label-rest: #57534e;
+    --label-on: #2b57d6;
+    --placeholder-ink: #6b665f;
+    --clear-bg: rgba(24, 22, 20, 0.08);
+    --clear-ink: #4a453c;
+    --clear-bg-hover: rgba(24, 22, 20, 0.15);
+    --clear-ink-hover: #181614;
+    --err-line: #dc2626;
+    --err-glow: rgba(220, 38, 38, 0.16);
+    --err-ink: #b91c1c;
+    --err-field-bg: #fffafa;
+    --cta-bg: #181614;
+    --cta-ink: #fcfbf8;
+    --cta-hover: #2e2a26;
+    --ghost-hover: rgba(24, 22, 20, 0.06);
+    --res-ok-bg: #ecfdf3;
+    --res-ok-line: #16a34a;
+    --res-ok-ink: #14532d;
+    --res-err-bg: #fef2f2;
+    --res-err-line: #dc2626;
+    --res-err-ink: #991b1b;
+    --recipe-bg: #f3f0e8;
+    --recipe-line: rgba(24, 22, 20, 0.10);
+    --recipe-ink: #2c2824;
+    --recipe-em: #234dc4;
+    --stage-copy-line: rgba(24, 22, 20, 0.28);
+    --stage-copy-ink: #181614;
+    --stage-copy-hover: rgba(24, 22, 20, 0.05);
+    --stage-copy-done-bg: #1e3a32;
+    --stage-copy-done-ink: #fcfbf8;
+
     margin-top: 1rem;
-    padding: 1rem;
+    padding: 0.5rem;
     border-radius: 1.25rem;
-    background: #000;
+    border: 1px solid var(--wrap-line);
+    background: var(--wrap-bg);
     color: var(--demo-ink);
+    caret-color: var(--demo-ink);
+    color-scheme: light;
+  }
+
+  .stage-wrap[data-stage-theme="dark"] {
+    --wrap-bg: #090a0d;
+    --wrap-line: rgba(255, 255, 255, 0.08);
+    --stage-bg: #121318;
+    --stage-border: rgba(255, 255, 255, 0.10);
+    --demo-ink: #f5f5f7;
+    --demo-muted: #a8adb8;
+    --stage-line: rgba(255, 255, 255, 0.10);
+    --toggle-bg: #1c1e26;
+    --toggle-on-bg: #f5f5f7;
+    --toggle-on-ink: #0c0d11;
+    --toggle-on-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --badge-bg: rgba(79, 124, 255, 0.16);
+    --badge-line: rgba(79, 124, 255, 0.34);
+    --badge-ink: #9ebaff;
+    --field: #0b0c10;
+    --field-on: #101422;
+    --field-line: #636875;
+    --field-line-hover: #848b9c;
+    --label-rest: #a8adb8;
+    --label-on: #b8ceff;
+    --placeholder-ink: #9ca3b2;
+    --clear-bg: rgba(255, 255, 255, 0.12);
+    --clear-ink: #d4d8e2;
+    --clear-bg-hover: rgba(255, 255, 255, 0.22);
+    --clear-ink-hover: #ffffff;
+    --err-line: #f87171;
+    --err-glow: rgba(248, 113, 113, 0.22);
+    --err-ink: #fca5a5;
+    --err-field-bg: #1a1014;
+    --cta-bg: #f5f5f7;
+    --cta-ink: #0b0c10;
+    --cta-hover: #e2e4ea;
+    --ghost-hover: rgba(255, 255, 255, 0.08);
+    --res-ok-bg: #0f2419;
+    --res-ok-line: #3d9a62;
+    --res-ok-ink: #d9f5e4;
+    --res-err-bg: #2a1215;
+    --res-err-line: #e05c65;
+    --res-err-ink: #ffd0cc;
+    --recipe-bg: #090a0d;
+    --recipe-line: rgba(255, 255, 255, 0.10);
+    --recipe-ink: #d8dce5;
+    --recipe-em: #b8ceff;
+    --stage-copy-line: rgba(255, 255, 255, 0.28);
+    --stage-copy-ink: #f5f5f7;
+    --stage-copy-hover: rgba(255, 255, 255, 0.08);
+    --stage-copy-done-bg: #4f7cff;
+    --stage-copy-done-ink: #ffffff;
+
+    color: var(--demo-ink);
+    caret-color: var(--demo-ink);
     color-scheme: dark;
   }
 
+  @supports (color: light-dark(white, black)) {
+    .stage-wrap {
+      --wrap-bg: light-dark(#ebe7dd, #090a0d);
+      --wrap-line: light-dark(rgba(28, 25, 22, 0.08), rgba(255, 255, 255, 0.08));
+      --stage-bg: light-dark(#fcfbf8, #121318);
+      --stage-border: light-dark(rgba(28, 25, 22, 0.10), rgba(255, 255, 255, 0.10));
+      --demo-ink: light-dark(#181614, #f5f5f7);
+      --demo-muted: light-dark(#57534e, #a8adb8);
+      --stage-line: light-dark(rgba(24, 22, 20, 0.10), rgba(255, 255, 255, 0.10));
+      --toggle-bg: light-dark(#efece4, #1c1e26);
+      --toggle-on-bg: light-dark(#ffffff, #f5f5f7);
+      --toggle-on-ink: light-dark(#181614, #0c0d11);
+      --badge-bg: light-dark(rgba(79, 124, 255, 0.12), rgba(79, 124, 255, 0.16));
+      --badge-line: light-dark(rgba(79, 124, 255, 0.24), rgba(79, 124, 255, 0.34));
+      --badge-ink: light-dark(#234dc4, #9ebaff);
+      --field: light-dark(#ffffff, #0b0c10);
+      --field-on: light-dark(#f8faff, #101422);
+      --field-line: light-dark(#8c877d, #636875);
+      --field-line-hover: light-dark(#6e6a61, #848b9c);
+      --label-rest: light-dark(#57534e, #a8adb8);
+      --label-on: light-dark(#2b57d6, #b8ceff);
+      --placeholder-ink: light-dark(#6b665f, #9ca3b2);
+      --clear-bg: light-dark(rgba(24, 22, 20, 0.08), rgba(255, 255, 255, 0.12));
+      --clear-ink: light-dark(#4a453c, #d4d8e2);
+      --clear-bg-hover: light-dark(rgba(24, 22, 20, 0.15), rgba(255, 255, 255, 0.22));
+      --clear-ink-hover: light-dark(#181614, #ffffff);
+      --err-line: light-dark(#dc2626, #f87171);
+      --err-glow: light-dark(rgba(220, 38, 38, 0.16), rgba(248, 113, 113, 0.22));
+      --err-ink: light-dark(#b91c1c, #fca5a5);
+      --err-field-bg: light-dark(#fffafa, #1a1014);
+      --cta-bg: light-dark(#181614, #f5f5f7);
+      --cta-ink: light-dark(#fcfbf8, #0b0c10);
+      --cta-hover: light-dark(#2e2a26, #e2e4ea);
+      --ghost-hover: light-dark(rgba(24, 22, 20, 0.06), rgba(255, 255, 255, 0.08));
+      --res-ok-bg: light-dark(#ecfdf3, #0f2419);
+      --res-ok-line: light-dark(#16a34a, #3d9a62);
+      --res-ok-ink: light-dark(#14532d, #d9f5e4);
+      --res-err-bg: light-dark(#fef2f2, #2a1215);
+      --res-err-line: light-dark(#dc2626, #e05c65);
+      --res-err-ink: light-dark(#991b1b, #ffd0cc);
+      --recipe-bg: light-dark(#f3f0e8, #090a0d);
+      --recipe-line: light-dark(rgba(24, 22, 20, 0.10), rgba(255, 255, 255, 0.10));
+      --recipe-ink: light-dark(#2c2824, #d8dce5);
+      --recipe-em: light-dark(#234dc4, #b8ceff);
+      --stage-copy-line: light-dark(rgba(24, 22, 20, 0.28), rgba(255, 255, 255, 0.28));
+      --stage-copy-ink: light-dark(#181614, #f5f5f7);
+      --stage-copy-hover: light-dark(rgba(24, 22, 20, 0.05), rgba(255, 255, 255, 0.08));
+      --stage-copy-done-bg: light-dark(#1e3a32, #4f7cff);
+      --stage-copy-done-ink: light-dark(#fcfbf8, #ffffff);
+    }
+  }
+
   .stage {
-    background: #111;
-    border: 1px solid #222;
-    border-radius: 1.25rem;
-    padding: 1.375rem 1rem;
+    background: var(--stage-bg);
+    color: var(--demo-ink);
+    border: 1px solid var(--stage-border);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1rem;
   }
 
   .stage :focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--glow);
     outline-offset: 2px;
   }
 
-  .is-after .field input:focus-visible {
-    outline-color: var(--glow);
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 26.25rem;
+    margin: 0 auto 1.25rem;
+  }
+
+  .stage-inner {
+    width: 100%;
+    max-width: 26.25rem;
+    margin: 0 auto;
   }
 
   .toggle {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    width: fit-content;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0.125rem;
     max-width: 100%;
-    margin: 0 auto 1rem;
-    padding: 0.25rem;
+    padding: 0.1875rem;
     border-radius: 999px;
-    background: #1c1c1c;
+    background: var(--toggle-bg);
   }
 
   .toggle button {
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
+    min-height: 1.875rem;
+    padding: 0.25rem 0.75rem;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--demo-muted);
-    font-weight: 700;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .toggle button[aria-pressed="true"] {
-    background: #fff;
-    color: #000;
+    background: var(--toggle-on-bg);
+    color: var(--toggle-on-ink);
+    box-shadow: var(--toggle-on-shadow);
   }
 
   .badge {
@@ -320,12 +519,14 @@ Never lose the question. The placeholder is an example, not the label. After typ
     align-items: center;
     min-height: 1.5rem;
     margin-bottom: 0.625rem;
-    padding: 0.25rem 0.625rem;
+    padding: 0.1875rem 0.625rem;
     border-radius: 999px;
-    background: var(--glow);
-    color: #0a0a0a;
+    border: 1px solid var(--badge-line);
+    background: var(--badge-bg);
+    color: var(--badge-ink);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
   .stage h3 {
@@ -333,11 +534,12 @@ Never lose the question. The placeholder is an example, not the label. After typ
     line-height: 1.2;
     letter-spacing: -0.02em;
     font-weight: 700;
+    color: var(--demo-ink);
   }
 
   .stage-kicker {
     margin-top: 0.25rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
     color: var(--demo-muted);
     font-size: 0.75rem;
     font-weight: 700;
@@ -348,8 +550,6 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .form {
     position: relative;
     width: 100%;
-    max-width: 26.25rem;
-    margin: 0 auto;
   }
 
   .field {
@@ -358,61 +558,95 @@ Never lose the question. The placeholder is an example, not the label. After typ
     margin-bottom: 1rem;
   }
 
-  .field input {
-    width: 100%;
-    margin: 0;
+  /* .control owns border, background, focus glow, shake transform, and glow clipping */
+  .control {
+    position: relative;
+    overflow: hidden;
     border: 1px solid var(--field-line);
     border-radius: 0.75rem;
     background: var(--field);
+  }
+
+  .control:hover {
+    border-color: var(--field-line-hover);
+  }
+
+  .control > input {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
     color: var(--demo-ink);
+    caret-color: var(--demo-ink);
     font-size: 1rem;
     line-height: 1.25;
     box-shadow: none;
     appearance: none;
   }
 
-  .control { position: relative; }
+  .control > input:focus,
+  .control > input:focus-visible {
+    outline: none;
+  }
 
-  .is-after .field input {
-    padding-block: 1.75rem 0.5rem;
+  .is-after .control > input,
+  .is-after .t-clear-mirror,
+  .is-after .t-clear-placeholder {
+    padding-block: 1.5rem 0.5rem;
     padding-inline: 1rem var(--clear-gutter);
   }
 
-  .is-before .field input {
-    padding-block: 1rem;
+  .is-before .control > input,
+  .is-before .t-clear-mirror,
+  .is-before .t-clear-placeholder {
+    padding-block: 0.9375rem;
     padding-inline: 1rem var(--clear-gutter);
   }
 
-  .is-before .field.has-value input {
-    padding-inline-end: calc(var(--clear-gutter) + 1.25rem);
+  .is-before .field.has-value .control > input,
+  .is-before .t-clear-mirror {
+    padding-inline-end: calc(var(--clear-gutter) + 1.125rem);
   }
 
   .field input::placeholder { color: transparent; }
 
-  .is-before .field input::placeholder { color: var(--demo-muted); }
-
-  .field > label {
+  .control > label {
     position: absolute;
-    z-index: 1;
-    left: 1rem;
-    top: 1.125rem;
+    z-index: 2;
+    inset-inline-start: 1rem;
+    top: 1rem;
     max-width: calc(100% - var(--clear-gutter) - 0.5rem);
-    color: var(--demo-muted);
+    color: var(--label-rest);
     font-size: 1rem;
     line-height: 1.25;
     pointer-events: none;
     transform-origin: left center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  /* :has(input:focus) so the trailing clear control does not hold the label up. */
-  .is-after .field:has(input:focus) > label,
-  .is-after .field.has-value > label {
-    transform: translateY(-0.75rem) scale(0.7);
+  /* :has(> input:focus) so the trailing clear button does not hold the label up. */
+  .is-after .control:has(> input:focus) > label,
+  .is-after .field.has-value .control > label {
+    transform: translateY(-0.5625rem) scale(0.72);
+    letter-spacing: 0.03em;
+    font-weight: 500;
+  }
+
+  .is-after .control:has(> input:focus) > label {
     color: var(--label-on);
-    letter-spacing: 0.04em;
   }
 
-  .is-before .field > label {
+  .is-after .t-input-wrap.is-error .control > label {
+    color: var(--err-ink);
+  }
+
+  .is-before .control > label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -425,159 +659,313 @@ Never lose the question. The placeholder is an example, not the label. After typ
     transform: none;
   }
 
-  html[data-motion="on"] .field > label {
+  html[data-motion="on"] .control > label {
     transition: transform 200ms ease-out, color 200ms ease-out;
   }
 
-  html[data-motion="on"] .field input {
-    transition: border-color 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
-  }
-
-  /* Glow only the field whose input has focus. Filled fields stay dim. */
-  .is-after .field input:focus,
-  .is-after .field input:focus-visible {
+  /* Active field glow — single focus ring on .control without extra outer outline */
+  .is-after .control:has(> input:focus),
+  .is-after .control:has(> input:focus-visible) {
     border-color: var(--glow);
     box-shadow: 0 0 0 4px var(--glow-soft);
     background: var(--field-on);
   }
 
-  .field input:-webkit-autofill,
-  .field input:-webkit-autofill:hover {
-    -webkit-text-fill-color: #fff;
-    caret-color: #fff;
+  .is-before .control:has(> input:focus-visible) {
+    outline: 2px solid var(--demo-ink);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .control:has(> input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  .control > input:-webkit-autofill,
+  .control > input:-webkit-autofill:hover {
+    -webkit-text-fill-color: var(--demo-ink);
+    caret-color: var(--demo-ink);
     box-shadow: 0 0 0 1000px var(--field) inset;
   }
 
-  .is-after .field input:focus:-webkit-autofill {
-    -webkit-text-fill-color: #fff;
-    caret-color: #fff;
-    border-color: var(--glow);
-    box-shadow: 0 0 0 1000px var(--field-on) inset, 0 0 0 4px var(--glow-soft);
+  .is-after .control > input:focus:-webkit-autofill {
+    -webkit-text-fill-color: var(--demo-ink);
+    caret-color: var(--demo-ink);
+    box-shadow: 0 0 0 1000px var(--field-on) inset;
   }
 
-  .hint {
-    min-height: 1.4em;
+  /* Transitions.dev — Input clear with dissolve */
+  .t-clear {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .t-clear-mirror,
+  .t-clear-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    z-index: 2;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .t-clear-mirror {
+    color: var(--demo-ink);
+    opacity: 0;
+  }
+
+  .t-clear.is-clearing .t-clear-mirror {
+    opacity: 1;
+  }
+
+  .t-clear.is-clearing > input {
+    -webkit-text-fill-color: transparent;
+  }
+
+  .is-after .t-clear-placeholder {
+    display: none;
+  }
+
+  .is-before .t-clear-placeholder {
+    color: var(--placeholder-ink);
+    opacity: 1;
+  }
+
+  .is-before .t-clear.has-value .t-clear-placeholder {
+    opacity: 0;
+  }
+
+  .t-clear-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 3;
+    mix-blend-mode: multiply;
+  }
+
+  .stage-wrap[data-stage-theme="dark"] .t-clear-glow {
+    mix-blend-mode: screen;
+  }
+
+  /* Transitions.dev — Error state shake */
+  .t-input {
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+    will-change: transform;
+  }
+
+  .t-input.is-error {
+    border-color: var(--err-line);
+    background: var(--err-field-bg);
+    transition:
+      border-color var(--revert-dur, 280ms) ease-out,
+      box-shadow var(--revert-dur, 280ms) ease-out,
+      background-color var(--revert-dur, 280ms) ease-out;
+  }
+
+  .is-after .t-input.is-error:has(> input:focus),
+  .is-after .t-input.is-error:has(> input:focus-visible) {
+    border-color: var(--err-line);
+    box-shadow: 0 0 0 4px var(--err-glow);
+    background: var(--err-field-bg);
+  }
+
+  .t-input.is-shaking {
+    animation: t-input-shake calc(
+      var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2
+    ) linear;
+  }
+
+  @keyframes t-input-shake {
+    0%     { transform: translateX(0);                                 animation-timing-function: var(--shake-ease); }
+    28.57% { transform: translateX(var(--shake-distance));             animation-timing-function: var(--shake-ease); }
+    57.14% { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--shake-ease); }
+    78.57% { transform: translateX(var(--shake-overshoot));            animation-timing-function: var(--shake-ease); }
+    100%   { transform: translateX(0); }
+  }
+
+  /* Single-cell grid slot swaps hint and error cleanly with zero jump */
+  .hint-slot {
+    display: grid;
     margin: 0.375rem 0 0 0.25rem;
+  }
+
+  .hint-slot > .hint {
+    grid-area: 1 / 1;
+    margin: 0;
+    min-height: 1.4em;
     color: var(--demo-muted);
     font-size: 0.75rem;
     line-height: 1.4;
     letter-spacing: 0.06em;
   }
 
-  .hint b {
-    color: #fff;
+  .hint-slot > .hint b {
+    color: var(--demo-ink);
     font-weight: 700;
   }
 
-  .hint.is-error {
-    color: #ffb4ae;
+  .hint-slot > .hint:not(.t-error-msg) {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--revert-dur, 280ms) ease-out,
+      visibility 0s linear 0s;
+  }
+
+  .t-input-wrap.is-error .hint-slot > .hint:not(.t-error-msg) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--revert-dur, 280ms) ease-out,
+      visibility 0s linear var(--revert-dur, 280ms);
+  }
+
+  .t-error-msg {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--revert-dur, 280ms) ease-out,
+      visibility 0s linear var(--revert-dur, 280ms);
+  }
+
+  .hint-slot > .t-error-msg {
+    color: var(--err-ink);
     letter-spacing: 0;
   }
 
-  .is-before .hint { display: none; }
+  .t-input-wrap.is-error .t-error-msg {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--revert-dur, 280ms) ease-out,
+      visibility 0s linear 0s;
+  }
+
+  .is-before .hint-slot { display: none; }
 
   .q {
     display: none;
     position: absolute;
     inset-inline-end: var(--clear-gutter);
-    top: 1rem;
-    z-index: 1;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
     color: var(--demo-muted);
     font-weight: 700;
     line-height: 1.25;
     pointer-events: none;
   }
 
-  .clear {
+  .is-before .field.has-value .q { display: block; }
+
+  /* Crisp 22px trailing clear button with expanded invisible tap area */
+  .clear.t-clear-btn {
     position: absolute;
-    z-index: 2;
-    inset-inline-end: 0.25rem;
-    top: 1.625rem;
+    z-index: 4;
+    inset-inline-end: 0.75rem;
+    top: 50%;
     display: grid;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.375rem;
+    height: 1.375rem;
     margin: 0;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 0;
     border-radius: 999px;
-    background: rgba(12, 12, 12, 0.92);
-    color: #fff;
+    background: var(--clear-bg);
+    color: var(--clear-ink);
     transform: translateY(-50%);
   }
 
-  .is-after .clear { top: 2.375rem; }
+  .clear.t-clear-btn::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+  }
 
-  .is-after .field:has(input:focus) .clear { background: var(--field-on); }
+  html[data-motion="on"] .clear.t-clear-btn {
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out,
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
 
-  .clear svg {
+  .t-clear:not(.has-value) .clear.t-clear-btn {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.8);
+  }
+
+  .clear.t-clear-btn svg {
     display: block;
-    width: 1rem;
-    height: 1rem;
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
-  .clear:hover {
-    background: #1c1c1c;
-    border-color: rgba(255, 255, 255, 0.55);
+  .clear.t-clear-btn:hover {
+    background: var(--clear-bg-hover);
+    color: var(--clear-ink-hover);
   }
 
-  .clear:active { background: #2a2a2a; }
-
-  .stage .clear:focus-visible {
-    outline: 2px solid #fff;
+  .stage .clear.t-clear-btn:focus-visible {
+    outline: 2px solid var(--glow);
     outline-offset: 2px;
   }
 
-  @media (pointer: coarse) {
-    .field { --clear-gutter: 3.5rem; }
-
-    .clear {
-      top: auto;
-      bottom: 0.125rem;
-      width: 3rem;
-      height: 3rem;
-      transform: none;
-    }
-
-    .is-after .clear {
-      top: auto;
-      bottom: 0;
-    }
-  }
-
-  .is-before .field.has-value .q { display: block; }
-
-  .clear-all {
-    width: 100%;
-    min-height: 2.75rem;
-    margin-top: 0.25rem;
-    border: 1px solid #6a6a6a;
-    border-radius: 0.75rem;
-    background: transparent;
-    color: #fff;
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-
-  .clear-all:hover { background: rgba(255, 255, 255, 0.06); }
-
-  @media (pointer: coarse) {
-    .clear-all { min-height: 3rem; }
+  /* Compact horizontal action row: primary CTA left, quiet ghost clear right */
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
   }
 
   .book {
-    width: 100%;
-    min-height: 2.75rem;
-    margin-top: 0.5rem;
+    min-height: 2.375rem;
+    padding: 0.5rem 1.125rem;
     border: 0;
-    border-radius: 0.75rem;
-    background: #fff;
-    color: #000;
-    font-size: 0.9375rem;
-    font-weight: 700;
+    border-radius: 0.625rem;
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
-  .book:hover { background: #e7e7e7; }
+  html[data-motion="on"] .book,
+  html[data-motion="on"] .clear-all {
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+
+  .book:hover { background: var(--cta-hover); }
+
+  .clear-all {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--demo-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .clear-all:hover {
+    background: var(--ghost-hover);
+    color: var(--demo-ink);
+  }
 
   .result:not(.is-on) {
     position: absolute;
@@ -594,38 +982,43 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .result.is-on {
     margin-top: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid #3d9a62;
+    border: 1px solid var(--res-ok-line);
     border-radius: 0.75rem;
-    background: #10261a;
-    color: #d9f5e4;
+    background: var(--res-ok-bg);
+    color: var(--res-ok-ink);
     font-size: 0.875rem;
     line-height: 1.4;
-    text-align: center;
+    text-align: left;
   }
 
   .result.is-on.is-error {
-    border-color: #c45c5c;
-    background: #2a1214;
-    color: #ffd0cc;
+    border-color: var(--res-err-line);
+    background: var(--res-err-bg);
+    color: var(--res-err-ink);
   }
 
   .demo-note {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
     color: var(--demo-muted);
     font-size: 0.8125rem;
     line-height: 1.5;
-    text-align: center;
+    text-align: left;
   }
 
-  .demo-note b { color: #fff; }
+  .demo-note b { color: var(--demo-ink); }
+
+  .stage-foot {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--stage-line);
+  }
 
   .recipe {
-    margin-top: 1rem;
     padding: 0.875rem;
-    border: 1px solid #222;
+    border: 1px solid var(--recipe-line);
     border-radius: 0.75rem;
-    background: #070707;
-    color: #e8e8e8;
+    background: var(--recipe-bg);
+    color: var(--recipe-ink);
     font-family: var(--mono);
     font-size: 0.75rem;
     line-height: 1.5;
@@ -633,22 +1026,79 @@ Never lose the question. The placeholder is an example, not the label. After typ
     overflow-wrap: anywhere;
   }
 
-  .recipe b { color: var(--label-on); font-weight: 700; }
+  .recipe b { color: var(--recipe-em); font-weight: 700; }
 
   .stage .copy {
-    border-color: #fff;
-    color: #fff;
+    border-color: var(--stage-copy-line);
+    color: var(--stage-copy-ink);
+  }
+
+  .stage .copy:hover {
+    background: var(--stage-copy-hover);
   }
 
   .stage .copy.is-done {
-    background: var(--glow);
-    border-color: var(--glow);
-    color: #0a0a0a;
+    background: var(--stage-copy-done-bg);
+    border-color: var(--stage-copy-done-bg);
+    color: var(--stage-copy-done-ink);
+  }
+
+  @media (pointer: coarse) {
+    .pills a,
+    .copy { min-height: 2.5rem; }
+
+    .toggle button { min-height: 2.25rem; }
+
+    .clear.t-clear-btn::after { inset: -0.75rem; }
+
+    .book { min-height: 2.75rem; }
+
+    .clear-all { min-height: 2.5rem; }
   }
 
   @media (min-width: 40rem) {
-    .stage-wrap { padding: 1.5rem; }
-    .stage { padding: 1.375rem; }
+    .stage-wrap {
+      padding: 0.75rem;
+      border-radius: 1.5rem;
+    }
+
+    .stage {
+      padding: 1.75rem 1.5rem;
+      border-radius: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) .t-clear-glow { opacity: 0 !important; }
+    html:not([data-motion="on"]) .t-input {
+      animation: none !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    html:not([data-motion="on"]) .t-error-msg,
+    html:not([data-motion="on"]) .hint-slot > .hint,
+    html:not([data-motion="on"]) .control > label,
+    html:not([data-motion="on"]) .clear.t-clear-btn {
+      transition: none !important;
+    }
+  }
+
+  html[data-motion="reduce"] .t-clear-glow { opacity: 0 !important; }
+  html[data-motion="reduce"] .t-input {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html[data-motion="reduce"] .t-error-msg,
+  html[data-motion="reduce"] .hint-slot > .hint,
+  html[data-motion="reduce"] .control > label,
+  html[data-motion="reduce"] .clear.t-clear-btn {
+    transition: none !important;
+  }
+
+  .stage-wrap.is-theme-switching,
+  .stage-wrap.is-theme-switching * {
+    transition: none !important;
   }
 </style>
 </head>
@@ -671,75 +1121,107 @@ Never lose the question. The placeholder is an example, not the label. After typ
   <section class="block" id="demo">
     <h2>Try both versions</h2>
     <p>Before uses the placeholder as the label. After keeps the label, the glow, and the hint.</p>
-    <div class="stage-wrap">
+    <div class="stage-wrap" id="stage-wrap" data-stage-theme="light">
       <div class="stage is-after" id="stage">
-        <div class="toggle" role="group" aria-label="Version">
-          <button type="button" id="show-before" aria-pressed="false">Before</button>
-          <button type="button" id="show-after" aria-pressed="true">After</button>
+        <div class="stage-bar">
+          <div class="toggle" role="group" aria-label="Version">
+            <button type="button" id="show-before" aria-pressed="false">Before</button>
+            <button type="button" id="show-after" aria-pressed="true">After</button>
+          </div>
+          <div class="toggle" role="group" aria-label="Color theme">
+            <button type="button" id="theme-light" data-stage-theme-btn="light" aria-pressed="true">Light</button>
+            <button type="button" id="theme-dark" data-stage-theme-btn="dark" aria-pressed="false">Dark</button>
+          </div>
         </div>
-        <p class="badge" id="badge">After. Three fixes on.</p>
-        <h3 id="book-title">Book a launch call</h3>
-        <p class="stage-kicker">A GLIDE study</p>
+        <div class="stage-inner">
+          <p class="badge" id="badge">After. Three fixes on.</p>
+          <h3 id="book-title">Book a launch call</h3>
+          <p class="stage-kicker">A GLIDE study</p>
 
-        <form class="form" id="book-form" novalidate aria-labelledby="book-title">
-          <div class="field has-value">
-            <label id="name-label" for="name">Full name</label>
-            <div class="control">
-              <input id="name" name="name" type="text" autocomplete="name" enterkeyhint="next" autocapitalize="words" value="Alex Morgan" required aria-invalid="false" aria-describedby="name-hint" data-question="Full name">
-              <button type="button" class="clear" data-clear="name" aria-labelledby="name-clear name-label">
-                <span id="name-clear" class="sr">Clear</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
-              </button>
+          <form class="form" id="book-form" novalidate aria-labelledby="book-title">
+            <div class="field t-input-wrap has-value">
+              <div class="control t-input t-clear has-value">
+                <label id="name-label" for="name">Full name</label>
+                <input id="name" name="name" type="text" autocomplete="name" enterkeyhint="next" autocapitalize="words" value="Alex Morgan" required aria-invalid="false" aria-describedby="name-hint" data-question="Full name">
+                <div class="t-clear-mirror" aria-hidden="true">Alex&nbsp;Morgan</div>
+                <div class="t-clear-placeholder" aria-hidden="true">Full name</div>
+                <div class="t-clear-glow" aria-hidden="true"></div>
+                <button type="button" class="clear t-clear-btn" data-clear="name" aria-labelledby="name-clear name-label">
+                  <span id="name-clear" class="sr">Clear</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg>
+                </button>
+                <span class="q" aria-hidden="true">?</span>
+              </div>
+              <div class="hint-slot">
+                <p class="hint" id="name-hint" data-rest="As it appears on your ID">As it appears on your ID</p>
+                <p class="hint t-error-msg" id="name-error"></p>
+              </div>
             </div>
-            <p class="hint" id="name-hint" data-rest="As it appears on your ID">As it appears on your ID</p>
-            <span class="q" aria-hidden="true">?</span>
-          </div>
-          <div class="field has-value">
-            <label id="email-label" for="email">Work email</label>
-            <div class="control">
-              <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="next" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="alex@northlight.co" required aria-invalid="false" aria-describedby="email-hint" data-question="Work email">
-              <button type="button" class="clear" data-clear="email" aria-labelledby="email-clear email-label">
-                <span id="email-clear" class="sr">Clear</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
-              </button>
+            <div class="field t-input-wrap has-value">
+              <div class="control t-input t-clear has-value">
+                <label id="email-label" for="email">Work email</label>
+                <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="next" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="alex@northlight.co" required aria-invalid="false" aria-describedby="email-hint" data-question="Work email">
+                <div class="t-clear-mirror" aria-hidden="true">alex@northlight.co</div>
+                <div class="t-clear-placeholder" aria-hidden="true">Work email</div>
+                <div class="t-clear-glow" aria-hidden="true"></div>
+                <button type="button" class="clear t-clear-btn" data-clear="email" aria-labelledby="email-clear email-label">
+                  <span id="email-clear" class="sr">Clear</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg>
+                </button>
+                <span class="q" aria-hidden="true">?</span>
+              </div>
+              <div class="hint-slot">
+                <p class="hint" id="email-hint" data-rest="We'll send the calendar invite here">We'll send the calendar invite here</p>
+                <p class="hint t-error-msg" id="email-error"></p>
+              </div>
             </div>
-            <p class="hint" id="email-hint" data-rest="We'll send the calendar invite here">We'll send the calendar invite here</p>
-            <span class="q" aria-hidden="true">?</span>
-          </div>
-          <div class="field has-value">
-            <label id="date-label" for="date">Launch date</label>
-            <div class="control">
-              <input id="date" name="date" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="10" value="03/04/2027" required aria-invalid="false" aria-describedby="date-hint" data-question="Launch date, DD/MM/YYYY">
-              <button type="button" class="clear" data-clear="date" aria-labelledby="date-clear date-label">
-                <span id="date-clear" class="sr">Clear</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
-              </button>
+            <div class="field t-input-wrap has-value">
+              <div class="control t-input t-clear has-value">
+                <label id="date-label" for="date">Launch date</label>
+                <input id="date" name="date" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="10" value="03/04/2027" required aria-invalid="false" aria-describedby="date-hint" data-question="Launch date, DD/MM/YYYY">
+                <div class="t-clear-mirror" aria-hidden="true">03/04/2027</div>
+                <div class="t-clear-placeholder" aria-hidden="true">Launch date, DD/MM/YYYY</div>
+                <div class="t-clear-glow" aria-hidden="true"></div>
+                <button type="button" class="clear t-clear-btn" data-clear="date" aria-labelledby="date-clear date-label">
+                  <span id="date-clear" class="sr">Clear</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg>
+                </button>
+                <span class="q" aria-hidden="true">?</span>
+              </div>
+              <div class="hint-slot">
+                <p class="hint" id="date-hint"><b>DAY</b> / <b>MONTH</b> / <b>YEAR</b></p>
+                <p class="hint t-error-msg" id="date-error"></p>
+              </div>
             </div>
-            <p class="hint" id="date-hint"><b>DAY</b> / <b>MONTH</b> / <b>YEAR</b></p>
-            <span class="q" aria-hidden="true">?</span>
-          </div>
-          <button type="button" class="clear-all" id="clear-all">Clear all fields</button>
-          <button class="book" type="submit">Book the call</button>
-          <p class="result" id="result" role="status"></p>
-        </form>
+            <div class="form-actions">
+              <button class="book" type="submit">Book the call</button>
+              <button type="button" class="clear-all" id="clear-all">Clear all fields</button>
+            </div>
+            <p class="result" id="result" role="status"></p>
+          </form>
 
-        <p class="demo-note" id="note-after">Delete the date and type <b>03042027</b>. It becomes 03/04/2027. The label stays up. The hint stays. Only the field you are in glows.</p>
-        <p class="demo-note" id="note-before" hidden>Delete the date and type <b>03/04/</b>. The placeholder was the question, so it disappears.</p>
-        <pre class="recipe" id="recipe">floating label: label floats up on focus, stays visible when filled
-active field glows: border <b>#4F7CFF</b> + box-shadow 0 0 0 4px rgba(79,124,255,.18)
-hint below: DAY / MONTH / YEAR — persistent while typing</pre>
-        <button type="button" class="copy" data-copy="prompt-text">Copy prompt</button>
+          <p class="demo-note" id="note-after">Clear a field to watch it dissolve, type <b>03042027</b> for 03/04/2027, or submit empty to trigger the error shake.</p>
+          <p class="demo-note" id="note-before" hidden>Delete the date and type <b>03/04/</b>. The placeholder was the question, so it disappears.</p>
+          <div class="stage-foot">
+            <pre class="recipe" id="recipe">floating label: stays visible on focus and when filled
+active glow: border <b>#4F7CFF</b> + box-shadow 0 0 0 4px rgba(79,124,255,.18)
+hint below: DAY / MONTH / YEAR — swapped in place on error
+clear: input-clear-dissolve (400ms fly + blur + glow streak)
+error: error-state-shake (280ms 6px/4px ease-out + 280ms fade)</pre>
+            <button type="button" class="copy" data-copy="prompt-text">Copy prompt</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="block" id="floating">
     <h2>The label floats up.</h2>
-    <p>On focus, or when the field has a value, the label shrinks and sits above what you typed. The value never covers it. The label is first in the markup, so the float uses :has(input:focus) and a filled state rather than a sibling selector. The clear control does not hold the label up.</p>
-    <pre class="sheet">.field:has(input:focus) &gt; label,
-.field.has-value &gt; label {
-  transform: translateY(-0.75rem) scale(0.7);
-  color: <b>#d5e2ff</b>;
+    <p>On focus, or when the field has a value, the label shrinks and sits above what you typed. The value never covers it. The label is first in the markup, so the float uses :has(&gt; input:focus) and a filled state rather than a sibling selector. The clear control does not hold the label up.</p>
+    <pre class="sheet">.control:has(&gt; input:focus) &gt; label,
+.field.has-value .control &gt; label {
+  transform: translateY(-0.5625rem) scale(0.72);
+  color: <b>#2b57d6</b>; /* dark mode: <b>#b8ceff</b> */
 }</pre>
   </section>
 
@@ -850,13 +1332,19 @@ Tagline: Never lose the question.</pre>
   </section>
 
   <p class="sr" id="copy-status" role="status"></p>
+  <p class="sr" id="error-status" aria-live="polite"></p>
 </main>
 <script>
 (function () {
+  var THEME_KEY = "never-lose-stage-theme";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var root = document.documentElement;
+  var stageWrap = document.getElementById("stage-wrap");
   var stage = document.getElementById("stage");
   var beforeBtn = document.getElementById("show-before");
   var afterBtn = document.getElementById("show-after");
+  var lightBtn = document.getElementById("theme-light");
+  var darkBtn = document.getElementById("theme-dark");
   var badge = document.getElementById("badge");
   var noteAfter = document.getElementById("note-after");
   var noteBefore = document.getElementById("note-before");
@@ -865,7 +1353,52 @@ Tagline: Never lose the question.</pre>
   var emailEl = document.getElementById("email");
   var dateEl = document.getElementById("date");
   var result = document.getElementById("result");
+  var errorStatus = document.getElementById("error-status");
   var inputs = [nameEl, emailEl, dateEl];
+
+  var measureCanvas = document.createElement("canvas");
+  var measureCtx = measureCanvas.getContext ? measureCanvas.getContext("2d") : null;
+  var clearRafs = new WeakMap();
+  var shakeTimers = new WeakMap();
+  var announceTimer = 0;
+  var announcedField = null;
+
+  function isReducedMotion() {
+    return root.getAttribute("data-motion") === "reduce";
+  }
+
+  function numVar(name, fallback) {
+    var raw = getComputedStyle(root).getPropertyValue(name);
+    var parsed = parseFloat(raw);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  function bezier(str) {
+    var m = String(str || "").match(/cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/);
+    if (!m) return function (t) { return t; };
+    var x1 = parseFloat(m[1]);
+    var y1 = parseFloat(m[2]);
+    var x2 = parseFloat(m[3]);
+    var y2 = parseFloat(m[4]);
+    var cx = 3 * x1;
+    var bx = 3 * (x2 - x1) - cx;
+    var ax = 1 - cx - bx;
+    var cy = 3 * y1;
+    var by = 3 * (y2 - y1) - cy;
+    var ay = 1 - cy - by;
+    return function (t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      var s = t;
+      for (var i = 0; i < 8; i++) {
+        var dx = ((ax * s + bx) * s + cx) * s - t;
+        var d = (3 * ax * s + 2 * bx) * s + cx;
+        if (Math.abs(dx) < 1e-6 || d === 0) break;
+        s -= dx / d;
+      }
+      return ((ay * s + by) * s + cy) * s;
+    };
+  }
 
   function copyText(text) {
     function legacy() {
@@ -933,44 +1466,328 @@ Tagline: Never lose the question.</pre>
     return stage.classList.contains("is-after");
   }
 
-  function syncValue(input) {
-    input.closest(".field").classList.toggle("has-value", input.value.trim() !== "");
+  function controlOf(input) {
+    return input.closest(".control");
   }
 
-  function restHint(input) {
-    if (input === dateEl) {
-      showFormat();
-      return;
+  function fieldOf(input) {
+    return input.closest(".field");
+  }
+
+  function syncValue(input) {
+    var has = input.value.trim() !== "";
+    var field = fieldOf(input);
+    var control = controlOf(input);
+    var btn = control ? control.querySelector(".t-clear-btn") : null;
+    if (field) field.classList.toggle("has-value", has);
+    if (control) control.classList.toggle("has-value", has);
+    if (btn) {
+      btn.tabIndex = has ? 0 : -1;
+      btn.setAttribute("aria-hidden", has ? "false" : "true");
     }
-    var hint = document.getElementById(input.id + "-hint");
-    hint.textContent = hint.getAttribute("data-rest");
-    hint.classList.remove("is-error");
+  }
+
+  function cancelClear(input) {
+    var rafId = clearRafs.get(input);
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      clearRafs.delete(input);
+    }
+    var control = controlOf(input);
+    if (!control) return;
+    var mirror = control.querySelector(".t-clear-mirror");
+    var phold = control.querySelector(".t-clear-placeholder");
+    var glow = control.querySelector(".t-clear-glow");
+    control.classList.remove("is-clearing");
+    if (mirror) {
+      mirror.textContent = "";
+      mirror.style.cssText = "";
+    }
+    if (phold) phold.style.cssText = "";
+    if (glow) {
+      glow.style.opacity = "0";
+      glow.style.background = "";
+    }
+  }
+
+  function setTheme(theme, persist) {
+    var next = theme === "dark" ? "dark" : "light";
+    inputs.forEach(cancelClear);
+    if (persist) stageWrap.classList.add("is-theme-switching");
+    stageWrap.setAttribute("data-stage-theme", next);
+    lightBtn.setAttribute("aria-pressed", next === "light" ? "true" : "false");
+    darkBtn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+    if (persist) {
+      void stageWrap.offsetHeight;
+      window.requestAnimationFrame(function () {
+        stageWrap.classList.remove("is-theme-switching");
+      });
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+  }
+
+  var themeQueryMatch = /[?&]theme=(light|dark)(?:&|$)/.exec(location.search || "");
+  var initialTheme = "light";
+  if (themeQueryMatch) {
+    initialTheme = themeQueryMatch[1];
+  } else {
+    try {
+      var savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") initialTheme = savedTheme;
+    } catch (e) {}
+  }
+  setTheme(initialTheme, false);
+
+  lightBtn.addEventListener("click", function () { setTheme("light", true); });
+  darkBtn.addEventListener("click", function () { setTheme("dark", true); });
+
+  if (!themeQueryMatch) {
+    window.addEventListener("storage", function (event) {
+      if (event.key !== THEME_KEY) return;
+      setTheme(event.newValue === "dark" ? "dark" : "light", false);
+    });
+  }
+
+  function measureText(input, text) {
+    if (!measureCtx) return text.length * 8;
+    var cs = getComputedStyle(input);
+    measureCtx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    return measureCtx.measureText(text).width;
+  }
+
+  function buildGlow(control, input, text) {
+    var words = text.split(/\s+/).filter(Boolean);
+    if (!words.length) return "";
+    var padL = parseFloat(getComputedStyle(input).paddingLeft) || 16;
+    var w = Math.max(control.clientWidth, 1);
+    var h = Math.max(control.clientHeight, 1);
+    var spread = numVar("--glow-spread", 1.5);
+    var spreadScale = spread > 0 ? spread / 1.5 : 1;
+    var isDark = stageWrap.getAttribute("data-stage-theme") === "dark";
+    var rgb = isDark ? "215, 228, 255" : "24, 22, 20";
+    var layers = [];
+    var x = padL;
+    var offsets = [
+      [0, 1.15, h * 0.9, 0.55],
+      [-0.2, 0.7, h * 0.55, 0.28],
+      [0.18, 0.65, h * 0.5, 0.22]
+    ];
+    words.forEach(function (word, wi) {
+      var seg = wi < words.length - 1 ? word + " " : word;
+      var segW = measureText(input, seg);
+      var cx = x + segW / 2;
+      var hw = Math.max(segW * 0.55, 8) * spreadScale;
+      offsets.forEach(function (spec) {
+        var dx = spec[0] * segW;
+        var rwm = spec[1];
+        var rh = spec[2];
+        var a = spec[3];
+        var lx = (((cx + dx) / w) * 100).toFixed(2);
+        layers.push(
+          "radial-gradient(ellipse " +
+            Math.max(hw * rwm, 2).toFixed(1) +
+            "px " +
+            rh.toFixed(1) +
+            "px at " +
+            lx +
+            "% 100%, rgba(" +
+            rgb +
+            "," +
+            a +
+            "), transparent)"
+        );
+      });
+      x += segW;
+    });
+    return layers.join(", ");
+  }
+
+  function announceError(input, message) {
+    if (!errorStatus) return;
+    var labelEl = document.getElementById(input.id + "-label");
+    var prefix = labelEl ? labelEl.textContent.trim() + ": " : "";
+    window.clearTimeout(announceTimer);
+    errorStatus.textContent = "";
+    announcedField = input;
+    announceTimer = window.setTimeout(function () {
+      errorStatus.textContent = prefix + message;
+    }, 320);
+  }
+
+  function clearError(input) {
+    var field = fieldOf(input);
+    var control = controlOf(input);
+    if (!field || !control) return;
+    var timer = shakeTimers.get(control);
+    if (timer) {
+      window.clearTimeout(timer);
+      shakeTimers.delete(control);
+    }
+    field.classList.remove("is-error");
+    control.classList.remove("is-error", "is-shaking");
     input.setAttribute("aria-invalid", "false");
+    input.setAttribute("aria-describedby", input.id + "-hint");
+    if (announcedField === input && errorStatus) {
+      window.clearTimeout(announceTimer);
+      errorStatus.textContent = "";
+      announcedField = null;
+    }
+  }
+
+  function triggerShake(control) {
+    if (!control || isReducedMotion()) return;
+    var oldTimer = shakeTimers.get(control);
+    if (oldTimer) window.clearTimeout(oldTimer);
+    control.classList.remove("is-shaking");
+    void control.offsetWidth;
+    control.classList.add("is-shaking");
+    var shakeMs = numVar("--shake-dur-a", 80) * 2 + numVar("--shake-dur-b", 60) * 2;
+    var timer = window.setTimeout(function () {
+      control.classList.remove("is-shaking");
+      shakeTimers.delete(control);
+    }, shakeMs + 20);
+    shakeTimers.set(control, timer);
+  }
+
+  function setError(input, message, shouldShake, announce) {
+    var field = fieldOf(input);
+    var control = controlOf(input);
+    var errorEl = document.getElementById(input.id + "-error");
+    if (!field || !control || !errorEl) return;
+    errorEl.textContent = message;
+    field.classList.add("is-error");
+    control.classList.add("is-error");
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", input.id + "-error");
+    if (shouldShake) triggerShake(control);
+    if (announce) announceError(input, message);
   }
 
   function clearField(input) {
-    input.value = "";
-    delete input.dataset.clearing;
-    delete input.dataset.touched;
-    syncValue(input);
-    restHint(input);
+    cancelClear(input);
+    clearError(input);
     result.textContent = "";
     result.classList.remove("is-on", "is-error");
+    delete input.dataset.clearing;
+    delete input.dataset.touched;
+
+    var prevVal = input.value;
+    if (!prevVal) {
+      syncValue(input);
+      return;
+    }
+
+    if (isReducedMotion()) {
+      input.value = "";
+      syncValue(input);
+      return;
+    }
+
+    var control = controlOf(input);
+    var mirror = control.querySelector(".t-clear-mirror");
+    var phold = control.querySelector(".t-clear-placeholder");
+    var glow = control.querySelector(".t-clear-glow");
+    var keepFocus = document.activeElement === input;
+    var prevScroll = input.scrollLeft || 0;
+    var animatePhold = !isAfter();
+
+    mirror.textContent = prevVal.replace(/ /g, "\u00a0");
+    control.classList.add("is-clearing");
+    mirror.scrollLeft = prevScroll;
+
+    input.value = "";
+    syncValue(input);
+
+    var total = numVar("--clear-dur", 1000);
+    var outDur = numVar("--clear-out-dur", 400);
+    var inDur = numVar("--clear-in-dur", 400);
+    var outFly = numVar("--clear-out-fly", 12);
+    var inFly = numVar("--clear-in-fly", 12);
+    var blur = numVar("--clear-blur", 2);
+    var delay = numVar("--glow-delay", 50);
+    var peakAt = numVar("--glow-peak-at", 0.15);
+    var gOp = numVar("--glow-opacity", 0.42);
+    var easeOut = bezier(getComputedStyle(root).getPropertyValue("--clear-out-ease"));
+    var easeIn = bezier(getComputedStyle(root).getPropertyValue("--clear-in-ease"));
+
+    glow.style.background = buildGlow(control, input, prevVal);
+    glow.style.opacity = "0";
+    if (animatePhold && phold) {
+      phold.style.transform = "translateY(-" + inFly + "px)";
+      phold.style.opacity = "0.9";
+      phold.style.filter = "blur(" + blur + "px)";
+    }
+
+    var t0 = performance.now();
+    function tick(now) {
+      var el = now - t0;
+      var eo = easeOut(Math.min(1, el / Math.max(1, outDur)));
+      mirror.style.transform = "translateY(" + (eo * outFly).toFixed(1) + "px)";
+      mirror.style.opacity = (1 - eo).toFixed(3);
+      mirror.style.filter = "blur(" + (eo * blur).toFixed(1) + "px)";
+
+      if (animatePhold && phold) {
+        var ei = easeIn(Math.min(1, el / Math.max(1, inDur)));
+        phold.style.transform = "translateY(" + (-inFly + ei * inFly).toFixed(1) + "px)";
+        phold.style.opacity = (0.9 + ei * 0.1).toFixed(3);
+        phold.style.filter = "blur(" + (blur - ei * blur).toFixed(1) + "px)";
+      }
+
+      var g = 0;
+      if (el > delay) {
+        var gp = Math.min(1, (el - delay) / Math.max(1, total - delay));
+        g = gp < peakAt ? gp / Math.max(0.01, peakAt) : 1 - (gp - peakAt) / Math.max(0.01, 1 - peakAt);
+      }
+      glow.style.opacity = (Math.max(0, g) * gOp).toFixed(3);
+
+      if (el < total) {
+        clearRafs.set(input, window.requestAnimationFrame(tick));
+      } else {
+        clearRafs.delete(input);
+        control.classList.remove("is-clearing");
+        mirror.style.cssText = "";
+        mirror.textContent = "";
+        if (phold) phold.style.cssText = "";
+        glow.style.opacity = "0";
+        glow.style.background = "";
+        syncValue(input);
+        if (keepFocus && document.activeElement === input) {
+          window.requestAnimationFrame(function () {
+            input.focus({ preventScroll: true });
+          });
+        }
+      }
+    }
+    clearRafs.set(input, window.requestAnimationFrame(tick));
   }
 
-  function bindClear(button, apply) {
-    button.addEventListener("pointerdown", function () {
+  function bindClear(button, targetInput) {
+    button.addEventListener("pointerdown", function (event) {
       inputs.forEach(function (input) {
-        if (apply === input || apply === null) input.dataset.clearing = "1";
+        if (targetInput === input || targetInput === null) input.dataset.clearing = "1";
       });
+      if (targetInput && document.activeElement === targetInput) {
+        event.preventDefault();
+      }
     });
     button.addEventListener("mousedown", function (event) {
-      event.preventDefault();
+      if (targetInput && document.activeElement === targetInput) {
+        event.preventDefault();
+      }
     });
-    button.addEventListener("click", function () {
-      if (apply) clearField(apply);
-      else inputs.forEach(clearField);
-      button.focus({ preventScroll: true });
+    button.addEventListener("click", function (event) {
+      if (targetInput) {
+        var wasFocused = document.activeElement === targetInput;
+        var viaKeyboard = event.detail === 0;
+        clearField(targetInput);
+        if (viaKeyboard || wasFocused) {
+          targetInput.focus({ preventScroll: true });
+        } else {
+          button.blur();
+        }
+      } else {
+        inputs.forEach(clearField);
+      }
     });
   }
 
@@ -978,26 +1795,6 @@ Tagline: Never lose the question.</pre>
     bindClear(button, document.getElementById(button.getAttribute("data-clear")));
   });
   bindClear(document.getElementById("clear-all"), null);
-
-  function showFormat() {
-    var hint = document.getElementById("date-hint");
-    hint.classList.remove("is-error");
-    hint.replaceChildren();
-    ["DAY", "MONTH", "YEAR"].forEach(function (word, index) {
-      if (index) hint.appendChild(document.createTextNode(" / "));
-      var strong = document.createElement("b");
-      strong.textContent = word;
-      hint.appendChild(strong);
-    });
-    dateEl.setAttribute("aria-invalid", "false");
-  }
-
-  function showDateMessage(kind, message) {
-    var hint = document.getElementById("date-hint");
-    hint.classList.toggle("is-error", kind === "error");
-    hint.textContent = message;
-    dateEl.setAttribute("aria-invalid", kind === "error" ? "true" : "false");
-  }
 
   function parseDate(value) {
     var match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
@@ -1038,30 +1835,33 @@ Tagline: Never lose the question.</pre>
     }
   }
 
-  function paintDate(forceError) {
+  function paintDate(forceError, shouldShake, announce) {
     var value = dateEl.value;
+    var errorEl = document.getElementById("date-error");
+    var wasError = fieldOf(dateEl).classList.contains("is-error");
     if (parseDate(value)) {
-      showFormat();
+      clearError(dateEl);
       return "";
     }
     if (/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
-      showDateMessage("error", "Not a real date. What you typed is still in the field.");
-      return "Not a real date. What you typed is still in the field.";
+      var msg = "Not a real date. What you typed is still in the field.";
+      var sameError = wasError && errorEl && errorEl.textContent === msg;
+      setError(dateEl, msg, shouldShake && !sameError ? true : (forceError && shouldShake), announce);
+      return msg;
     }
     if (forceError) {
       var incomplete = value.trim()
         ? "Finish the date as day, month, then year."
         : "Enter the launch date.";
-      showDateMessage("error", incomplete);
+      setError(dateEl, incomplete, shouldShake, announce);
       return incomplete;
     }
-    showFormat();
+    clearError(dateEl);
     return "";
   }
 
-  function fieldProblem(input, force) {
-    if (input === dateEl) return paintDate(force);
-    var hint = document.getElementById(input.id + "-hint");
+  function fieldProblem(input, force, shouldShake, announce) {
+    if (input === dateEl) return paintDate(force, shouldShake, announce);
     var problem = "";
     if (input === nameEl) {
       if (!input.value.trim()) problem = "Enter your full name.";
@@ -1070,21 +1870,17 @@ Tagline: Never lose the question.</pre>
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) {
       problem = "Enter a work email like name@studio.com.";
     }
-    var show = problem && (force || input.getAttribute("aria-invalid") === "true");
-    if (show) {
-      hint.textContent = problem;
-      hint.classList.add("is-error");
-      input.setAttribute("aria-invalid", "true");
+    if (problem && force) {
+      setError(input, problem, shouldShake, announce);
       return problem;
     }
-    hint.textContent = hint.getAttribute("data-rest");
-    hint.classList.remove("is-error");
-    input.setAttribute("aria-invalid", "false");
+    clearError(input);
     return "";
   }
 
   function setMode(mode) {
     var after = mode !== "before";
+    inputs.forEach(cancelClear);
     stage.classList.toggle("is-after", after);
     stage.classList.toggle("is-before", !after);
     beforeBtn.setAttribute("aria-pressed", after ? "false" : "true");
@@ -1100,7 +1896,7 @@ Tagline: Never lose the question.</pre>
     if (after) {
       maskDate();
       syncValue(dateEl);
-      if (dateEl.dataset.touched === "1") paintDate(false);
+      if (dateEl.dataset.touched === "1") paintDate(false, false, false);
     }
     result.textContent = "";
     result.classList.remove("is-on", "is-error");
@@ -1109,24 +1905,39 @@ Tagline: Never lose the question.</pre>
   beforeBtn.addEventListener("click", function () { setMode("before"); });
   afterBtn.addEventListener("click", function () { setMode("after"); });
 
-  stage.querySelector(".toggle").addEventListener("keydown", function (event) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    var next = event.key === "ArrowRight" ? afterBtn : beforeBtn;
-    if (document.activeElement === next) return;
-    event.preventDefault();
-    next.focus();
-    next.click();
+  stage.querySelectorAll(".toggle").forEach(function (group) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("button"));
+    if (buttons.length < 2) return;
+    group.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      var currentIdx = buttons.indexOf(document.activeElement);
+      if (currentIdx === -1) return;
+      var nextIdx = event.key === "ArrowRight"
+        ? (currentIdx + 1) % buttons.length
+        : (currentIdx - 1 + buttons.length) % buttons.length;
+      event.preventDefault();
+      buttons[nextIdx].focus();
+      buttons[nextIdx].click();
+    });
   });
 
   inputs.forEach(function (input) {
     input.addEventListener("input", function () {
+      cancelClear(input);
       input.dataset.touched = "1";
       result.textContent = "";
       result.classList.remove("is-on", "is-error");
       if (input === dateEl && isAfter()) maskDate();
       syncValue(input);
-      if (input === dateEl) paintDate(false);
-      else if (input.getAttribute("aria-invalid") === "true") fieldProblem(input, false);
+      if (input === dateEl) {
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateEl.value) && !parseDate(dateEl.value)) {
+          paintDate(false, true, false);
+        } else {
+          clearError(dateEl);
+        }
+      } else {
+        clearError(input);
+      }
     });
     input.addEventListener("blur", function () {
       if (input.dataset.clearing === "1") {
@@ -1135,11 +1946,16 @@ Tagline: Never lose the question.</pre>
       }
       if (input.dataset.touched !== "1") return;
       if (input === dateEl) {
-        if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateEl.value) || dateEl.value.trim() === "") paintDate(dateEl.value.trim() === "");
-        else if (parseDate(dateEl.value)) paintDate(false);
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateEl.value) || dateEl.value.trim() === "") {
+          var alreadySame = fieldOf(dateEl).classList.contains("is-error") &&
+            /^\d{2}\/\d{2}\/\d{4}$/.test(dateEl.value);
+          paintDate(dateEl.value.trim() === "", !alreadySame, true);
+        } else if (parseDate(dateEl.value)) {
+          paintDate(false, false, false);
+        }
         return;
       }
-      fieldProblem(input, true);
+      fieldProblem(input, true, true, true);
     });
   });
 
@@ -1155,17 +1971,20 @@ Tagline: Never lose the question.</pre>
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var first = null;
+    var firstProblem = "";
     inputs.forEach(function (input) {
-      var problem = fieldProblem(input, true);
-      if (problem && !first) first = input;
+      var problem = fieldProblem(input, true, true, false);
+      if (problem && !first) {
+        first = input;
+        firstProblem = problem;
+      }
     });
     if (first) {
-      var hint = document.getElementById(first.id + "-hint");
       if (isAfter()) {
         result.textContent = "";
         result.classList.remove("is-on", "is-error");
-      } else if (hint) {
-        say(hint.textContent, true);
+      } else if (firstProblem) {
+        say(firstProblem, true);
       }
       first.focus();
       return;
