@@ -539,7 +539,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
 
   .stage-kicker {
     margin-top: 0.25rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
     color: var(--demo-muted);
     font-size: 0.75rem;
     font-weight: 700;
@@ -555,16 +555,17 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .field {
     --clear-gutter: 2.75rem;
     position: relative;
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
   }
 
-  /* .control owns border, background, focus glow, shake transform, and glow clipping */
+  /* .control owns border, background, focus glow, and shake transform; overflow stays visible for the notched label */
   .control {
+    --control-bg: var(--field);
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     border: 1px solid var(--field-line);
     border-radius: 0.75rem;
-    background: var(--field);
+    background: var(--control-bg);
   }
 
   .control:hover {
@@ -595,15 +596,11 @@ Never lose the question. The placeholder is an example, not the label. After typ
 
   .is-after .control > input,
   .is-after .t-clear-mirror,
-  .is-after .t-clear-placeholder {
-    padding-block: 1.5rem 0.5rem;
-    padding-inline: 1rem var(--clear-gutter);
-  }
-
+  .is-after .t-clear-placeholder,
   .is-before .control > input,
   .is-before .t-clear-mirror,
   .is-before .t-clear-placeholder {
-    padding-block: 0.9375rem;
+    padding-block: 1rem;
     padding-inline: 1rem var(--clear-gutter);
   }
 
@@ -616,26 +613,51 @@ Never lose the question. The placeholder is an example, not the label. After typ
 
   .control > label {
     position: absolute;
-    z-index: 2;
-    inset-inline-start: 1rem;
-    top: 1rem;
+    z-index: 5;
+    inset-inline-start: 0.6875rem;
+    top: 0;
+    padding-inline: 0.3125rem;
     max-width: calc(100% - var(--clear-gutter) - 0.5rem);
     color: var(--label-rest);
     font-size: 1rem;
     line-height: 1.25;
     pointer-events: none;
+    transform: translateY(1rem) scale(1);
     transform-origin: left center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    isolation: isolate;
+  }
+
+  .is-after .control > label::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    top: 50%;
+    height: 16px;
+    transform: translateY(-50%);
+    background: linear-gradient(
+      to bottom,
+      var(--stage-bg) 0% 50%,
+      var(--control-bg, var(--field)) 50% 100%
+    );
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* :has(> input:focus) so the trailing clear button does not hold the label up. */
   .is-after .control:has(> input:focus) > label,
   .is-after .field.has-value .control > label {
-    transform: translateY(-0.5625rem) scale(0.72);
-    letter-spacing: 0.03em;
+    transform: translateY(calc(-0.625rem - 0.5px)) scale(0.75);
+    letter-spacing: 0.02em;
     font-weight: 500;
+  }
+
+  .is-after .control:has(> input:focus) > label::before,
+  .is-after .field.has-value .control > label::before {
+    opacity: 1;
   }
 
   .is-after .control:has(> input:focus) > label {
@@ -660,15 +682,25 @@ Never lose the question. The placeholder is an example, not the label. After typ
   }
 
   html[data-motion="on"] .control > label {
-    transition: transform 200ms ease-out, color 200ms ease-out;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease-out;
+  }
+
+  html[data-motion="on"] .is-after .control > label::before {
+    transition: opacity 80ms ease-out;
+  }
+
+  html[data-motion="on"] .is-after .control:has(> input:focus) > label::before,
+  html[data-motion="on"] .is-after .field.has-value .control > label::before {
+    transition: opacity 120ms ease-out 50ms;
   }
 
   /* Active field glow — single focus ring on .control without extra outer outline */
   .is-after .control:has(> input:focus),
   .is-after .control:has(> input:focus-visible) {
+    --control-bg: var(--field-on);
     border-color: var(--glow);
     box-shadow: 0 0 0 4px var(--glow-soft);
-    background: var(--field-on);
+    background: var(--control-bg);
   }
 
   .is-before .control:has(> input:focus-visible) {
@@ -699,7 +731,16 @@ Never lose the question. The placeholder is an example, not the label. After typ
   /* Transitions.dev — Input clear with dissolve */
   .t-clear {
     position: relative;
+    overflow: visible;
+  }
+
+  .t-clear-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
   }
 
   .t-clear-mirror,
@@ -745,6 +786,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .t-clear-glow {
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     pointer-events: none;
     opacity: 0;
     z-index: 3;
@@ -762,8 +804,9 @@ Never lose the question. The placeholder is an example, not the label. After typ
   }
 
   .t-input.is-error {
+    --control-bg: var(--err-field-bg);
     border-color: var(--err-line);
-    background: var(--err-field-bg);
+    background: var(--control-bg);
     transition:
       border-color var(--revert-dur, 280ms) ease-out,
       box-shadow var(--revert-dur, 280ms) ease-out,
@@ -772,9 +815,10 @@ Never lose the question. The placeholder is an example, not the label. After typ
 
   .is-after .t-input.is-error:has(> input:focus),
   .is-after .t-input.is-error:has(> input:focus-visible) {
+    --control-bg: var(--err-field-bg);
     border-color: var(--err-line);
     box-shadow: 0 0 0 4px var(--err-glow);
-    background: var(--err-field-bg);
+    background: var(--control-bg);
   }
 
   .t-input.is-shaking {
@@ -1078,6 +1122,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
     html:not([data-motion="on"]) .t-error-msg,
     html:not([data-motion="on"]) .hint-slot > .hint,
     html:not([data-motion="on"]) .control > label,
+    html:not([data-motion="on"]) .control > label::before,
     html:not([data-motion="on"]) .clear.t-clear-btn {
       transition: none !important;
     }
@@ -1092,6 +1137,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
   html[data-motion="reduce"] .t-error-msg,
   html[data-motion="reduce"] .hint-slot > .hint,
   html[data-motion="reduce"] .control > label,
+  html[data-motion="reduce"] .control > label::before,
   html[data-motion="reduce"] .clear.t-clear-btn {
     transition: none !important;
   }
@@ -1143,8 +1189,10 @@ Never lose the question. The placeholder is an example, not the label. After typ
               <div class="control t-input t-clear has-value">
                 <label id="name-label" for="name">Full name</label>
                 <input id="name" name="name" type="text" autocomplete="name" enterkeyhint="next" autocapitalize="words" value="Alex Morgan" required aria-invalid="false" aria-describedby="name-hint" data-question="Full name">
-                <div class="t-clear-mirror" aria-hidden="true">Alex&nbsp;Morgan</div>
-                <div class="t-clear-placeholder" aria-hidden="true">Full name</div>
+                <div class="t-clear-clip" aria-hidden="true">
+                  <div class="t-clear-mirror">Alex&nbsp;Morgan</div>
+                  <div class="t-clear-placeholder">Full name</div>
+                </div>
                 <div class="t-clear-glow" aria-hidden="true"></div>
                 <button type="button" class="clear t-clear-btn" data-clear="name" aria-labelledby="name-clear name-label">
                   <span id="name-clear" class="sr">Clear</span>
@@ -1161,8 +1209,10 @@ Never lose the question. The placeholder is an example, not the label. After typ
               <div class="control t-input t-clear has-value">
                 <label id="email-label" for="email">Work email</label>
                 <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="next" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="alex@northlight.co" required aria-invalid="false" aria-describedby="email-hint" data-question="Work email">
-                <div class="t-clear-mirror" aria-hidden="true">alex@northlight.co</div>
-                <div class="t-clear-placeholder" aria-hidden="true">Work email</div>
+                <div class="t-clear-clip" aria-hidden="true">
+                  <div class="t-clear-mirror">alex@northlight.co</div>
+                  <div class="t-clear-placeholder">Work email</div>
+                </div>
                 <div class="t-clear-glow" aria-hidden="true"></div>
                 <button type="button" class="clear t-clear-btn" data-clear="email" aria-labelledby="email-clear email-label">
                   <span id="email-clear" class="sr">Clear</span>
@@ -1179,8 +1229,10 @@ Never lose the question. The placeholder is an example, not the label. After typ
               <div class="control t-input t-clear has-value">
                 <label id="date-label" for="date">Launch date</label>
                 <input id="date" name="date" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="10" value="03/04/2027" required aria-invalid="false" aria-describedby="date-hint" data-question="Launch date, DD/MM/YYYY">
-                <div class="t-clear-mirror" aria-hidden="true">03/04/2027</div>
-                <div class="t-clear-placeholder" aria-hidden="true">Launch date, DD/MM/YYYY</div>
+                <div class="t-clear-clip" aria-hidden="true">
+                  <div class="t-clear-mirror">03/04/2027</div>
+                  <div class="t-clear-placeholder">Launch date, DD/MM/YYYY</div>
+                </div>
                 <div class="t-clear-glow" aria-hidden="true"></div>
                 <button type="button" class="clear t-clear-btn" data-clear="date" aria-labelledby="date-clear date-label">
                   <span id="date-clear" class="sr">Clear</span>
@@ -1203,7 +1255,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
           <p class="demo-note" id="note-after">Clear a field to watch it dissolve, type <b>03042027</b> for 03/04/2027, or submit empty to trigger the error shake.</p>
           <p class="demo-note" id="note-before" hidden>Delete the date and type <b>03/04/</b>. The placeholder was the question, so it disappears.</p>
           <div class="stage-foot">
-            <pre class="recipe" id="recipe">floating label: stays visible on focus and when filled
+            <pre class="recipe" id="recipe">floating label: notches into the top border on focus and when filled
 active glow: border <b>#4F7CFF</b> + box-shadow 0 0 0 4px rgba(79,124,255,.18)
 hint below: DAY / MONTH / YEAR — swapped in place on error
 clear: input-clear-dissolve (400ms fly + blur + glow streak)
@@ -1217,10 +1269,10 @@ error: error-state-shake (280ms 6px/4px ease-out + 280ms fade)</pre>
 
   <section class="block" id="floating">
     <h2>The label floats up.</h2>
-    <p>On focus, or when the field has a value, the label shrinks and sits above what you typed. The value never covers it. The label is first in the markup, so the float uses :has(&gt; input:focus) and a filled state rather than a sibling selector. The clear control does not hold the label up.</p>
+    <p>On focus, or when the field has a value, the label shrinks and notches cleanly into the top border above what you typed. The value sits centered in the field and never covers the label. The float uses :has(&gt; input:focus) and a filled state rather than a sibling selector, so the clear control does not hold the label up.</p>
     <pre class="sheet">.control:has(&gt; input:focus) &gt; label,
 .field.has-value .control &gt; label {
-  transform: translateY(-0.5625rem) scale(0.72);
+  transform: translateY(calc(-0.625rem - 0.5px)) scale(0.75);
   color: <b>#2b57d6</b>; /* dark mode: <b>#b8ceff</b> */
 }</pre>
   </section>
