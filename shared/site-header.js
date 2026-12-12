@@ -31,7 +31,8 @@
         { id: 'corner-check', label: 'Corner check', href: 'corner-check.html' },
         { id: 'lunahibi', label: 'Lunahibi', href: 'lunahibi.html' },
         { id: 'parallax-25d', label: '2.5D parallax', href: 'parallax-25d.html' },
-        { id: 'never-lose-the-question', label: 'Never lose the question', href: 'never-lose-the-question.html' }
+        { id: 'never-lose-the-question', label: 'Never lose the question', href: 'never-lose-the-question.html' },
+        { id: 'apple-scroll-highlight', label: 'Scroll highlight', href: 'apple-scroll-highlight.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
