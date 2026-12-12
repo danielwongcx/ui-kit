@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Never lose the question · ui-kit</title>
-<meta name="description" content="The question stays visible after typing. A floating label, a glow on the focused field only, and a hint under the field. 03042027 becomes 03/04/2027. The button says Book the call.">
+<meta name="description" content="The question stays visible after typing. A floating label, a glow on the focused field only, and a hint under the field. 03042027 becomes 03/04/2027. Each field has a clear control, and Clear all fields empties the form. The button says Book the call.">
 <meta name="theme-color" content="#f3f0e8">
 <!--
-Never lose the question. The placeholder is an example, not the label. After typing, the floating label stays, only the focused field glows (border #4F7CFF and a soft 4px shadow, including keyboard focus), and the date hint DAY / MONTH / YEAR stays under the field. 03042027 becomes 03/04/2027. An error replaces the hint and does not clear the field. The button says Book the call. Study after @theglidestudio.
+Never lose the question. The placeholder is an example, not the label. After typing, the floating label stays, only the focused field glows (border #4F7CFF and a soft 4px shadow, including keyboard focus), and the date hint DAY / MONTH / YEAR stays under the field. 03042027 becomes 03/04/2027. An error replaces the hint and does not clear the field. Each field has a trailing clear control, and Clear all fields empties every field, restoring the empty label, hint, and validation state. The button says Book the call. Study after @theglidestudio.
 -->
 <script>
 (function () {
@@ -353,6 +353,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
   }
 
   .field {
+    --clear-gutter: 2.75rem;
     position: relative;
     margin-bottom: 1rem;
   }
@@ -370,11 +371,21 @@ Never lose the question. The placeholder is an example, not the label. After typ
     appearance: none;
   }
 
-  .is-after .field input { padding: 1.75rem 1rem 0.5rem; }
+  .control { position: relative; }
 
-  .is-before .field input { padding: 1rem; }
+  .is-after .field input {
+    padding-block: 1.75rem 0.5rem;
+    padding-inline: 1rem var(--clear-gutter);
+  }
 
-  .is-before .field.has-value input { padding-right: 2.25rem; }
+  .is-before .field input {
+    padding-block: 1rem;
+    padding-inline: 1rem var(--clear-gutter);
+  }
+
+  .is-before .field.has-value input {
+    padding-inline-end: calc(var(--clear-gutter) + 1.25rem);
+  }
 
   .field input::placeholder { color: transparent; }
 
@@ -382,8 +393,10 @@ Never lose the question. The placeholder is an example, not the label. After typ
 
   .field > label {
     position: absolute;
+    z-index: 1;
     left: 1rem;
     top: 1.125rem;
+    max-width: calc(100% - var(--clear-gutter) - 0.5rem);
     color: var(--demo-muted);
     font-size: 1rem;
     line-height: 1.25;
@@ -391,7 +404,8 @@ Never lose the question. The placeholder is an example, not the label. After typ
     transform-origin: left center;
   }
 
-  .is-after .field:focus-within > label,
+  /* :has(input:focus) so the trailing clear control does not hold the label up. */
+  .is-after .field:has(input:focus) > label,
   .is-after .field.has-value > label {
     transform: translateY(-0.75rem) scale(0.7);
     color: var(--label-on);
@@ -419,8 +433,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
     transition: border-color 200ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
   }
 
-  /* Glow only the field that has focus. Filled fields stay dim. */
-  .is-after .field:focus-within input,
+  /* Glow only the field whose input has focus. Filled fields stay dim. */
   .is-after .field input:focus,
   .is-after .field input:focus-visible {
     border-color: var(--glow);
@@ -435,7 +448,7 @@ Never lose the question. The placeholder is an example, not the label. After typ
     box-shadow: 0 0 0 1000px var(--field) inset;
   }
 
-  .is-after .field:focus-within input:-webkit-autofill {
+  .is-after .field input:focus:-webkit-autofill {
     -webkit-text-fill-color: #fff;
     caret-color: #fff;
     border-color: var(--glow);
@@ -466,20 +479,96 @@ Never lose the question. The placeholder is an example, not the label. After typ
   .q {
     display: none;
     position: absolute;
-    right: 0.875rem;
+    inset-inline-end: var(--clear-gutter);
     top: 1rem;
+    z-index: 1;
     color: var(--demo-muted);
     font-weight: 700;
     line-height: 1.25;
     pointer-events: none;
   }
 
+  .clear {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 0.25rem;
+    top: 1.625rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(12, 12, 12, 0.92);
+    color: #fff;
+    transform: translateY(-50%);
+  }
+
+  .is-after .clear { top: 2.375rem; }
+
+  .is-after .field:has(input:focus) .clear { background: var(--field-on); }
+
+  .clear svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .clear:hover {
+    background: #1c1c1c;
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .clear:active { background: #2a2a2a; }
+
+  .stage .clear:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .field { --clear-gutter: 3.5rem; }
+
+    .clear {
+      top: auto;
+      bottom: 0.125rem;
+      width: 3rem;
+      height: 3rem;
+      transform: none;
+    }
+
+    .is-after .clear {
+      top: auto;
+      bottom: 0;
+    }
+  }
+
   .is-before .field.has-value .q { display: block; }
+
+  .clear-all {
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    border: 1px solid #6a6a6a;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .clear-all:hover { background: rgba(255, 255, 255, 0.06); }
+
+  @media (pointer: coarse) {
+    .clear-all { min-height: 3rem; }
+  }
 
   .book {
     width: 100%;
     min-height: 2.75rem;
-    margin-top: 0.25rem;
+    margin-top: 0.5rem;
     border: 0;
     border-radius: 0.75rem;
     background: #fff;
@@ -594,23 +683,42 @@ Never lose the question. The placeholder is an example, not the label. After typ
 
         <form class="form" id="book-form" novalidate aria-labelledby="book-title">
           <div class="field has-value">
-            <label for="name">Full name</label>
-            <input id="name" name="name" type="text" autocomplete="name" enterkeyhint="next" autocapitalize="words" value="Alex Morgan" required aria-invalid="false" aria-describedby="name-hint" data-question="Full name">
+            <label id="name-label" for="name">Full name</label>
+            <div class="control">
+              <input id="name" name="name" type="text" autocomplete="name" enterkeyhint="next" autocapitalize="words" value="Alex Morgan" required aria-invalid="false" aria-describedby="name-hint" data-question="Full name">
+              <button type="button" class="clear" data-clear="name" aria-labelledby="name-clear name-label">
+                <span id="name-clear" class="sr">Clear</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+              </button>
+            </div>
             <p class="hint" id="name-hint" data-rest="As it appears on your ID">As it appears on your ID</p>
             <span class="q" aria-hidden="true">?</span>
           </div>
           <div class="field has-value">
-            <label for="email">Work email</label>
-            <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="next" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="alex@northlight.co" required aria-invalid="false" aria-describedby="email-hint" data-question="Work email">
+            <label id="email-label" for="email">Work email</label>
+            <div class="control">
+              <input id="email" name="email" type="email" autocomplete="email" enterkeyhint="next" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="alex@northlight.co" required aria-invalid="false" aria-describedby="email-hint" data-question="Work email">
+              <button type="button" class="clear" data-clear="email" aria-labelledby="email-clear email-label">
+                <span id="email-clear" class="sr">Clear</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+              </button>
+            </div>
             <p class="hint" id="email-hint" data-rest="We'll send the calendar invite here">We'll send the calendar invite here</p>
             <span class="q" aria-hidden="true">?</span>
           </div>
           <div class="field has-value">
-            <label for="date">Launch date</label>
-            <input id="date" name="date" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="10" value="03/04/2027" required aria-invalid="false" aria-describedby="date-hint" data-question="Launch date, DD/MM/YYYY">
+            <label id="date-label" for="date">Launch date</label>
+            <div class="control">
+              <input id="date" name="date" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="10" value="03/04/2027" required aria-invalid="false" aria-describedby="date-hint" data-question="Launch date, DD/MM/YYYY">
+              <button type="button" class="clear" data-clear="date" aria-labelledby="date-clear date-label">
+                <span id="date-clear" class="sr">Clear</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+              </button>
+            </div>
             <p class="hint" id="date-hint"><b>DAY</b> / <b>MONTH</b> / <b>YEAR</b></p>
             <span class="q" aria-hidden="true">?</span>
           </div>
+          <button type="button" class="clear-all" id="clear-all">Clear all fields</button>
           <button class="book" type="submit">Book the call</button>
           <p class="result" id="result" role="status"></p>
         </form>
@@ -627,8 +735,8 @@ hint below: DAY / MONTH / YEAR — persistent while typing</pre>
 
   <section class="block" id="floating">
     <h2>The label floats up.</h2>
-    <p>On focus, or when the field has a value, the label shrinks and sits above what you typed. The value never covers it. The label is first in the markup, so the float uses focus and a filled state rather than a sibling selector.</p>
-    <pre class="sheet">.field:focus-within &gt; label,
+    <p>On focus, or when the field has a value, the label shrinks and sits above what you typed. The value never covers it. The label is first in the markup, so the float uses :has(input:focus) and a filled state rather than a sibling selector. The clear control does not hold the label up.</p>
+    <pre class="sheet">.field:has(input:focus) &gt; label,
 .field.has-value &gt; label {
   transform: translateY(-0.75rem) scale(0.7);
   color: <b>#d5e2ff</b>;
@@ -829,6 +937,48 @@ Tagline: Never lose the question.</pre>
     input.closest(".field").classList.toggle("has-value", input.value.trim() !== "");
   }
 
+  function restHint(input) {
+    if (input === dateEl) {
+      showFormat();
+      return;
+    }
+    var hint = document.getElementById(input.id + "-hint");
+    hint.textContent = hint.getAttribute("data-rest");
+    hint.classList.remove("is-error");
+    input.setAttribute("aria-invalid", "false");
+  }
+
+  function clearField(input) {
+    input.value = "";
+    delete input.dataset.clearing;
+    delete input.dataset.touched;
+    syncValue(input);
+    restHint(input);
+    result.textContent = "";
+    result.classList.remove("is-on", "is-error");
+  }
+
+  function bindClear(button, apply) {
+    button.addEventListener("pointerdown", function () {
+      inputs.forEach(function (input) {
+        if (apply === input || apply === null) input.dataset.clearing = "1";
+      });
+    });
+    button.addEventListener("mousedown", function (event) {
+      event.preventDefault();
+    });
+    button.addEventListener("click", function () {
+      if (apply) clearField(apply);
+      else inputs.forEach(clearField);
+      button.focus({ preventScroll: true });
+    });
+  }
+
+  document.querySelectorAll(".clear").forEach(function (button) {
+    bindClear(button, document.getElementById(button.getAttribute("data-clear")));
+  });
+  bindClear(document.getElementById("clear-all"), null);
+
   function showFormat() {
     var hint = document.getElementById("date-hint");
     hint.classList.remove("is-error");
@@ -979,6 +1129,10 @@ Tagline: Never lose the question.</pre>
       else if (input.getAttribute("aria-invalid") === "true") fieldProblem(input, false);
     });
     input.addEventListener("blur", function () {
+      if (input.dataset.clearing === "1") {
+        delete input.dataset.clearing;
+        return;
+      }
       if (input.dataset.touched !== "1") return;
       if (input === dateEl) {
         if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateEl.value) || dateEl.value.trim() === "") paintDate(dateEl.value.trim() === "");
