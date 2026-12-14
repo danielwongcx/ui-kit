@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-layer shadow · ui-kit</title>
+<meta name="description" content="Stripe / Apple 3-layer tinted shadow. Stack the contact, lift, and ambient planes, or compare them with one black blob.">
+<meta name="theme-color" content="#070714">
+<link rel="icon" href="data:,">
+<!--
+3-layer shadow is the Stripe / Apple tinted shadow from @zentiogrid. A card floats on three planes: contact 0 1px 2px rgba(48,49,118,0.16), lift 0 16px 24px rgba(55,65,165,0.24), and ambient 0 34px 72px rgba(67,56,202,0.38) on lavender #E8E9FF. The slider stacks 0–3. DEFAULT is one black blob, 0 20px 40px rgba(0,0,0,.44). Tint swatches recolor the stage and the ambient layer. Dark stage lowers those opacities by 0.18/0.30 and adds a 1px white 8% border. Copy copies the shown CSS. prefers-reduced-motion and ?reduce=1 snap the shadow change; ?motion=1 plays unless ?reduce=1 is also set.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /*
+    Bare "#" tokens from the source, filled from that palette:
+    page #070714, section #111, lavender #E8E9FF, indigo #4338CA, white #fff, mud #9196A2.
+    code background #070714, code text #E8E9FF, code b #fff.
+    .stage.dark background #070714.
+    .logo background #4338CA.
+    .pill at 3 layers #4338CA / #fff; partial stack #111 / #E8E9FF; black blob #9196A2 / #111.
+    .layers plate background #070714.
+    Selectors .top .logo .pill .row .price match the elements inside .card.
+  */
+  html { color-scheme: dark; }
+
+  .wrap,
+  .wrap *,
+  .wrap *::before,
+  .wrap *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: #070714;
+    color: #fff;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 47.5rem;
+    margin-inline: auto;
+    padding: 1.5rem 1.5rem 4rem;
+  }
+
+  .wrap h1,
+  .wrap h2,
+  .wrap p { margin: 0; }
+
+  .wrap button,
+  .wrap input { font-family: inherit; }
+
+  .wrap button:focus-visible,
+  .wrap input:focus-visible {
+    outline: 2px solid #E8E9FF;
+    outline-offset: 2px;
+  }
+
+  .stage:not(.dark) button:focus-visible,
+  .stage:not(.dark) input:focus-visible {
+    outline-color: #111;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 7vw, 3.8rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.125rem;
+    overflow-wrap: break-word;
+  }
+
+  .sub {
+    color: #888;
+    margin: 0.75rem 0 1.5rem;
+  }
+
+  section {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    min-width: 0;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #4338CA;
+    color: #fff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  code {
+    display: block;
+    background: #070714;
+    border: 1px solid #222;
+    color: #E8E9FF;
+    border-radius: 12px;
+    padding: 0.75rem;
+    margin-top: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  code b { color: #fff; }
+
+  .stage {
+    background: #E8E9FF;
+    color-scheme: light;
+    border-radius: 16px;
+    padding: 3rem 1.5rem 1.5rem;
+    position: relative;
+  }
+
+  .stage.dark {
+    background: #070714;
+    color-scheme: dark;
+  }
+
+  html[data-motion="on"] .stage { transition: background-color 0.3s; }
+
+  .card {
+    background: #fff;
+    color: #111;
+    border: 0;
+    border-radius: 16px;
+    padding: 1.25rem;
+    width: 100%;
+    max-width: 23.75rem;
+    margin-inline: auto;
+  }
+
+  html[data-motion="on"] .card { transition: box-shadow 0.3s, transform 0.3s; }
+
+  .stage.dark .card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-clip: padding-box;
+  }
+
+  .card .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card .logo {
+    width: 2rem;
+    height: 2rem;
+    background: #4338CA;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 900;
+    flex: none;
+  }
+
+  .card .pill {
+    font-size: 0.625rem;
+    background: #4338CA;
+    color: #fff;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .card h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  .card p {
+    font-size: 0.75rem;
+    color: #666;
+  }
+
+  .card .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  .card .price {
+    font-size: 1.375rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .card .price small {
+    font-size: 0.6875rem;
+    color: #666;
+    font-weight: 400;
+  }
+
+  .btn {
+    background: #111;
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    min-block-size: 2.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn.white { background: #fff; color: #000; }
+
+  .card.default { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.44); }
+  .card.pro { box-shadow: 0 1px 2px rgba(48, 49, 118, 0.16), 0 16px 24px rgba(55, 65, 165, 0.24), 0 34px 72px rgba(67, 56, 202, 0.38); }
+  .card.stack0 { box-shadow: none; }
+  .card.stack1 { box-shadow: 0 1px 2px rgba(48, 49, 118, 0.16); }
+  .card.stack2 { box-shadow: 0 1px 2px rgba(48, 49, 118, 0.16), 0 16px 24px rgba(55, 65, 165, 0.24); }
+  .card.stack3 { box-shadow: 0 1px 2px rgba(48, 49, 118, 0.16), 0 16px 24px rgba(55, 65, 165, 0.24), 0 34px 72px rgba(67, 56, 202, 0.38); }
+
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  .controls button {
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #111;
+    padding: 0.5rem 0.75rem;
+    min-block-size: 2.75rem;
+    max-width: 100%;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+
+  .controls button.on {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+  }
+
+  .slider {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    accent-color: #4338CA;
+    min-block-size: 2.75rem;
+  }
+
+  .stack-label,
+  .tint-note {
+    text-align: center;
+    color: #666;
+  }
+
+  .stack-label {
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .tint-note {
+    font-size: 0.6875rem;
+    margin-top: 0.5rem;
+    color: #4338CA;
+  }
+
+  .stage.dark .stack-label,
+  .stage.dark .tint-note { color: #E8E9FF; }
+
+  .swatches {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .swatches button {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 3px solid transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .swatches button.on {
+    border-color: #111;
+    transform: scale(1.15);
+  }
+
+  .stage.dark .swatches button.on { border-color: #fff; }
+
+  .sec-title {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+  }
+
+  .layers {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .layers div {
+    background: #070714;
+    border: 1px solid #222;
+    border-radius: 12px;
+    padding: 0.75rem;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .layers b {
+    display: block;
+    font-size: 0.8125rem;
+  }
+
+  .layers small {
+    color: #888;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    display: block;
+    margin-top: 0.25rem;
+  }
+
+  .explain {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .explain div {
+    border-radius: 12px;
+    padding: 0.75rem;
+    min-width: 0;
+  }
+
+  .explain b { font-size: 0.8125rem; }
+
+  .explain p {
+    font-size: 0.75rem;
+    line-height: 1.6;
+    margin-top: 0.5rem;
+    opacity: 0.85;
+  }
+
+  .mud-note {
+    color: #888;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    margin-top: 0.75rem;
+  }
+
+  .closer { text-align: center; }
+
+  .closer h2 {
+    font-size: clamp(1.5rem, 6vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+  }
+
+  .closer p {
+    color: #888;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 560px) {
+    .wrap { padding-inline: 1rem; }
+    section { padding: 1rem; }
+    .stage { padding-inline: 1rem; }
+    .layers,
+    .explain { grid-template-columns: 1fr; }
+  }
+
+  @media (forced-colors: active) {
+    .card { border: 1px solid CanvasText; }
+    .wrap button:focus-visible,
+    .wrap input:focus-visible { outline-color: Highlight; }
+  }
+</style>
+</head>
+<body data-page="3-layer-shadow">
+<main class="wrap">
+  <h1>Why do Stripe<br>shadows float?</h1>
+  <p class="sub">Same card. Same surface. One shadow is mud. One is 3D. — @zentiogrid</p>
+
+  <section>
+    <span class="badge">LIVE — DRAG TO STACK</span>
+    <div class="stage" id="stage">
+      <div class="card stack3" id="demoCard">
+        <div class="top"><div class="logo">⬢</div><span class="pill" id="pill">3 LAYERS</span></div>
+        <h3>Pro Workspace</h3>
+        <p>Monthly subscription</p>
+        <div class="row"><div class="price">$29<small>/mo</small></div><button type="button" class="btn">Upgrade Plan</button></div>
+      </div>
+      <div class="controls" role="group" aria-label="Shadow mode">
+        <button type="button" id="bDefault" aria-pressed="false">❌ DEFAULT — 1 Black Blob</button>
+        <button type="button" id="bPro" class="on" aria-pressed="true">✅ PRO — 3 Tinted Layers</button>
+        <button type="button" id="bDark" aria-pressed="false">🌗 Dark Stage</button>
+      </div>
+      <label class="sr" for="stackSlider">Shadow layers, 0 to 3</label>
+      <input class="slider" type="range" min="0" max="3" step="1" value="3" id="stackSlider" aria-describedby="stackLabel" aria-valuetext="3 LAYERS — 0% muddy • 100% floating">
+      <p class="stack-label" id="stackLabel">3 LAYERS — 0% muddy • 100% floating</p>
+      <div class="swatches" id="swatches" role="group" aria-label="Ambient tint"></div>
+      <p class="tint-note">Tap a tint — the ambient layer changes colour, the mud disappears</p>
+    </div>
+    <code id="codeBox"><b>.card {</b>
+ box-shadow:
+ 0 1px 2px rgba(48,49,118,0.16), /* 01 contact */
+ 0 16px 24px rgba(55,65,165,0.24), /* 02 lift */
+ 0 34px 72px rgba(67,56,202,0.38); /* 03 ambient, tinted */
+<b>}</b></code>
+  </section>
+
+  <section>
+    <span class="badge">WHY 1 LAYER = MUD</span>
+    <h2 class="sec-title">Pure black + colour = grey.</h2>
+    <div class="explain">
+      <div style="background:#E8E9FF;color:#111"><b>🟦 Surface #E8E9FF</b><p>Lavender surface, full of hue.</p></div>
+      <div style="background:#111"><b>⬛ Black #000000</b><p>Pure black, 0% hue. 44% opacity.</p></div>
+      <div style="background:#9196A2;color:#111"><b>🩶 Result #9196A2</b><p>Murky grey. 0% chroma left. A flat stain.</p></div>
+      <div style="background:#4338CA"><b>🟣 Tinted #4338CA</b><p>Same shadow, tinted indigo. Hue survives. Looks like a room, not dirt.</p></div>
+    </div>
+    <p class="mud-note">Real light never falls off in one blob. It drops sharply at the edge, then fades gently outward. One blob can't fake that curve.</p>
+  </section>
+
+  <section>
+    <span class="badge">3 PLANES, NOT 1 BLOB</span>
+    <div class="layers">
+      <div><b>01 — CONTACT</b><small>0 1px 2px<br>rgba(48,49,118,.16)<br>Tight. Dark. Touching.</small></div>
+      <div><b>02 — MID LIFT</b><small>0 16px 24px<br>rgba(55,65,165,.24)<br>Soft. Floating.</small></div>
+      <div><b>03 — AMBIENT</b><small>0 34px 72px<br>rgba(67,56,202,.38)<br>Wide. Tinted. Room.</small></div>
+    </div>
+    <code>/* Small — chip / button */
+0 1px 2px rgba(0,0,0,.08), 0 4px 8px rgba(0,0,0,.08), 0 8px 16px rgba(67,56,202,.12)
+
+/* Medium — card (the video one) */
+0 1px 2px rgba(48,49,118,.16), 0 16px 24px rgba(55,65,165,.24), 0 34px 72px rgba(67,56,202,.38)
+
+/* Large — modal */
+0 2px 4px rgba(0,0,0,.10), 0 24px 48px rgba(55,65,165,.20), 0 64px 128px rgba(67,56,202,.30)</code>
+  </section>
+
+  <section class="closer">
+    <h2>Drop this in.<br>Every UI feels 10x cleaner.</h2>
+    <p>Dark mode: lower opacity, add 1px white 8% border.</p>
+    <button type="button" class="btn white" id="copyCss">Copy CSS →</button>
+    <p id="copyStatus" class="sr" role="status"></p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var tints = [
+    { name: 'Indigo (video)', bg: '#E8E9FF', ambient: '67,56,202' },
+    { name: 'Blue', bg: '#DBEAFE', ambient: '37,99,235' },
+    { name: 'Green', bg: '#DCFCE7', ambient: '22,163,74' },
+    { name: 'Warm', bg: '#FEF3C7', ambient: '217,119,6' },
+    { name: 'Pink', bg: '#FCE7F3', ambient: '219,39,119' },
+    { name: 'Neutral', bg: '#F1F5F9', ambient: '100,116,139' }
+  ];
+
+  /* Note: dark mode lowers 0.30 → 0.18. Same ratio on the medium-card alphas. */
+  var DARK_RATIO = 0.18 / 0.30;
+
+  var cur = 0;
+  var mode = 'pro';
+  var card = document.getElementById('demoCard');
+  var stage = document.getElementById('stage');
+  var sw = document.getElementById('swatches');
+  var pill = document.getElementById('pill');
+  var slider = document.getElementById('stackSlider');
+  var stackLabel = document.getElementById('stackLabel');
+  var bDefault = document.getElementById('bDefault');
+  var bPro = document.getElementById('bPro');
+  var bDark = document.getElementById('bDark');
+  var copyBtn = document.getElementById('copyCss');
+  var copyStatus = document.getElementById('copyStatus');
+  var copyTimer = 0;
+  var copyLabel = 'Copy CSS →';
+
+  function alpha(light, dark) {
+    if (!dark) return light;
+    var scaled = Math.round(light * DARK_RATIO * 1000) / 1000;
+    return String(scaled);
+  }
+
+  function stackShadow(n, ambient, dark) {
+    if (n <= 0) return 'none';
+    var parts = ['0 1px 2px rgba(48,49,118,' + alpha(0.16, dark) + ')'];
+    if (n >= 2) parts.push('0 16px 24px rgba(55,65,165,' + alpha(0.24, dark) + ')');
+    if (n >= 3) parts.push('0 34px 72px rgba(' + ambient + ',' + alpha(0.38, dark) + ')');
+    return parts.join(', ');
+  }
+
+  function writeCode(ambient, dark) {
+    var border = dark ? '\n border: 1px solid rgba(255,255,255,.08);' : '';
+    document.getElementById('codeBox').innerHTML =
+      '<b>.card {</b>\n box-shadow:\n' +
+      ' 0 1px 2px rgba(48,49,118,' + alpha(0.16, dark) + '), /* 01 contact */\n' +
+      ' 0 16px 24px rgba(55,65,165,' + alpha(0.24, dark) + '), /* 02 lift */\n' +
+      ' 0 34px 72px rgba(' + ambient + ',' + alpha(0.38, dark) + '); /* 03 ambient, tinted */' +
+      border + '\n<b>}</b>';
+  }
+
+  function setLabel(text) {
+    stackLabel.textContent = text;
+    slider.setAttribute('aria-valuetext', text);
+  }
+
+  function layerLabel(n) {
+    if (n === 0) return '0 LAYERS — Flat, no depth';
+    if (n === 1) return '1 LAYER — Contact only, still flat';
+    if (n === 2) return '2 LAYERS — Lift, but no room';
+    return '3 LAYERS — 0% muddy • 100% floating';
+  }
+
+  function updateShadow() {
+    var tint = tints[cur];
+    var n = +slider.value;
+    var dark = stage.classList.contains('dark');
+
+    if (mode === 'default') {
+      card.className = 'card default';
+      card.style.boxShadow = '';
+      pill.textContent = '1 LAYER';
+      pill.style.background = '#9196A2';
+      pill.style.color = '#111';
+      setLabel('DEFAULT — 1 Black Blob');
+    } else {
+      card.className = 'card stack' + n;
+      if (dark || n === 3) card.style.boxShadow = stackShadow(n, tint.ambient, dark);
+      else card.style.boxShadow = '';
+      pill.textContent = n + ' LAYER' + (n === 1 ? '' : 'S');
+      pill.style.background = n === 3 ? '#4338CA' : '#111';
+      pill.style.color = n === 3 ? '#fff' : '#E8E9FF';
+      setLabel(layerLabel(n));
+    }
+
+    writeCode(tint.ambient, dark);
+  }
+
+  function setPressed(button, on) {
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function setMode(next) {
+    mode = next;
+    setPressed(bDefault, next === 'default');
+    setPressed(bPro, next === 'pro');
+    updateShadow();
+  }
+
+  function setStack() {
+    if (mode !== 'pro') setMode('pro');
+    else updateShadow();
+  }
+
+  function applyTint(i) {
+    cur = i;
+    stage.classList.remove('dark');
+    bDark.classList.remove('on');
+    bDark.setAttribute('aria-pressed', 'false');
+    stage.style.background = tints[i].bg;
+    Array.prototype.forEach.call(sw.children, function (child, j) {
+      var on = j === i;
+      child.classList.toggle('on', on);
+      child.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    updateShadow();
+  }
+
+  function toggleStage() {
+    var dark = stage.classList.toggle('dark');
+    bDark.classList.toggle('on', dark);
+    bDark.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    stage.style.background = dark ? '#070714' : tints[cur].bg;
+    updateShadow();
+  }
+
+  function legacyCopy(text) {
+    var previous = document.activeElement;
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    field.remove();
+    if (previous && previous.focus) previous.focus({ preventScroll: true });
+    return ok;
+  }
+
+  function reportCopy(ok) {
+    window.clearTimeout(copyTimer);
+    copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+    copyStatus.textContent = '';
+    window.requestAnimationFrame(function () {
+      copyStatus.textContent = ok ? 'Copied' : 'Copy failed';
+    });
+    copyTimer = window.setTimeout(function () {
+      copyBtn.textContent = copyLabel;
+      copyStatus.textContent = '';
+    }, 2000);
+  }
+
+  function copyCss() {
+    var text = document.getElementById('codeBox').innerText.replace(/^\s+|\s+$/g, '');
+    if (!text) {
+      reportCopy(false);
+      return;
+    }
+    var write = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(text)
+      : Promise.reject(new Error('clipboard'));
+    write.then(function () {
+      reportCopy(true);
+    }).catch(function () {
+      reportCopy(legacyCopy(text));
+    });
+  }
+
+  tints.forEach(function (tint) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.style.background = tint.bg;
+    b.setAttribute('aria-label', tint.name);
+    b.setAttribute('aria-pressed', 'false');
+    sw.appendChild(b);
+  });
+
+  Array.prototype.forEach.call(sw.children, function (child, i) {
+    child.addEventListener('click', function () { applyTint(i); });
+  });
+
+  bDefault.addEventListener('click', function () { setMode('default'); });
+  bPro.addEventListener('click', function () { setMode('pro'); });
+  bDark.addEventListener('click', toggleStage);
+  slider.addEventListener('input', setStack);
+  copyBtn.addEventListener('click', copyCss);
+
+  applyTint(0);
+})();
+</script>
+<script src="shared/site-header.js?v=76" defer></script>
+</body>
+</html>
