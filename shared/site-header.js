@@ -71,7 +71,8 @@
         { id: 'design-sites', label: 'Design sites', href: 'design-sites.html', group: 'Notes' },
         { id: 'dashboards', label: 'Dashboards', href: 'dashboards.html', group: 'Notes' },
         { id: 'chart-cards', label: 'Chart cards', href: 'chart-cards.html', group: 'Notes' },
-        { id: 'addictive-story', label: 'Addictive story', href: 'addictive-story.html', group: 'Notes' }
+        { id: 'addictive-story', label: 'Addictive story', href: 'addictive-story.html', group: 'Notes' },
+        { id: 'asymmetry', label: 'Asymmetry', href: 'asymmetry.html', group: 'Notes' }
       ]
     },
     {

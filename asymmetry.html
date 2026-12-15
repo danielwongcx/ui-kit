@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<title>非對稱性 · ui-kit</title>
+<meta name="description" content="非對稱性：不要只提高勝率，改換所參與的遊戲。遊戲 A 對遊戲 B、八個領域、至少成功一次的機率，與四個條件。來源 @jamal_fu_。">
+<meta name="theme-color" content="#f3f0e8">
+<link rel="icon" href="data:,">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&family=Noto+Serif+TC:wght@600&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /* Page #f3f0e8. Plates #f7f4ec. No #fff.
+     Plate radius 1.5rem = 24px. Border 1px + padding 1rem = 17px.
+     outer/2 is 12px and 2×outer is 48px, so nested wells hold at 12px.
+     Domain row radius 1.5rem, padding 0.75rem, border 1px: X is 13px, inner holds at 12px.
+     Text measure sits on p, li.prose, and blockquote. The shell stays wide. */
+  :root {
+    --page: #f3f0e8;
+    --card: #f7f4ec;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: #8a8175;
+    --track: #e4ddd0;
+    --a: #e7e1d4;
+    --a-bar: #5e584e;
+    --a-bar-2: #3f3b34;
+    --b: #1e3a32;
+    --b-ink: #f3f0e8;
+    --b-soft: #d9d3c7;
+    --clay: #c4552a;
+    --clay-bg: #f6e6da;
+    --loss: #8c2f2a;
+    --sage: #d7e6de;
+    --stone: #e7e1d4;
+    --sans: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+    --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    color-scheme: light;
+    background: var(--page);
+    scroll-padding-top: calc(var(--site-header-h, 56px) + 4rem);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul, ol, blockquote, figure, dl { margin: 0; }
+  ul, ol { padding: 0; }
+
+  p, blockquote, .prose li { max-width: 65ch; }
+
+  h1, h2 { max-width: 65ch; text-wrap: balance; }
+
+  a { color: var(--b); text-underline-offset: 0.15em; }
+  a:visited { color: var(--b); }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #d7e6de; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--clay);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  .en {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .credit {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .local {
+    position: sticky;
+    top: var(--site-header-h, 56px);
+    z-index: 40;
+    margin: 1.5rem -1rem 0;
+    padding: 0.5rem 1rem;
+    background: color-mix(in srgb, var(--page) 92%, transparent);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .local ol {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .local a {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-block-size: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .local a:visited { color: var(--ink); }
+  .local a:hover { background: var(--a); }
+
+  .slide { margin-top: 4rem; min-width: 0; }
+  .slide > * + * { margin-top: 1rem; }
+  .slide .kicker { margin-top: 0; }
+
+  .tag {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .statement {
+    max-width: min(36rem, 100%);
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--clay-bg);
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .statement-b {
+    background: var(--sage);
+    font-family: var(--sans);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .fields {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 0 0.25rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .fields li {
+    flex: 0 0 auto;
+    max-width: none;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--card);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .caveat {
+    max-width: 65ch;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--clay-bg);
+  }
+
+  .plate {
+    container-type: inline-size;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--card);
+  }
+
+  .plate > * + * { margin-top: 1rem; }
+
+  .hint {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+    max-width: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .swatch {
+    width: 1.5rem;
+    height: 0.75rem;
+    border-radius: 0.5rem;
+    flex: 0 0 auto;
+  }
+
+  .swatch-a {
+    background: repeating-linear-gradient(-45deg, var(--a-bar) 0 3px, var(--a-bar-2) 3px 5px);
+  }
+
+  .swatch-b { background: var(--clay); }
+  .swatch-loss { background: var(--loss); }
+
+  .metric h3 { margin-bottom: 0.5rem; }
+
+  .metric + .metric {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .series + .series { margin-top: 0.75rem; }
+
+  .series-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .who {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .num {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .is-key .num { font-size: 1.5rem; }
+
+  .track {
+    margin-top: 0.5rem;
+    height: 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--track);
+    background-image:
+      linear-gradient(to right,
+        transparent calc(25% - 0.5px), var(--line) calc(25% - 0.5px), var(--line) calc(25% + 0.5px), transparent calc(25% + 0.5px),
+        transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px), var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px),
+        transparent calc(75% - 0.5px), var(--line) calc(75% - 0.5px), var(--line) calc(75% + 0.5px), transparent calc(75% + 0.5px));
+    overflow: hidden;
+  }
+
+  .bar {
+    display: block;
+    height: 100%;
+    width: calc(var(--num) / var(--max) * 100%);
+    border-radius: 0.5rem;
+    transform-origin: left center;
+  }
+
+  .bar-a {
+    background: repeating-linear-gradient(-45deg, var(--a-bar) 0 3px, var(--a-bar-2) 3px 5px);
+  }
+
+  .bar-b { background: var(--clay); }
+  .bar-loss { background: var(--loss); }
+
+  .bar-loss.bar-a {
+    background: repeating-linear-gradient(-45deg, var(--loss) 0 3px, #6e2420 3px 5px);
+  }
+
+  html[data-motion="on"] .bar {
+    animation: grow 700ms var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .feels {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .feel {
+    max-width: none;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .feel-a { background: var(--a); }
+  .feel-b { background: var(--b); color: var(--b-ink); }
+
+  .punch .x {
+    display: inline-block;
+    color: var(--clay);
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    vertical-align: baseline;
+  }
+
+  .punch .x span {
+    margin-inline-start: 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .prose { margin: 0; padding-inline-start: 1.5rem; }
+  .prose li + li { margin-top: 0.5rem; }
+
+  .domain-board { container-type: inline-size; min-width: 0; }
+
+  .domain-head,
+  .domain {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .domain-head {
+    display: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .domains { list-style: none; }
+
+  .domain {
+    padding: 0.75rem 0;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .domain h3 { margin: 0; }
+
+  .loss,
+  .upside {
+    position: relative;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .loss {
+    max-inline-size: 16rem;
+    border-radius: 12px;
+    background: var(--stone);
+  }
+
+  .upside {
+    border-inline-end-width: 0;
+    border-start-start-radius: 12px;
+    border-end-start-radius: 12px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    background: linear-gradient(to right, var(--clay-bg), transparent);
+  }
+
+  .loss p, .upside p { margin: 0; }
+
+  @container (min-width: 42rem) {
+    .domain-head,
+    .domain {
+      grid-template-columns: 8rem minmax(10rem, 0.8fr) minmax(0, 1.4fr);
+      align-items: stretch;
+    }
+
+    .domain-head { display: grid; }
+
+    .loss, .upside { height: 100%; }
+    .loss { max-inline-size: none; }
+
+    .domain .tag {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .hero-num {
+    color: var(--clay);
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+
+  .hero-cap {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .bars {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tries pct"
+      "track track";
+    gap: 0.5rem;
+    align-items: center;
+    max-width: none;
+    padding-block: 0.5rem;
+  }
+
+  .bars .tries { grid-area: tries; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .bars .pct {
+    grid-area: pct;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .bars .track { grid-area: track; margin-top: 0; }
+
+  .bars .is-peak {
+    background: var(--clay-bg);
+  }
+
+  .bars .is-peak .pct { font-size: 1.5rem; color: var(--clay); }
+
+  .axis {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0.5rem;
+  }
+
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: none;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  @container (min-width: 36rem) {
+    .bars li {
+      grid-template-columns: 5.5rem minmax(0, 1fr) 8rem;
+      grid-template-areas: "tries track pct";
+      gap: 0.5rem 0.75rem;
+    }
+
+    .axis {
+      grid-template-columns: 5.5rem minmax(0, 1fr) 8rem;
+      gap: 0.5rem 0.75rem;
+    }
+
+    .ticks { grid-column: 2; }
+  }
+
+  .fork .q-key {
+    max-width: min(40rem, 100%);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .outcomes {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .out {
+    max-width: none;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .out-a { background: var(--stone); }
+  .out-b { background: var(--b); color: var(--b-ink); }
+
+  .quad-wrap { container-type: inline-size; min-width: 0; }
+
+  .quad {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cond {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--card);
+  }
+
+  .cond > * + * { margin-top: 0.75rem; }
+
+  .cond h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  .idx {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .cond-cost { background: var(--sage); }
+  .cond-scale { background: var(--clay-bg); }
+  .cond-assets { background: var(--stone); }
+
+  .cond-stay {
+    background: var(--b);
+    color: var(--b-ink);
+    border-color: var(--b);
+  }
+
+  .cond-stay .tag,
+  .cond-stay .hint { color: var(--b-soft); }
+
+  .pair {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .dont,
+  .do {
+    max-width: none;
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: var(--card);
+  }
+
+  .dont { border-inline-start: 4px solid var(--loss); }
+  .do { border-inline-start: 4px solid var(--b); }
+
+  .steps { list-style: none; padding: 0; }
+  .steps li {
+    padding: 0.75rem;
+    border-inline-start: 2px solid var(--b);
+    background: color-mix(in srgb, var(--card) 65%, transparent);
+  }
+  .steps li + li { margin-top: 0.5rem; }
+  .steps li:nth-child(2) { border-inline-start-width: 4px; }
+  .steps li:nth-child(3) { border-inline-start-width: 6px; }
+  .steps li:nth-child(4) { border-inline-start-width: 8px; }
+
+  .fails {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0 0 0.25rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .fails li {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--loss);
+    border-radius: 2px;
+    color: var(--loss);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .kept {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+    max-width: min(36rem, 100%);
+  }
+
+  .stay-line {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+    max-width: min(36rem, 100%);
+  }
+
+  .closing {
+    max-width: min(36rem, 100%);
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--b);
+    color: var(--b-ink);
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .page-foot {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    h1 { font-size: 3rem; }
+    .statement { font-size: 2rem; }
+    .closing { font-size: 2rem; }
+    .feels, .outcomes { grid-template-columns: 1fr 1fr; }
+  }
+
+  @container (min-width: 42rem) {
+    .quad {
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      padding: 1px;
+      border: 1px solid var(--line);
+      border-radius: 1.5rem;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .quad .cond { border: 0; border-radius: 0; }
+  }
+
+  @media (forced-colors: active) {
+    .bar, .swatch, .mark, .fails li {
+      forced-color-adjust: none;
+      background: CanvasText;
+      border: 1px solid CanvasText;
+      color: Canvas;
+    }
+    .bar-a, .swatch-a {
+      background: GrayText;
+    }
+    .track, .plate, .cond, .feel, .caveat, .statement, .closing, .out, .loss, .upside, .local a, .fields li {
+      background: Canvas;
+      color: CanvasText;
+      border-color: CanvasText;
+    }
+    .feel-b, .out-b, .cond-stay, .closing { forced-color-adjust: auto; }
+  }
+</style>
+</head>
+<body data-page="asymmetry">
+<main id="content">
+  <div class="shell">
+    <p class="kicker"><span class="mark" aria-hidden="true"></span>指南</p>
+    <h1>非對稱性</h1>
+    <p class="en" lang="en">Asymmetry</p>
+    <p class="credit">來源：@jamal_fu_，<span lang="en">Threads</span> 七張輪播。</p>
+
+    <nav class="local" aria-label="本頁章節">
+      <ol role="list">
+        <li><a href="#open">開場</a></li>
+        <li><a href="#games">兩種遊戲</a></li>
+        <li><a href="#domains">八個領域</a></li>
+        <li><a href="#attempts">嘗試次數</a></li>
+        <li><a href="#conditions">四個條件</a></li>
+        <li><a href="#close">一句話</a></li>
+      </ol>
+    </nav>
+
+    <section class="slide" id="open" aria-labelledby="open-title">
+      <p class="kicker">第 1 張</p>
+      <h2 id="open-title">開場</h2>
+      <p class="tag">問</p>
+      <blockquote>
+        <p>縱觀人類的全部知識，有沒有一種看似簡單卻能帶來不公平優勢的思維或做事方式？它需要是那種 99% 的人都會忽略的，因為初聽起來就會覺得完全反直覺的做法。不要泛而談之的自我提升套路。</p>
+      </blockquote>
+      <p class="tag">答</p>
+      <p>如果只能從人類累積的知識中挑選一種思維，我會選擇這個：</p>
+      <p class="statement">不要試圖變得更厲害，試著改變自己所參與的遊戲。</p>
+      <p>大多數人都在研究如何提高勝率，極少數人會研究如何在勝率很低的情況下，依然能夠獲勝。</p>
+      <p>這背後涉及機率論、決策論、經濟學、演化論，以及創業與投資中的一個共同概念。</p>
+      <ul class="fields" role="list" aria-label="背後的領域">
+        <li>機率論</li>
+        <li>決策論</li>
+        <li>經濟學</li>
+        <li>演化論</li>
+        <li>創業與投資</li>
+      </ul>
+      <p class="name">非對稱性（<span lang="en">Asymmetry</span>）。</p>
+      <p>它真正反直覺的地方在於：</p>
+      <p class="statement statement-b">你可以比別人更常犯錯、更常失敗、做出更多錯誤的判斷，最終卻比他們成功得多。</p>
+      <p class="caveat">這裡的 99% 是形容其容易被忽略的程度，並非實際統計數據。</p>
+    </section>
+
+    <section class="slide" id="games" aria-labelledby="games-title">
+      <p class="kicker">第 2 張</p>
+      <h2 id="games-title">一、為什麼這個思維如此強大？</h2>
+      <p>假設人生有兩種遊戲可以選擇。</p>
+
+      <figure class="plate">
+        <figcaption class="sr">遊戲 A 與遊戲 B：成功機率、成功收益、失敗損失、單次期望值、嘗試 100 次的期望收益。</figcaption>
+        <ul class="legend" role="list">
+          <li><span class="swatch swatch-a" aria-hidden="true"></span>遊戲 A</li>
+          <li><span class="swatch swatch-b" aria-hidden="true"></span>遊戲 B</li>
+          <li><span class="swatch swatch-loss" aria-hidden="true"></span>失敗損失</li>
+        </ul>
+        <p class="hint">長條和數字是同一組資料。機率以 100% 為滿格。金額以該列較大的絕對值為滿格。失敗損失的長條較長，表示虧得較多。</p>
+
+        <div class="metric">
+          <h3>成功機率</h3>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 A</span><span class="num">90%</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-a" style="--num: 90; --max: 100; --d: 0ms"></span></div>
+          </div>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 B</span><span class="num">10%</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 10; --max: 100; --d: 40ms"></span></div>
+          </div>
+        </div>
+
+        <div class="metric">
+          <h3>成功收益</h3>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 A</span><span class="num">+1,000 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-a" style="--num: 1000; --max: 100000; --d: 80ms"></span></div>
+          </div>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 B</span><span class="num">+100,000 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 100000; --max: 100000; --d: 120ms"></span></div>
+          </div>
+        </div>
+
+        <div class="metric">
+          <h3>失敗損失</h3>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 A</span><span class="num">-5,000 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-a bar-loss" style="--num: 5000; --max: 5000; --d: 160ms"></span></div>
+          </div>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 B</span><span class="num">-1,000 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-b bar-loss" style="--num: 1000; --max: 5000; --d: 200ms"></span></div>
+          </div>
+        </div>
+
+        <div class="metric">
+          <h3>單次期望值</h3>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 A</span><span class="num">+400 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-a" style="--num: 400; --max: 9100; --d: 240ms"></span></div>
+          </div>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 B</span><span class="num">+9,100 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 9100; --max: 9100; --d: 280ms"></span></div>
+          </div>
+        </div>
+
+        <div class="metric is-key">
+          <h3>嘗試 100 次的期望收益</h3>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 A</span><span class="num">40,000 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-a" style="--num: 40000; --max: 910000; --d: 320ms"></span></div>
+          </div>
+          <div class="series">
+            <div class="series-top"><span class="who">遊戲 B</span><span class="num">910,000 元</span></div>
+            <div class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 910000; --max: 910000; --d: 360ms"></span></div>
+          </div>
+        </div>
+      </figure>
+
+      <div class="feels">
+        <p class="feel feel-a">選擇遊戲 A 的人，十次有九次能夠感受到成功。</p>
+        <p class="feel feel-b">選擇遊戲 B 的人，十次有九次會經歷失敗。</p>
+      </div>
+      <p class="punch">然而，後者的期望收益是前者的 <span class="x">22.75 <span>倍</span></span>。</p>
+
+      <p>人類的直覺很容易將成功機率與最終結果視為一談。</p>
+      <p>我們從小接受的教育，也經常教我們：</p>
+      <ul class="prose">
+        <li>提高答對率。</li>
+        <li>減少犯錯。</li>
+        <li>確定有把握再行動。</li>
+        <li>選擇穩定且可預測的道路。</li>
+        <li>避免做沒有結果的事情。</li>
+      </ul>
+      <p>但現實世界中，許多領域的回報分佈是不平均的。</p>
+      <p>一次成功，有可能抵過去數百次失敗。</p>
+      <p class="caveat">當然，前提是你有能力承受連續失敗，而且對收益與機率的估計合理。</p>
+    </section>
+
+    <section class="slide" id="domains" aria-labelledby="domains-title">
+      <p class="kicker">第 3 張</p>
+      <h2 id="domains-title">二、高手刻意尋找「輸得起，但贏很多」的事情</h2>
+      <p>你仔細觀察不同領域，就會發現這種結構反覆出現。</p>
+
+      <figure class="plate">
+        <figcaption class="hint">封閉的一塊是有限的損失，拉開的一塊是潛在的巨大收益。各列用同一種形狀，表示結構，不是實測比例。</figcaption>
+        <div class="domain-board">
+          <p class="domain-head" aria-hidden="true"><span>領域</span><span>有限的損失</span><span>潛在的巨大收益</span></p>
+          <ul class="domains" role="list">
+            <li class="domain">
+              <h3>寫作</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>幾小時的時間</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>數十萬人認識你</p></div>
+            </li>
+            <li class="domain">
+              <h3>軟體開發</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>幾天的開發成本</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>持續多年的訂閱收入</p></div>
+            </li>
+            <li class="domain">
+              <h3>主動聯繫陌生人</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>被拒絕</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>改變職業生涯的合作機會</p></div>
+            </li>
+            <li class="domain">
+              <h3 lang="en">YouTube</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>一支影片的製作成名</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>長期流量與收入</p></div>
+            </li>
+            <li class="domain">
+              <h3>創業驗證</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>小額測試成本</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>發現真正的市場需求</p></div>
+            </li>
+            <li class="domain">
+              <h3>公開分享作品</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>沒有人觀看</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>被重要客戶看見</p></div>
+            </li>
+            <li class="domain">
+              <h3>提出更高的報價</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>失去一筆訂單</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>提高未來的收入基準</p></div>
+            </li>
+            <li class="domain">
+              <h3>建立公開關係</h3>
+              <div class="loss"><span class="tag">有限的損失</span><p>一次交流的時間</p></div>
+              <div class="upside"><span class="tag">潛在的巨大收益</span><p>長期合作與資源</p></div>
+            </li>
+          </ul>
+        </div>
+      </figure>
+
+      <p>這些事情有一個共同點。</p>
+      <p class="statement statement-b">你能事先限定自己的損失，卻不需要事先限制自己的收益。</p>
+      <p>這也是納西姆·塔雷伯（<span lang="en">Nassim Nicholas Taleb</span>）所談到的選擇權（<span lang="en">Optionality</span>）與凸性（<span lang="en">Convexity</span>）背後的重要思想。</p>
+      <p>你不需要去預測未來，也能從某些意外的變化中獲益。</p>
+    </section>
+
+    <section class="slide" id="attempts" aria-labelledby="attempts-title">
+      <p class="kicker">第 4 張</p>
+      <h2 id="attempts-title">三、真正反直覺的做法：刻意增加自己失敗的次數</h2>
+      <p>假設一件事，每次嘗試只有 1% 的成功機率。</p>
+      <p class="caveat">在每次機率相同且彼此獨立的假設下：</p>
+
+      <figure class="plate">
+        <figcaption>
+          <div class="chart-head">
+            <p>至少成功一次的機率</p>
+            <p><span class="hero-num">99.34%</span> <span class="hero-cap">500 次</span></p>
+          </div>
+        </figcaption>
+        <ol class="bars" role="list">
+          <li>
+            <span class="tries">1 次</span>
+            <span class="pct">1%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 1; --max: 100; --d: 0ms"></span></span>
+          </li>
+          <li>
+            <span class="tries">10 次</span>
+            <span class="pct">9.56%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 9.56; --max: 100; --d: 40ms"></span></span>
+          </li>
+          <li>
+            <span class="tries">30 次</span>
+            <span class="pct">26.03%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 26.03; --max: 100; --d: 80ms"></span></span>
+          </li>
+          <li>
+            <span class="tries">50 次</span>
+            <span class="pct">39.50%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 39.5; --max: 100; --d: 120ms"></span></span>
+          </li>
+          <li>
+            <span class="tries">100 次</span>
+            <span class="pct">63.40%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 63.4; --max: 100; --d: 160ms"></span></span>
+          </li>
+          <li>
+            <span class="tries">200 次</span>
+            <span class="pct">86.60%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 86.6; --max: 100; --d: 200ms"></span></span>
+          </li>
+          <li>
+            <span class="tries">300 次</span>
+            <span class="pct">95.10%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 95.1; --max: 100; --d: 240ms"></span></span>
+          </li>
+          <li class="is-peak">
+            <span class="tries">500 次</span>
+            <span class="pct">99.34%</span>
+            <span class="track" aria-hidden="true"><span class="bar bar-b" style="--num: 99.34; --max: 100; --d: 280ms"></span></span>
+          </li>
+        </ol>
+        <div class="axis" aria-hidden="true">
+          <p class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></p>
+        </div>
+      </figure>
+
+      <div class="fork">
+        <p>大多數人看到 1% 的成功機率，第一個想法是：</p>
+        <p>「我要怎麼把成功率提升到 50%？」</p>
+        <p>但還有另一個值得優先思考的問題。</p>
+        <p class="q-key">「我要怎麼把嘗試成本降低到原本的百分之一，讓自己有能力嘗試 500 次？」</p>
+      </div>
+      <p>這兩個問題，會讓你走向完全不同的人生策略。</p>
+      <div class="outcomes">
+        <p class="out out-a">前者讓你不斷準備。</p>
+        <p class="out out-b">後者讓你開始設計一個能夠大量實驗、快速取得回饋的系統。</p>
+      </div>
+      <p class="caveat">現實中的嘗試往往是相關的，因此策略還應根據回饋調整方向，避免把同一個錯誤重複做 500 次。</p>
+    </section>
+
+    <section class="slide" id="conditions" aria-labelledby="conditions-title">
+      <p class="kicker">第 5 張</p>
+      <h2 id="conditions-title">四、這個思維還可以再深入一層</h2>
+      <p class="statement statement-b">我認為真正具有不公平優勢的，通常同時建立在以下四個條件上。</p>
+
+      <div class="quad-wrap">
+        <ol class="quad" role="list">
+          <li class="cond cond-cost" id="cost">
+            <h3><span class="idx" aria-hidden="true">①</span>讓失敗的成本極低</h3>
+            <div class="pair">
+              <p class="dont">不要花六個月開發一個沒有人確定需要的產品。</p>
+              <p class="do">先花一天製作展示頁面，找十位潛在客戶，確認有沒有人願意付錢。</p>
+              <p class="dont">不要投入十萬元研究一個商業模式。</p>
+              <p class="do">先用一千元驗證最重要的一步。</p>
+              <p class="do">先購買資訊，再決定是否投入資源。</p>
+            </div>
+            <p>這在決策理論中稱為資訊價值（<span lang="en">Value of Information</span>）。</p>
+          </li>
+          <li class="cond cond-scale" id="scale">
+            <h3><span class="idx" aria-hidden="true">②</span>讓成功的收益可以放大</h3>
+            <p>同樣花費八小時工作。</p>
+            <ul class="steps prose" role="list">
+              <li>幫一個人解決問題，可以收一次費用。</li>
+              <li>將解決方法寫成文章，可以被無數人閱讀。</li>
+              <li>將解決方法做成課程，可以被重複銷售。</li>
+              <li>將解決方法開發成軟體，可以被大量使用者重複使用。</li>
+            </ul>
+            <p>每次投入之前，先問自己：</p>
+            <p>這件事成功之後，我是否需要付出等比例的額外努力，才能獲得更多收益？</p>
+          </li>
+          <li class="cond cond-assets" id="assets">
+            <p class="kicker">第 6 張 · 四、續</p>
+            <h3><span class="idx" aria-hidden="true">③</span>讓每一次失敗都留下資產</h3>
+            <p>這可能是整個策略中最容易被忽略的一點。</p>
+            <p>假設你開發了十個產品，全部都失敗了。</p>
+            <ul class="fails" role="list" aria-hidden="true">
+              <li>×</li><li>×</li><li>×</li><li>×</li><li>×</li><li>×</li><li>×</li><li>×</li><li>×</li><li>×</li>
+            </ul>
+            <p>但過程中，你留下了：</p>
+            <ul class="prose">
+              <li>可以重複使用的程式碼。</li>
+              <li>已經完成的會員系統。</li>
+              <li>金流串接模組。</li>
+              <li>真實的客戶需求資料。</li>
+              <li>十個公開展示的作品。</li>
+              <li>一群認識你的潛在客戶。</li>
+              <li>可以持續產生的技術文章。</li>
+            </ul>
+            <p>那麼，第十一次創業的成本，可能只剩下第一次的十分之一。</p>
+            <p class="kept">讓失敗本身也能產生複利。</p>
+            <p>這比單純從失敗中學習更加具體，因為你留下了可以直接投入下一次嘗試的資產。</p>
+          </li>
+          <li class="cond cond-stay" id="stay">
+            <h3><span class="idx" aria-hidden="true">④</span>永遠保留繼續參與遊戲的能力</h3>
+            <p>即使一件事具有極高的期望值，只要一次失敗就能讓你破產，它仍然可能是不能參與的遊戲。</p>
+            <p>這也是破產風險（<span lang="en">Risk of Ruin</span>）的重要性。</p>
+            <ul class="prose">
+              <li>不為尚未驗證的商業模式負擔巨額債務。</li>
+              <li>不輕易犧牲自己的健康。</li>
+              <li>不拿最親密的信用來換取短期收益。</li>
+              <li>不讓一次失敗就結束所有嘗試的機會。</li>
+            </ul>
+            <p class="stay-line">你可以承受無數次小失敗，但要避免一次讓你永遠出局的失敗。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide" id="close" aria-labelledby="close-title">
+      <p class="kicker">第 7 張</p>
+      <h2 id="close-title">結尾</h2>
+      <p>最後，如果只能留給你一句話，我會選擇這句：</p>
+      <blockquote class="closing">
+        <p>設計一種人生，讓自己即使經常判斷錯誤，也能持續累積優勢；而且一旦判斷正確，就有機會徹底改變人生。</p>
+      </blockquote>
+      <p>因為預測未來非常困難。</p>
+      <p>但設計自己在面對不確定性時的得失結構，卻是你在現在能開始做的事情。</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>來源：@jamal_fu_，<span lang="en">Threads</span> 七張輪播。正文依原文。</p>
+    </footer>
+  </div>
+</main>
+<script src="shared/site-header.js?v=77" defer></script>
+</body>
+</html>
