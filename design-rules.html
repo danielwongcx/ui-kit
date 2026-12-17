@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design rules · ui-kit</title>
-<meta name="description" content="Version 1.1 of Daniel's locked design rules, 7 Dec 2026: color, spacing, radius, type, units, responsive layout, motion, and 齊大分留. The dinggao comparison is not a lock.">
+<meta name="description" content="Version 1.1 of Daniel's locked design rules, 7 Dec 2026: color, spacing, radius, type, units, responsive layout, motion, and 齊大分留. Responsive includes fluid min(), max(), and clamp(). The dinggao comparison is not a lock.">
 <meta name="theme-color" content="#f3f0e8">
 <script>
 (function () {
@@ -235,7 +235,8 @@
   .copy.is-fail { background: var(--fail); }
 
   .lib-nav,
-  .filters {
+  .filters,
+  .screen-picks {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -252,7 +253,8 @@
   .lib-nav { margin-top: 1.5rem; }
 
   .lib-nav a,
-  .filters button {
+  .filters button,
+  .screen-picks button {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -270,15 +272,18 @@
   }
 
   .lib-nav a:hover,
-  .filters button:hover { background: var(--well); }
+  .filters button:hover,
+  .screen-picks button:hover { background: var(--well); }
 
-  .filters button[aria-pressed="true"] {
+  .filters button[aria-pressed="true"],
+  .screen-picks button[aria-pressed="true"] {
     background: var(--primary);
     border-color: var(--primary);
     color: #ffffff;
   }
 
-  .filters button[aria-pressed="true"]:hover { background: var(--primary-press); }
+  .filters button[aria-pressed="true"]:hover,
+  .screen-picks button[aria-pressed="true"]:hover { background: var(--primary-press); }
 
   .block {
     margin-top: 3rem;
@@ -1183,6 +1188,239 @@
 
     html:not([data-motion="on"]) .lift { transition: none; }
   }
+
+  /* Fluid limits. Argument length is the bar. Named px in the lesson stay px. */
+  #fluid-limits { scroll-margin-top: 4rem; }
+
+  .credit-line {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .screen-control {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    max-width: 40rem;
+    min-width: 0;
+  }
+
+  .screen-control label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+
+  .screen-control input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    accent-color: var(--primary);
+  }
+
+  .screen-out {
+    min-width: 4.5rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .screen-picks {
+    margin-top: 0.75rem;
+    padding: 4px 2px;
+    scroll-padding-inline: 4px;
+  }
+
+  .limit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  .limit-card {
+    min-width: 0;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .limit-card h4 {
+    margin-top: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .limit-card p { margin-top: 0.75rem; }
+
+  .limit-card h4 + p { margin-top: 0.5rem; }
+
+  .limit-read { font-variant-numeric: tabular-nums; }
+
+  .race {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .race-row {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) 5rem;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--muted);
+  }
+
+  .race-row.is-win { color: var(--ink); }
+
+  .race-name,
+  .race-px {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .race-row.is-win .race-name,
+  .race-row.is-win .race-px { font-weight: 700; }
+
+  .race-px { text-align: right; }
+
+  .race-track {
+    height: 0.75rem;
+    min-width: 0;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .race-row.is-win .race-track { border-color: var(--primary); }
+
+  .race-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: rgba(28, 25, 22, 0.28);
+  }
+
+  .race-row.is-win .race-fill { background: var(--primary); }
+
+  .ruler { margin-top: 0.75rem; padding-block: 0.5rem; }
+
+  .ruler-track {
+    position: relative;
+    height: 0.75rem;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+
+  .ruler-band {
+    position: absolute;
+    left: 25%;
+    width: 25%;
+    top: 0;
+    bottom: 0;
+    background: rgba(30, 58, 50, 0.16);
+  }
+
+  .ruler-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    max-width: 100%;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .ruler-tick {
+    position: absolute;
+    z-index: 1;
+    top: -0.5rem;
+    bottom: -0.5rem;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ink);
+  }
+
+  .ruler-tick-floor { left: 25%; }
+
+  .ruler-tick-ceil { left: 50%; }
+
+  .ruler-ghost {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--card);
+    transform: translate(-50%, -50%);
+  }
+
+  .ruler-ghost[hidden] { display: none; }
+
+  .limit-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .limit-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .key-tick {
+    width: 2px;
+    height: 0.75rem;
+    background: var(--ink);
+    flex: 0 0 auto;
+  }
+
+  .key-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--card);
+    flex: 0 0 auto;
+  }
+
+  .clamp-live {
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  pre.recipe { width: 100%; }
+
+  html[data-motion="on"] .race-fill,
+  html[data-motion="on"] .ruler-bar,
+  html[data-motion="on"] .ruler-ghost,
+  html[data-motion="on"] .clamp-live {
+    transition: width 160ms var(--ease), left 160ms var(--ease), font-size 160ms var(--ease);
+  }
 </style>
 </head>
 <body data-page="design-rules">
@@ -1540,6 +1778,7 @@
     <ul class="rules">
       <li>Auto-fit grid: <code>repeat(auto-fit, minmax(…, 1fr))</code>. Gap is 12 or 16, on the ladder.</li>
       <li>Fluid type uses <code>clamp()</code> when a heading should track the viewport. <code>text-wrap: balance</code> is fine on headings.</li>
+      <li><code>min()</code> sets a maximum. <code>max()</code> sets a minimum. <code>clamp(min, ideal, max)</code> sets both. Width, type, padding, and gap may use them. A layout change still needs <code>@media</code>.</li>
       <li>Media uses <code>aspect-ratio</code>. 16/9, 4/3, or 1/1.</li>
       <li>Generic clusters may wrap. Filter, pill, chip, and contents rows stay one line: <code>flex-wrap: nowrap</code> and <code>overflow-x: auto</code>. The right edge clips on purpose.</li>
       <li>A card may use <code>container-type: inline-size</code> and <code>@container</code>.</li>
@@ -1598,6 +1837,144 @@
         <p><code>@container (min-width: 14rem)</code>. The card follows its frame, not the window.</p>
       </div>
     </div>
+
+    <h3 id="fluid-limits">Fluid limits</h3>
+    <p>Widths, type, padding, and gaps can track the screen without a breakpoint. Think in limits. <code>min()</code> picks the smaller value, so it sets a maximum. <code>max()</code> picks the larger value, so it sets a minimum. <code>clamp()</code> sets both: it grows, and it stops at the ends.</p>
+    <p>A fixed step stays one rem. These do not replace the ladder, the 65ch cap, or a media query when the layout itself changes. The clamp preview above follows the window. These plates follow the width control.</p>
+    <p class="credit-line">Study after <a href="https://x.com/devmonirul12" target="_blank" rel="noopener noreferrer">@devmonirul12<span class="sr"> (opens in a new tab)</span></a>, “3 FUNCTIONS. ZERO MEDIA QUERIES.”</p>
+
+    <div class="screen-control">
+      <label for="sample-width">Width</label>
+      <input id="sample-width" type="range" min="300" max="1440" step="1" value="440" aria-valuetext="440 pixels" aria-describedby="width-note">
+      <output class="screen-out" id="sample-width-out" for="sample-width">440px</output>
+    </div>
+    <p id="width-note">The dark bar is the value that wins. Parent width for <code>min()</code> and <code>max()</code>. Viewport width for <code>clamp()</code>.</p>
+    <div class="screen-picks" role="group" aria-label="Example widths">
+      <button type="button" data-width="300" aria-pressed="false">300</button>
+      <button type="button" data-width="320" aria-pressed="false">320</button>
+      <button type="button" data-width="440" aria-pressed="true">440</button>
+      <button type="button" data-width="600" aria-pressed="false">600</button>
+      <button type="button" data-width="768" aria-pressed="false">768</button>
+      <button type="button" data-width="1000" aria-pressed="false">1000</button>
+      <button type="button" data-width="1440" aria-pressed="false">1440</button>
+    </div>
+
+    <div class="limit-grid">
+      <div class="limit-card">
+        <h4>min()</h4>
+        <p>Sets a maximum. The shorter bar wins.</p>
+        <div class="race" aria-hidden="true">
+          <div class="race-row is-win" id="min-fluid">
+            <span class="race-name">90%</span>
+            <span class="race-track"><span class="race-fill" style="width:66%"></span></span>
+            <span class="race-px">396px</span>
+          </div>
+          <div class="race-row" id="min-cap">
+            <span class="race-name">Cap</span>
+            <span class="race-track"><span class="race-fill" style="width:100%"></span></span>
+            <span class="race-px">600px</span>
+          </div>
+        </div>
+        <p class="limit-read" id="min-read">At 440px, min(396px, 600px) keeps 396px. 90% is under the cap.</p>
+        <pre><code>width: min(90%, 600px);</code></pre>
+      </div>
+      <div class="limit-card">
+        <h4>max()</h4>
+        <p>Sets a minimum. The longer bar wins.</p>
+        <div class="race" aria-hidden="true">
+          <div class="race-row" id="max-fluid">
+            <span class="race-name">50%</span>
+            <span class="race-track"><span class="race-fill" style="width:73.33%"></span></span>
+            <span class="race-px">220px</span>
+          </div>
+          <div class="race-row is-win" id="max-floor">
+            <span class="race-name">Floor</span>
+            <span class="race-track"><span class="race-fill" style="width:100%"></span></span>
+            <span class="race-px">300px</span>
+          </div>
+        </div>
+        <p class="limit-read" id="max-read">At 440px, max(300px, 220px) keeps 300px. The floor holds.</p>
+        <pre><code>width: max(300px, 50%);</code></pre>
+      </div>
+      <div class="limit-card">
+        <h4>clamp()</h4>
+        <p>Sets both. Minimum, then ideal, then maximum. Assuming 1rem is 16px.</p>
+        <div class="ruler" aria-hidden="true">
+          <div class="ruler-track">
+            <span class="ruler-band"></span>
+            <span class="ruler-bar" id="clamp-bar" style="width:27.5%"></span>
+            <span class="ruler-tick ruler-tick-floor"></span>
+            <span class="ruler-tick ruler-tick-ceil"></span>
+            <span class="ruler-ghost" id="clamp-ghost" hidden></span>
+          </div>
+        </div>
+        <p class="limit-key">
+          <span>Track 0–64px</span>
+          <span><span class="key-tick" aria-hidden="true"></span> Floor 16px</span>
+          <span><span class="key-tick" aria-hidden="true"></span> Ceiling 32px</span>
+          <span><span class="key-dot" aria-hidden="true"></span> 4vw outside the band</span>
+        </p>
+        <p class="clamp-live" id="clamp-live" style="font-size:17.6px">Harbour</p>
+        <p class="limit-read" id="clamp-read">At 440px, clamp(1rem, 4vw, 2rem) keeps 17.6px. 4vw sits inside the band.</p>
+        <pre><code>font-size: clamp(1rem, 4vw, 2rem);</code></pre>
+      </div>
+    </div>
+    <p class="sr" id="limit-live" aria-live="polite"></p>
+
+    <h3>Decide</h3>
+    <ol class="rules">
+      <li>Only a cap: <code>min(fluid, max-allowed)</code>.</li>
+      <li>Only a floor: <code>max(min-allowed, fluid)</code>.</li>
+      <li>A floor, a fluid middle, and a ceiling: <code>clamp(min, ideal, max)</code>.</li>
+      <li>The layout must change: hide, show, reorder, or stack. Use <code>@media</code>. These three functions do not do that.</li>
+    </ol>
+
+    <h3>Recipes</h3>
+    <p>Named pixel values here are the lesson. This page’s shell stays <code>min(100% - 2rem, 68.75rem)</code>. The root size stays the browser default. Inside a component, <code>cqi</code> can stand in for <code>vw</code> so the size follows the card. The container preview above already follows its frame.</p>
+    <pre class="recipe" tabindex="0" aria-label="Fluid limit recipes"><code>h1 { font-size: clamp(2rem, 5vw + 1rem, 4rem); }
+h2 { font-size: clamp(1.5rem, 3.5vw + 0.5rem, 2.5rem); }
+body { font-size: clamp(1rem, 1rem + 0.5vw, 1.125rem); }
+
+.section { padding-block: clamp(2rem, 8vw, 6rem); }
+.grid { gap: clamp(1rem, 3vw, 2.5rem); }
+
+.wrapper {
+  width: min(100% - 2rem, 1100px);
+  margin-inline: auto;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.container { width: min(92%, 1200px); margin-inline: auto; }
+img { width: min(100%, 800px); }
+.modal { width: min(90vw, 480px); }
+.button { min-width: max(140px, 20vw); }
+.sidebar { width: max(240px, 25%); }
+.avatar { width: max(48px, 6vw); }</code></pre>
+
+    <h3>Pitfalls</h3>
+    <ul class="rules">
+      <li><code>clamp(2rem, 4vw, 1rem)</code> is invalid. The minimum is larger than the maximum. Order is minimum, ideal, maximum.</li>
+      <li><code>font-size: 4vw</code> with no clamp is too small on a phone and too large on a wide screen.</li>
+      <li>Math inside <code>min()</code>, <code>max()</code>, and <code>clamp()</code> needs no <code>calc()</code>. <code>5vw + 1rem</code> is already valid.</li>
+      <li><code>%</code> is the parent. <code>vw</code> is the viewport. <code>min(90%, 600px)</code> and <code>min(90vw, 600px)</code> are not the same length.</li>
+      <li>A floor wider than its parent overflows. Cap that case with <code>min(100%, …)</code>.</li>
+      <li>Borders, icons, and small chrome stay px. Not every length should be fluid.</li>
+    </ul>
+
+    <h3>Before shipping</h3>
+    <ul class="rules">
+      <li><code>clamp()</code> reads minimum, ideal, maximum.</li>
+      <li>Check 320px, 768px, and 1440px. The length is never too small or too big.</li>
+      <li>Body text stays at least 1rem (16px). The largest type stays at most 2.5× the smallest, so zoom can still reach 200%.</li>
+      <li>A centered <code>min()</code> width keeps <code>margin-inline: auto</code>.</li>
+      <li>If the layout must change, add a media query. Fluid lengths are not every breakpoint.</li>
+    </ul>
   </section>
 
   <section class="block" id="motion">
@@ -1836,7 +2213,7 @@ Align left. Left-align body text.
 Mobile gutter. At 600px and below, keep 1rem (16px) on the left and the right. A @media (max-width: 600px) query is allowed for that.
 CSS units. Use rem for type, spacing, and text-tied icons. Use %, fr, flex, and grid for layout. Use clamp() only when the size must track the viewport. Use 100dvh for a full-viewport height. Use px for hairlines, shadows, and small radii.
 Icon and label. The icon box equals the line-height. The gap is 0.5rem (8px).
-Responsive. auto-fit grids, clamp() for fluid type, aspect-ratio, container queries, and min(100% - 2rem, a layout max) are allowed. Filter, pill, chip, and contents rows stay one scrolling line.
+Responsive. auto-fit grids, clamp() for fluid type, aspect-ratio, container queries, and min(100% - 2rem, a layout max) are allowed. Filter, pill, chip, and contents rows stay one scrolling line. min() sets a maximum, max() sets a minimum, and clamp(min, ideal, max) sets both. Use them for width, type, padding, and gap. A layout change still needs @media. Body text stays at least 1rem. % is the parent. vw is the viewport.
 Motion hierarchy. Stagger about 80ms: blur the background, slide out the chrome, scale and fade the hero, then fade and slide in the controls.
 Scroll motion. Entry moves from 16px to 0 in 750ms with a 60ms stagger. Hover lifts about 4px.
 Reduced motion. Honor prefers-reduced-motion, ?reduce=1, and ?motion=1. Reduce wins. A query flag locks out a later system change. Animate transform and opacity.
@@ -1913,6 +2290,118 @@ v1.0 — first compiled edition, 7 Dec 2026.
       filterStatus.textContent = "Selected: " + item.textContent + ". The 18rem stage keeps one line.";
     });
   });
+
+  (function () {
+    var input = document.getElementById("sample-width");
+    var output = document.getElementById("sample-width-out");
+    var live = document.getElementById("limit-live");
+    var picks = document.querySelectorAll(".screen-picks button");
+    if (!input || !output) return;
+
+    var minFluid = document.getElementById("min-fluid");
+    var minCap = document.getElementById("min-cap");
+    var maxFluid = document.getElementById("max-fluid");
+    var maxFloor = document.getElementById("max-floor");
+    var minRead = document.getElementById("min-read");
+    var maxRead = document.getElementById("max-read");
+    var clampRead = document.getElementById("clamp-read");
+    var clampBar = document.getElementById("clamp-bar");
+    var clampGhost = document.getElementById("clamp-ghost");
+    var clampWord = document.getElementById("clamp-live");
+
+    function px(n) {
+      var rounded = Math.round(n * 10) / 10;
+      if (Math.abs(rounded - Math.round(rounded)) < 0.001) return String(Math.round(rounded));
+      return rounded.toFixed(1);
+    }
+
+    function row(el, value, scale, win) {
+      if (!el) return;
+      var pct = 0;
+      if (scale > 0) pct = (value / scale) * 100;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      var fill = el.querySelector(".race-fill");
+      var num = el.querySelector(".race-px");
+      if (fill) fill.style.width = pct.toFixed(2) + "%";
+      if (num) num.textContent = px(value) + "px";
+      el.classList.toggle("is-win", !!win);
+    }
+
+    function paint(announce) {
+      var screen = Number(input.value);
+      if (!(screen >= 0)) screen = 0;
+      output.textContent = String(screen) + "px";
+      input.setAttribute("aria-valuetext", String(screen) + " pixels");
+
+      var minArg = screen * 0.9;
+      var cap = 600;
+      var minKept = Math.min(minArg, cap);
+      var minScale = Math.max(minArg, cap, 1);
+      var minTie = Math.abs(minArg - cap) < 0.5;
+      row(minFluid, minArg, minScale, minTie || minArg < cap);
+      row(minCap, cap, minScale, minTie || cap < minArg);
+      if (minRead) {
+        var minWhy = minTie ? "90% meets the cap." : (minArg < cap ? "90% is under the cap." : "The cap holds.");
+        minRead.textContent = "At " + screen + "px, min(" + px(minArg) + "px, 600px) keeps " + px(minKept) + "px. " + minWhy;
+      }
+
+      var maxArg = screen * 0.5;
+      var floor = 300;
+      var maxKept = Math.max(floor, maxArg);
+      var maxScale = Math.max(maxArg, floor, 1);
+      var maxTie = Math.abs(maxArg - floor) < 0.5;
+      row(maxFluid, maxArg, maxScale, maxTie || maxArg > floor);
+      row(maxFloor, floor, maxScale, maxTie || floor > maxArg);
+      if (maxRead) {
+        var maxWhy = maxTie ? "50% meets the floor." : (maxArg < floor ? "The floor holds." : "50% is above the floor.");
+        maxRead.textContent = "At " + screen + "px, max(300px, " + px(maxArg) + "px) keeps " + px(maxKept) + "px. " + maxWhy;
+      }
+
+      var ideal = screen * 0.04;
+      var lo = 16;
+      var hi = 32;
+      var kept = ideal;
+      if (kept < lo) kept = lo;
+      if (kept > hi) kept = hi;
+      if (clampBar) clampBar.style.width = ((kept / 64) * 100).toFixed(2) + "%";
+      if (clampGhost) {
+        var ghostAt = (ideal / 64) * 100;
+        if (ghostAt < 0) ghostAt = 0;
+        if (ghostAt > 100) ghostAt = 100;
+        clampGhost.style.left = ghostAt.toFixed(2) + "%";
+        var outside = ideal < lo - 0.05 || ideal > hi + 0.05;
+        if (outside) clampGhost.removeAttribute("hidden");
+        else clampGhost.setAttribute("hidden", "");
+      }
+      if (clampWord) clampWord.style.fontSize = px(kept) + "px";
+      if (clampRead) {
+        var clampWhy = "4vw sits inside the band.";
+        if (ideal < lo - 0.05) clampWhy = "4vw is under 1rem, so the floor holds.";
+        else if (ideal > hi + 0.05) clampWhy = "4vw is over 2rem, so the ceiling holds.";
+        clampRead.textContent = "At " + screen + "px, clamp(1rem, 4vw, 2rem) keeps " + px(kept) + "px. " + clampWhy;
+      }
+
+      picks.forEach(function (pick) {
+        var on = Number(pick.getAttribute("data-width")) === screen;
+        pick.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+
+      if (announce && live) {
+        live.textContent = screen + " pixels. min keeps " + px(minKept) + "px. max keeps " + px(maxKept) + "px. clamp keeps " + px(kept) + "px.";
+      }
+    }
+
+    input.addEventListener("input", function () { paint(false); });
+    input.addEventListener("change", function () { paint(true); });
+    picks.forEach(function (pick) {
+      pick.addEventListener("click", function () {
+        input.value = pick.getAttribute("data-width");
+        paint(true);
+      });
+    });
+    paint(false);
+  })();
 
   var seq = document.getElementById("seq");
   var replay = document.getElementById("replay");
