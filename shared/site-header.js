@@ -34,7 +34,8 @@
         { id: 'never-lose-the-question', label: 'Never lose the question', href: 'never-lose-the-question.html' },
         { id: 'apple-scroll-highlight', label: 'Scroll highlight', href: 'apple-scroll-highlight.html' },
         { id: 'dark-horizon', label: 'Dark horizon', href: 'dark-horizon.html' },
-        { id: '3-layer-shadow', label: '3-layer shadow', href: '3-layer-shadow.html' }
+        { id: '3-layer-shadow', label: '3-layer shadow', href: '3-layer-shadow.html' },
+        { id: 'tender-silk', label: 'Tender silk', href: 'tender-silk.html' }
       ]
     },
     { id: 'taste', label: 'Taste', href: 'taste.html' },
