@@ -322,35 +322,46 @@ Tender silk is nine pale posters from 观默 (@guanmo_ai): UI Moments / Tender S
   }
 
   .poster[data-slug="velvet-rosewater"] .mist {
+    --lilac: color-mix(in oklab, var(--c1) 42%, color-mix(in oklab, var(--c2) 7%, color-mix(in oklab, var(--c3) 54%, var(--c4))));
+    --dusk: color-mix(in oklab, var(--c1) 21%, color-mix(in oklab, var(--c2) 10%, color-mix(in oklab, var(--c3) 41%, var(--c4))));
     background-image:
-      radial-gradient(150% 44% at 62% -10%, var(--c2) 0%, var(--f2) 72%),
-      radial-gradient(60% 124% at -2% 56%, var(--c1) 0%, var(--c1) 16%, var(--f1) 64%),
-      linear-gradient(166deg var(--in), var(--c1) 0%, var(--c3) 54%, var(--c4) 108%);
+      radial-gradient(124% 50% at 63% 0%, var(--c2) 0%, var(--f2) 75%),
+      radial-gradient(73% 123% at 1% 50%, var(--c1) 0%, var(--c1) 8%, var(--f1) 68%),
+      radial-gradient(46% 40% at 98% 72%, var(--dusk) 0%, rgb(from var(--dusk) r g b / 0) 75%),
+      linear-gradient(174deg var(--in), var(--c1) 0%, var(--lilac) 39%, var(--dusk) 73%);
   }
 
   .poster[data-slug="celadon-breeze"] .mist {
-    background-color: var(--c3);
+    --fog: color-mix(in oklab, var(--c1) 63%, color-mix(in oklab, var(--c2) 22%, var(--c3)));
+    --ice: color-mix(in oklab, var(--c1) 38%, color-mix(in oklab, var(--c2) 27%, var(--c3)));
+    --sea: color-mix(in oklab, var(--c1) 17%, color-mix(in oklab, var(--c2) 15%, color-mix(in oklab, var(--c3) 47%, var(--c4))));
+    background-color: var(--sea);
     background-image:
-      radial-gradient(88% 170% at -8% 52% var(--in), color-mix(in oklab, var(--c1) 40%, var(--c2)) 0%, color-mix(in oklab, var(--c1) 40%, var(--c2)) 16%, transparent 54%),
-      linear-gradient(118deg var(--in), color-mix(in oklab, var(--c1) 32%, var(--c2)) 0%, var(--c2) 30%, var(--c3) 62%, var(--c4) 118%);
+      radial-gradient(125% 113% at -8% 48%, var(--fog) 0%, var(--fog) 28%, rgb(from var(--fog) r g b / 0) 55%),
+      linear-gradient(154deg var(--in), var(--fog) 0%, var(--ice) 36%, var(--sea) 57%);
   }
 
   .poster[data-slug="apricot-linen"] .mist {
-    --cream: color-mix(in oklab, var(--c1) 32%, var(--c2));
-    --left: color-mix(in oklab, var(--c1) 52%, var(--c2));
-    --blush: color-mix(in oklab, var(--c1) 25%, var(--c4));
-    background-color: var(--c3);
+    --cream: color-mix(in oklab, var(--c1) 42%, color-mix(in oklab, var(--c2) 57%, var(--c3)));
+    --left: color-mix(in oklab, var(--c1) 50%, var(--c2));
+    --rose: color-mix(in oklab, var(--c1) 8%, color-mix(in oklab, var(--c2) 32%, color-mix(in oklab, var(--c3) 40%, var(--c4))));
+    --dust: color-mix(in oklab, var(--c1) 5%, color-mix(in oklab, var(--c2) 32%, color-mix(in oklab, var(--c3) 31%, var(--c4))));
+    background-color: var(--dust);
     background-image:
-      radial-gradient(58% 64% at 102% 64% var(--in), var(--blush) 0%, transparent 78%),
-      radial-gradient(66% 172% at -2% 56% var(--in), var(--left) 0%, var(--left) 34%, transparent 72%),
-      linear-gradient(154deg var(--in), var(--cream) 0%, var(--cream) 28%, var(--c3) 64%, var(--c4) 100%);
+      radial-gradient(120% 48% at 40% -15%, var(--cream) 0%, rgb(from var(--cream) r g b / 0) 70%),
+      radial-gradient(70% 155% at -4% 52%, var(--left) 0%, var(--left) 22%, rgb(from var(--left) r g b / 0) 70%),
+      linear-gradient(158deg var(--in), var(--cream) 0%, var(--cream) 30%, var(--rose) 58%, var(--dust) 100%);
   }
 
   .poster[data-slug="lavender-cloud"] .mist {
+    --veil: color-mix(in oklab, var(--c1) 46%, color-mix(in oklab, var(--c2) 69%, var(--c3)));
+    --peri: color-mix(in oklab, var(--c1) 13%, color-mix(in oklab, var(--c2) 24%, color-mix(in oklab, var(--c3) 44%, var(--c4))));
+    --soft: color-mix(in oklab, var(--c1) 45%, color-mix(in oklab, var(--c2) 18%, color-mix(in oklab, var(--c3) 67%, var(--c4))));
+    background-color: var(--peri);
     background-image:
-      radial-gradient(132% 90% at 8% 12%, var(--c1) 0%, var(--c1) 28%, var(--f1) 66%),
-      radial-gradient(38% 150% at -2% 72%, var(--c1) 0%, var(--c1) 18%, var(--f1) 72%),
-      linear-gradient(150deg var(--in), var(--c2) 0%, var(--c3) 66%, var(--c4) 114%);
+      radial-gradient(67% 36% at 85% 57%, var(--peri) 0%, rgb(from var(--peri) r g b / 0) 76%),
+      radial-gradient(104% 147% at -10% 30%, var(--veil) 0%, var(--veil) 37%, rgb(from var(--veil) r g b / 0) 77%),
+      linear-gradient(156deg var(--in), var(--veil) 0%, var(--soft) 43%, var(--peri) 100%);
   }
 
   .poster[data-slug="matcha-dew"] .mist {
@@ -381,11 +392,15 @@ Tender silk is nine pale posters from 观默 (@guanmo_ai): UI Moments / Tender S
   }
 
   .poster[data-mist="glance"] .mist {
-    background-color: var(--c3);
+    --rose: color-mix(in oklab, var(--c1) 46%, color-mix(in oklab, var(--c2) 77%, var(--c3)));
+    --top: color-mix(in oklab, var(--c1) 50%, color-mix(in oklab, var(--c2) 40%, var(--c3)));
+    --pale: color-mix(in oklab, var(--c1) 25%, color-mix(in oklab, var(--c2) 20%, color-mix(in oklab, var(--c3) 75%, var(--c4))));
+    --low: color-mix(in oklab, var(--c1) 17%, color-mix(in oklab, var(--c2) 15%, color-mix(in oklab, var(--c3) 41%, var(--c4))));
+    background-color: var(--low);
     background-image:
-      radial-gradient(150% 120% at 104% 0%, var(--c2) 0%, var(--f2) 92%),
-      radial-gradient(58% 142% at -4% 48%, var(--c1) 0%, var(--c1) 16%, var(--f1) 62%),
-      linear-gradient(154deg var(--in), var(--c1) 0%, var(--c3) 50%, var(--c4) 98%);
+      radial-gradient(48% 36% at 90% 6%, var(--rose) 0%, var(--rose) 25%, rgb(from var(--rose) r g b / 0) 90%),
+      radial-gradient(78% 101% at -6% 42%, var(--c1) 0%, var(--c1) 10%, var(--f1) 72%),
+      linear-gradient(168deg var(--in), var(--top) 0%, var(--pale) 38%, var(--low) 100%);
   }
 
   .grain-def {
