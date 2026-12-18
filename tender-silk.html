@@ -357,9 +357,10 @@ Tender silk is nine pale posters from 观默 (@guanmo_ai): UI Moments / Tender S
     --veil: color-mix(in oklab, var(--c1) 46%, color-mix(in oklab, var(--c2) 69%, var(--c3)));
     --peri: color-mix(in oklab, var(--c1) 13%, color-mix(in oklab, var(--c2) 24%, color-mix(in oklab, var(--c3) 44%, var(--c4))));
     --soft: color-mix(in oklab, var(--c1) 45%, color-mix(in oklab, var(--c2) 18%, color-mix(in oklab, var(--c3) 67%, var(--c4))));
+    --deep: color-mix(in oklab, var(--c1) 8%, color-mix(in oklab, var(--c2) 18%, color-mix(in oklab, var(--c3) 33%, var(--c4))));
     background-color: var(--peri);
     background-image:
-      radial-gradient(67% 36% at 85% 57%, var(--peri) 0%, rgb(from var(--peri) r g b / 0) 76%),
+      radial-gradient(42% 38% at 96% 64%, var(--deep) 0%, var(--deep) 18%, rgb(from var(--deep) r g b / 0) 82%),
       radial-gradient(104% 147% at -10% 30%, var(--veil) 0%, var(--veil) 37%, rgb(from var(--veil) r g b / 0) 77%),
       linear-gradient(156deg var(--in), var(--veil) 0%, var(--soft) 43%, var(--peri) 100%);
   }
@@ -392,6 +393,7 @@ Tender silk is nine pale posters from 观默 (@guanmo_ai): UI Moments / Tender S
   }
 
   .poster[data-mist="glance"] .mist {
+    --blush: color-mix(in oklab, var(--c1) 42%, color-mix(in oklab, var(--c2) 50%, var(--c3)));
     --rose: color-mix(in oklab, var(--c1) 46%, color-mix(in oklab, var(--c2) 77%, var(--c3)));
     --top: color-mix(in oklab, var(--c1) 50%, color-mix(in oklab, var(--c2) 40%, var(--c3)));
     --pale: color-mix(in oklab, var(--c1) 25%, color-mix(in oklab, var(--c2) 20%, color-mix(in oklab, var(--c3) 75%, var(--c4))));
@@ -399,6 +401,7 @@ Tender silk is nine pale posters from 观默 (@guanmo_ai): UI Moments / Tender S
     background-color: var(--low);
     background-image:
       radial-gradient(48% 36% at 90% 6%, var(--rose) 0%, var(--rose) 25%, rgb(from var(--rose) r g b / 0) 90%),
+      radial-gradient(155% 92% at 55% -6%, var(--blush) 0%, var(--blush) 32%, rgb(from var(--blush) r g b / 0) 58%),
       radial-gradient(78% 101% at -6% 42%, var(--c1) 0%, var(--c1) 10%, var(--f1) 72%),
       linear-gradient(168deg var(--in), var(--top) 0%, var(--pale) 38%, var(--low) 100%);
   }
