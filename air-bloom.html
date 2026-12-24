@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Bloom · ui-kit</title>
+<meta name="description" content="Ten air-bloom mist posters. Soft colour on white, a two-line name, and swatches that copy their hex. Study after 观默.">
+<meta name="theme-color" content="#f7f5f2">
+<!--
+Air Bloom is ten pale posters from 观默 (@guanmo_ai): UI Moments / Air Bloom plates. Each field is a soft mist bloom on pure white, built from the four hexes printed on that plate. Previous, next, and the poster row move through all ten and loop. Click a swatch to copy its hex. The mist breathes on a 9s ease-in-out loop of scale, drift, and softness. Pause holds the bloom. prefers-reduced-motion and ?reduce=1 hold the still frame and snap the move; ?motion=1 plays unless ?reduce=1 is also set. ?n= or ?poster= opens a plate.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f7f5f2;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.22);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --btn-ink: #f7f5f2;
+    --code: #241f1c;
+    --code-ink: #e6e6e6;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, p { margin: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  a { color: var(--primary); text-underline-offset: 0.15em; }
+
+  code { font-family: var(--mono); font-size: 0.875em; }
+
+  button { font: inherit; cursor: pointer; }
+
+  .sr {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 0;
+    min-width: 0;
+  }
+
+  .shell-end { padding-bottom: 4rem; }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  @media (min-width: 64rem) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  .credit {
+    margin-top: 0.75rem;
+    max-width: 40rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .credit a { font-weight: 600; }
+
+  .pills,
+  .markers {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: manipulation;
+  }
+
+  .pills { margin-top: 1.5rem; }
+
+  .pills::-webkit-scrollbar,
+  .markers::-webkit-scrollbar { display: none; }
+
+  .pills a,
+  .marker,
+  .transport button,
+  .copy {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+
+  .pills a:hover,
+  .marker:hover,
+  .transport button:hover:not(:disabled) {
+    background: #fff;
+  }
+
+  .transport button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .marker[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--page);
+  }
+
+  .marker[aria-current="true"]:hover {
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  .marker-n {
+    margin-right: 0.35rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    opacity: 0.72;
+  }
+
+  .stage-wrap {
+    width: 100%;
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 2rem;
+    min-width: 0;
+  }
+
+  .stage {
+    position: relative;
+    width: min(100%, 38rem);
+    margin-inline: auto;
+    min-width: 0;
+  }
+
+  .transport {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    min-width: 0;
+  }
+
+  .transport-mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .track {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduce"]) .track { scroll-behavior: smooth; }
+  }
+
+  html[data-motion="on"] .track { scroll-behavior: smooth; }
+
+  .track::-webkit-scrollbar { display: none; }
+
+  .track:focus-visible { outline-offset: -3px; }
+
+  .poster {
+    position: relative;
+    flex: 0 0 100%;
+    min-width: 0;
+    aspect-ratio: 3 / 4;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  .plate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    contain: paint;
+    container: plate / inline-size;
+    isolation: isolate;
+    color: #1a1a1a;
+    background: #fff;
+  }
+
+  .plate ::selection { background: rgb(255 255 255 / 0.55); color: #1a1a1a; }
+
+  .bloom {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  .mist,
+  .haze {
+    position: absolute;
+    inset: -12%;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    translate: -50% -50%;
+    filter: blur(6.8cqw);
+    opacity: 0.9;
+  }
+
+  .haze {
+    opacity: 0;
+    filter: blur(2.4cqw);
+  }
+
+  .orb-a {
+    left: var(--ax);
+    top: var(--ay);
+    width: var(--as);
+    height: var(--ah);
+    background: radial-gradient(circle at 50% 50%, var(--c2) 0%, var(--c2) 28%, rgb(from var(--c2) r g b / 0) 72%);
+  }
+
+  .orb-b {
+    left: var(--bx);
+    top: var(--by);
+    width: var(--bs);
+    height: var(--bh);
+    background: radial-gradient(circle at 50% 50%, var(--c3) 0%, var(--c3) 26%, rgb(from var(--c3) r g b / 0) 72%);
+  }
+
+  .orb-c {
+    left: var(--cx);
+    top: var(--cy);
+    width: var(--cs);
+    height: var(--ch);
+    background: radial-gradient(circle at 50% 50%, var(--c4) 0%, var(--c4) 22%, rgb(from var(--c4) r g b / 0) 70%);
+    opacity: 0.78;
+  }
+
+  .orb-d {
+    left: var(--dx);
+    top: var(--dy);
+    width: var(--ds);
+    height: var(--dh);
+    background: radial-gradient(circle at 50% 50%, var(--mix) 0%, var(--mix) 24%, rgb(from var(--mix) r g b / 0) 72%);
+    opacity: 0.7;
+  }
+
+  .poster[data-slug="optimus-peach"] {
+    --c2: #FFABAB; --c3: #FE9E8E; --c4: #FB9D6A;
+    --mix: #FFB39A;
+    --ax: 39%; --ay: 54%; --as: 52%; --ah: 46%;
+    --bx: 58%; --by: 42%; --bs: 50%; --bh: 44%;
+    --cx: 67%; --cy: 40%; --cs: 40%; --ch: 36%;
+    --dx: 50%; --dy: 48%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="glacier-mist"] {
+    --c2: #A2EFE8; --c3: #70C4FA; --c4: #4E8BFF;
+    --mix: #7ED4F4;
+    --ax: 37%; --ay: 50%; --as: 50%; --ah: 46%;
+    --bx: 56%; --by: 46%; --bs: 52%; --bh: 46%;
+    --cx: 67%; --cy: 48%; --cs: 42%; --ch: 40%;
+    --dx: 50%; --dy: 50%; --ds: 46%; --dh: 42%;
+  }
+
+  .poster[data-slug="sakura-silk"] {
+    --c2: #FFD8E2; --c3: #FAA6C4; --c4: #E97EA6;
+    --mix: #F8B4CC;
+    --ax: 41%; --ay: 50%; --as: 52%; --ah: 46%;
+    --bx: 58%; --by: 48%; --bs: 50%; --bh: 44%;
+    --cx: 65%; --cy: 50%; --cs: 40%; --ch: 36%;
+    --dx: 52%; --dy: 50%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="citrus-sun"] {
+    --c2: #FFE89B; --c3: #FFBA70; --c4: #FA845E;
+    --mix: #FFC888;
+    --ax: 37%; --ay: 50%; --as: 52%; --ah: 46%;
+    --bx: 56%; --by: 44%; --bs: 50%; --bh: 44%;
+    --cx: 67%; --cy: 46%; --cs: 42%; --ch: 38%;
+    --dx: 50%; --dy: 48%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="wisteria-air"] {
+    --c2: #F7C2E4; --c3: #C6A8FC; --c4: #87A8FF;
+    --mix: #C8B4F8;
+    --ax: 37%; --ay: 54%; --as: 50%; --ah: 44%;
+    --bx: 54%; --by: 46%; --bs: 50%; --bh: 44%;
+    --cx: 65%; --cy: 40%; --cs: 44%; --ch: 40%;
+    --dx: 50%; --dy: 48%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="matcha-dew"] {
+    --c2: #E3F4A0; --c3: #96E0AA; --c4: #4FC098;
+    --mix: #A8E8B0;
+    --ax: 37%; --ay: 50%; --as: 52%; --ah: 46%;
+    --bx: 56%; --by: 46%; --bs: 50%; --bh: 44%;
+    --cx: 65%; --cy: 48%; --cs: 42%; --ch: 38%;
+    --dx: 50%; --dy: 48%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="coral-dawn"] {
+    --c2: #B2DAFF; --c3: #FFB0BA; --c4: #FC9272;
+    --mix: #E8C4D4;
+    --ax: 37%; --ay: 37%; --as: 50%; --ah: 44%;
+    --bx: 57%; --by: 50%; --bs: 50%; --bh: 44%;
+    --cx: 67%; --cy: 52%; --cs: 42%; --ch: 38%;
+    --dx: 50%; --dy: 46%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="honey-champagne"] {
+    --c2: #F8E6C6; --c3: #EBC194; --c4: #D69470;
+    --mix: #E8C8A4;
+    --ax: 39%; --ay: 52%; --as: 52%; --ah: 46%;
+    --bx: 58%; --by: 46%; --bs: 50%; --bh: 44%;
+    --cx: 65%; --cy: 48%; --cs: 40%; --ch: 36%;
+    --dx: 52%; --dy: 50%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="lagoon-breeze"] {
+    --c2: #C0F4DC; --c3: #68D4DA; --c4: #3B92E8;
+    --mix: #6EC8E0;
+    --ax: 34%; --ay: 58%; --as: 50%; --ah: 44%;
+    --bx: 52%; --by: 48%; --bs: 50%; --bh: 44%;
+    --cx: 66%; --cy: 40%; --cs: 44%; --ch: 40%;
+    --dx: 46%; --dy: 50%; --ds: 46%; --dh: 40%;
+  }
+
+  .poster[data-slug="rose-quartz"] {
+    --c2: #E6CCFA; --c3: #F8AEBA; --c4: #EE7F76;
+    --mix: #F0B8C8;
+    --ax: 37%; --ay: 48%; --as: 52%; --ah: 46%;
+    --bx: 56%; --by: 46%; --bs: 52%; --bh: 46%;
+    --cx: 66%; --cy: 50%; --cs: 42%; --ch: 40%;
+    --dx: 50%; --dy: 48%; --ds: 48%; --dh: 42%;
+  }
+
+  .poster[data-slug="rose-quartz"] .orb { opacity: 0.96; }
+
+  @keyframes bloom-breathe {
+    0%, 100% { translate: 0 0; scale: 1; }
+    50% { translate: 1.1% -1.3%; scale: 1.055; }
+  }
+
+  @keyframes haze-breathe {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.42; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduce"]) .poster.is-live .bloom {
+      animation: bloom-breathe 9s ease-in-out infinite;
+    }
+
+    html:not([data-motion="reduce"]) .poster.is-live .haze {
+      animation: haze-breathe 9s ease-in-out infinite;
+    }
+  }
+
+  html[data-motion="on"] .poster.is-live .bloom {
+    animation: bloom-breathe 9s ease-in-out infinite;
+  }
+
+  html[data-motion="on"] .poster.is-live .haze {
+    animation: haze-breathe 9s ease-in-out infinite;
+  }
+
+  html[data-breathe="paused"] .poster.is-live .bloom,
+  html[data-breathe="paused"] .poster.is-live .haze {
+    animation-play-state: paused;
+  }
+
+  html[data-motion="reduce"] .bloom,
+  html[data-motion="reduce"] .haze {
+    animation: none;
+  }
+
+  html[data-motion="reduce"] .bloom {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  html[data-motion="reduce"] .haze { opacity: 0; }
+
+  .plate-bar,
+  .plate-foot { position: relative; z-index: 1; }
+
+  .plate-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 5.2cqw 5.6cqw 0;
+  }
+
+  .plate-bar p {
+    font-size: clamp(0.5625rem, 2.25cqw, 0.75rem);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #3a3a3a;
+  }
+
+  .mark {
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-left: 0.45em;
+    border: 1px solid currentColor;
+    border-radius: 22%;
+    vertical-align: -0.1em;
+    position: relative;
+  }
+
+  .mark::after {
+    content: "";
+    position: absolute;
+    width: 0.28em;
+    height: 0.28em;
+    left: 50%;
+    top: 50%;
+    border-radius: 1px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+  }
+
+  .plate-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0 5.4cqw 4.8cqw;
+  }
+
+  .plate-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+    container-type: inline-size;
+  }
+
+  .plate-kicker {
+    margin-bottom: 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.45;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #8a8a8a;
+  }
+
+  .title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.65rem, 20.4cqi, 5.9rem);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    color: #141414;
+  }
+
+  .title span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .title .italic { font-style: italic; }
+
+  .caption {
+    margin-top: 0.7rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #6a6a6a;
+  }
+
+  @container plate (min-width: 1px) {
+    .plate-kicker { font-size: clamp(0.5625rem, 2.15cqi, 0.8125rem); }
+    .caption { font-size: clamp(0.625rem, 2.35cqi, 0.875rem); }
+  }
+
+  .swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(42%, 12.25rem);
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.3rem;
+    margin: 0;
+    padding: 0.25rem 0.75rem 0.25rem 0.35rem;
+    border: 1px solid rgb(28 25 22 / 0.08);
+    border-radius: 2rem;
+    background: rgb(255 255 255 / 0.78);
+    color: #2a2a2a;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      0 8px 16px rgb(28 25 22 / 0.06);
+    font-size: clamp(0.625rem, 2.5cqw, 0.8125rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-align: left;
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  }
+
+  .swatch:focus-visible { outline-color: #1a1a1a; }
+
+  .dot {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 auto;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(28 25 22 / 0.14);
+    forced-color-adjust: none;
+  }
+
+  .hex {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .swatch.is-copied .hex { font-weight: 600; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduce"]) .transport button,
+    html:not([data-motion="reduce"]) .marker,
+    html:not([data-motion="reduce"]) .swatch,
+    html:not([data-motion="reduce"]) .copy {
+      transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+
+    html:not([data-motion="reduce"]) .transport button:active:not(:disabled),
+    html:not([data-motion="reduce"]) .marker:active,
+    html:not([data-motion="reduce"]) .swatch:active,
+    html:not([data-motion="reduce"]) .copy:active {
+      transform: scale(0.98);
+    }
+  }
+
+  @media (hover: hover) {
+    .swatch:hover { background: rgb(255 255 255 / 0.92); }
+  }
+
+  .marker { position: relative; }
+
+  .markers { margin-top: 0.75rem; }
+
+  .block { margin-top: 0.5rem; }
+
+  .block h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .block p {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  .sheet {
+    margin: 0.75rem 0 0;
+    padding: 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+    background: var(--code);
+    color: var(--code-ink);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre;
+  }
+
+  .copy {
+    margin-top: 0.75rem;
+    border: 0;
+    background: var(--primary);
+    color: var(--btn-ink);
+  }
+
+  .copy:hover { background: #163028; }
+
+  .copy.is-done { background: var(--brand); }
+
+  .copy.is-fail { background: #8a2e24; }
+
+  @media (forced-colors: active) {
+    .poster { border: 1px solid CanvasText; }
+    .plate { color: CanvasText; }
+    .bloom { display: none; }
+    .swatch,
+    .marker,
+    .transport button,
+    .pills a,
+    .copy { border: 1px solid ButtonText; }
+    .swatch { background: Canvas; color: ButtonText; }
+    .marker[aria-current="true"] { forced-color-adjust: auto; }
+  }
+</style>
+</head>
+<body data-page="air-bloom">
+<main>
+  <div class="shell">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Gallery study</p>
+    <h1>The mist breathes.</h1>
+    <p class="lede">Ten pale plates. Soft colour floats on white, the name sits large, and each swatch copies its hex.</p>
+    <p class="credit">Study after <a href="https://x.com/guanmo_ai/status/2135919388473913687"><span lang="zh">观默</span> (@guanmo_ai)</a>.</p>
+    <nav class="pills" aria-label="On this page">
+      <a href="#posters">Posters</a>
+      <a href="#field">Field</a>
+    </nav>
+  </div>
+
+  <div class="stage-wrap">
+    <section class="stage" id="posters" aria-roledescription="carousel" aria-label="Air Bloom posters">
+      <div class="transport">
+        <button type="button" data-direction="previous">Previous</button>
+        <div class="transport-mid">
+          <button type="button" class="breathe" data-breathe>Pause</button>
+          <p class="count" id="slide-count" aria-hidden="true">1 of 10</p>
+        </div>
+        <button type="button" data-direction="next">Next</button>
+      </div>
+      <div class="track" tabindex="0" role="group" aria-label="Slides">
+        <article class="poster is-live" data-n="1" data-slug="optimus-peach" data-short="optimus peach" data-title="Optimus Peach" role="group" aria-roledescription="slide" aria-label="1 of 10, Optimus Peach">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">01/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Optimus cloud · daylight</p>
+                <h2 class="title"><span class="roman">Optimus</span><span class="italic">Peach</span></h2>
+                <p class="caption">Warm rose blush and sunlit apricot floating on pure white.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FFABAB"><span class="dot" style="background:#FFABAB" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFABAB</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FE9E8E"><span class="dot" style="background:#FE9E8E" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FE9E8E</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FB9D6A"><span class="dot" style="background:#FB9D6A" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FB9D6A</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="2" data-slug="glacier-mist" data-short="glacier mist" data-title="Glacier Mist" role="group" aria-roledescription="slide" aria-label="2 of 10, Glacier Mist">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">02/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Arctic vapor · clear</p>
+                <h2 class="title"><span class="roman">Glacier</span><span class="italic">Mist</span></h2>
+                <p class="caption">Translucent aqua and cerulean mist drifting over snow white.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#A2EFE8"><span class="dot" style="background:#A2EFE8" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#A2EFE8</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#70C4FA"><span class="dot" style="background:#70C4FA" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#70C4FA</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#4E8BFF"><span class="dot" style="background:#4E8BFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#4E8BFF</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="3" data-slug="sakura-silk" data-short="sakura silk" data-title="Sakura Silk" role="group" aria-roledescription="slide" aria-label="3 of 10, Sakura Silk">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">03/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Spring petal · soft</p>
+                <h2 class="title"><span class="roman">Sakura</span><span class="italic">Silk</span></h2>
+                <p class="caption">Delicate sakura petals dissolving into quiet morning air.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FFD8E2"><span class="dot" style="background:#FFD8E2" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFD8E2</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FAA6C4"><span class="dot" style="background:#FAA6C4" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FAA6C4</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#E97EA6"><span class="dot" style="background:#E97EA6" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#E97EA6</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="4" data-slug="citrus-sun" data-short="citrus sun" data-title="Citrus Sun" role="group" aria-roledescription="slide" aria-label="4 of 10, Citrus Sun">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">04/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Solar nectar · warm</p>
+                <h2 class="title"><span class="roman">Citrus</span><span class="italic">Sun</span></h2>
+                <p class="caption">Sunlit lemon cream melting softly into warm mandarin light.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FFE89B"><span class="dot" style="background:#FFE89B" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFE89B</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FFBA70"><span class="dot" style="background:#FFBA70" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFBA70</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FA845E"><span class="dot" style="background:#FA845E" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FA845E</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="5" data-slug="wisteria-air" data-short="wisteria air" data-title="Wisteria Air" role="group" aria-roledescription="slide" aria-label="5 of 10, Wisteria Air">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">05/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Morning bloom · airy</p>
+                <h2 class="title"><span class="roman">Wisteria</span><span class="italic">Air</span></h2>
+                <p class="caption">Soft blush lilac fading gently into clear periwinkle sky.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#F7C2E4"><span class="dot" style="background:#F7C2E4" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#F7C2E4</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#C6A8FC"><span class="dot" style="background:#C6A8FC" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#C6A8FC</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#87A8FF"><span class="dot" style="background:#87A8FF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#87A8FF</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="6" data-slug="matcha-dew" data-short="matcha dew" data-title="Matcha Dew" role="group" aria-roledescription="slide" aria-label="6 of 10, Matcha Dew">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">06/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Kyoto morning · fresh</p>
+                <h2 class="title"><span class="roman">Matcha</span><span class="italic">Dew</span></h2>
+                <p class="caption">Young lime mist and cool jade suspended in clean daylight.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#E3F4A0"><span class="dot" style="background:#E3F4A0" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#E3F4A0</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#96E0AA"><span class="dot" style="background:#96E0AA" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#96E0AA</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#4FC098"><span class="dot" style="background:#4FC098" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#4FC098</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="7" data-slug="coral-dawn" data-short="coral dawn" data-title="Coral Dawn" role="group" aria-roledescription="slide" aria-label="7 of 10, Coral Dawn">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">07/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Horizon drift · dual</p>
+                <h2 class="title"><span class="roman">Coral</span><span class="italic">Dawn</span></h2>
+                <p class="caption">Cool dawn sky meeting warm coral light in open white air.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#B2DAFF"><span class="dot" style="background:#B2DAFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#B2DAFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FFB0BA"><span class="dot" style="background:#FFB0BA" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFB0BA</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#FC9272"><span class="dot" style="background:#FC9272" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FC9272</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="8" data-slug="honey-champagne" data-short="honey champagne" data-title="Honey Champagne" role="group" aria-roledescription="slide" aria-label="8 of 10, Honey Champagne">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">08/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Quiet warmth · silk</p>
+                <h2 class="title"><span class="roman">Honey</span><span class="italic">Champagne</span></h2>
+                <p class="caption">Brushed champagne light softening into toasted almond.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#F8E6C6"><span class="dot" style="background:#F8E6C6" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#F8E6C6</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#EBC194"><span class="dot" style="background:#EBC194" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#EBC194</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#D69470"><span class="dot" style="background:#D69470" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#D69470</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="9" data-slug="lagoon-breeze" data-short="lagoon breeze" data-title="Lagoon Breeze" role="group" aria-roledescription="slide" aria-label="9 of 10, Lagoon Breeze">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">09/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Coastal clear · breeze</p>
+                <h2 class="title"><span class="roman">Lagoon</span><span class="italic">Breeze</span></h2>
+                <p class="caption">Pale seafoam vapor drifting smoothly into clear lagoon blue.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#C0F4DC"><span class="dot" style="background:#C0F4DC" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#C0F4DC</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#68D4DA"><span class="dot" style="background:#68D4DA" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#68D4DA</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#3B92E8"><span class="dot" style="background:#3B92E8" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#3B92E8</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="poster" data-n="10" data-slug="rose-quartz" data-short="rose quartz" data-title="Rose Quartz" role="group" aria-roledescription="slide" aria-label="10 of 10, Rose Quartz">
+          <div class="plate">
+            <div class="bloom" aria-hidden="true">
+              <div class="mist">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+              <div class="haze">
+                <span class="orb orb-a"></span>
+                <span class="orb orb-b"></span>
+                <span class="orb orb-c"></span>
+                <span class="orb orb-d"></span>
+              </div>
+            </div>
+            <div class="plate-bar">
+              <p>UI moments</p>
+              <p>Air bloom · <span class="idx">10/10</span><span class="mark" aria-hidden="true"></span></p>
+            </div>
+            <div class="plate-foot">
+              <div class="plate-copy">
+                <p class="plate-kicker">Quartz glow · still</p>
+                <h2 class="title"><span class="roman">Rose</span><span class="italic">Quartz</span></h2>
+                <p class="caption">Muted lavender mist warming into rosy coral quartz light.</p>
+              </div>
+              <ul class="swatches">
+                <li><button type="button" class="swatch" data-hex="#FFFFFF"><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#FFFFFF</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#E6CCFA"><span class="dot" style="background:#E6CCFA" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#E6CCFA</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#F8AEBA"><span class="dot" style="background:#F8AEBA" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#F8AEBA</span></button></li>
+                <li><button type="button" class="swatch" data-hex="#EE7F76"><span class="dot" style="background:#EE7F76" aria-hidden="true"></span><span class="sr">Copy </span><span class="hex">#EE7F76</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="stage-status sr" id="slide-status" role="status"></p>
+      <div class="markers" role="group" aria-label="Choose a poster">
+        <button type="button" class="marker" aria-current="true"><span class="marker-n" aria-hidden="true">01</span>Optimus<span class="sr"> Peach, 1 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">02</span>Glacier<span class="sr"> Mist, 2 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">03</span>Sakura<span class="sr"> Silk, 3 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">04</span>Citrus<span class="sr"> Sun, 4 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">05</span>Wisteria<span class="sr"> Air, 5 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">06</span>Matcha<span class="sr"> Dew, 6 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">07</span>Coral<span class="sr"> Dawn, 7 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">08</span>Honey<span class="sr"> Champagne, 8 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">09</span>Lagoon<span class="sr"> Breeze, 9 of 10</span></button>
+        <button type="button" class="marker"><span class="marker-n" aria-hidden="true">10</span>Rose<span class="sr"> Quartz, 10 of 10</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="shell shell-end">
+    <section class="block" id="field">
+      <h2>Four colours, one breath.</h2>
+      <p>Each plate uses the four hexes printed on it. White stays open around a soft bloom, and the colour gathers toward the middle. The mist scales, drifts, and softens on a nine-second loop. Pause holds the bloom. Reduced motion keeps the still frame.</p>
+      <p>Previous and next loop through the ten. One step eases, and a wrap snaps. Reduced motion snaps every move.</p>
+      <pre class="sheet" id="field-css">.bloom {
+  animation: bloom-breathe 9s ease-in-out infinite;
+}
+
+@keyframes bloom-breathe {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 1.1% -1.3%; scale: 1.055; }
+}
+
+.orb {
+  border-radius: 50%;
+  filter: blur(6.8cqw);
+}</pre>
+      <button type="button" class="copy" data-copy="field-css">Copy CSS</button>
+    </section>
+    <p class="sr" id="copy-status" role="status"></p>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var track = document.querySelector(".track");
+  var slides = Array.prototype.slice.call(track.children);
+  var prevBtn = document.querySelector("[data-direction='previous']");
+  var nextBtn = document.querySelector("[data-direction='next']");
+  var breatheBtn = document.querySelector("[data-breathe]");
+  var markers = Array.prototype.slice.call(document.querySelectorAll(".markers .marker"));
+  var markerBar = document.querySelector(".markers");
+  var status = document.getElementById("slide-status");
+  var count = document.getElementById("slide-count");
+  var total = slides.length;
+
+  var targetIndex = null;
+  var settledIndex = null;
+  var ready = false;
+  var interacted = false;
+  var lastStatus = "";
+  var markerFrame = 0;
+  var userPaused = false;
+
+  function motionOff() {
+    return document.documentElement.getAttribute("data-motion") === "reduce";
+  }
+
+  function indexOf(slide) {
+    return slides.indexOf(slide);
+  }
+
+  function slideStart(slide) {
+    var slideRect = slide.getBoundingClientRect();
+    var trackRect = track.getBoundingClientRect();
+    return slideRect.left - trackRect.left + track.scrollLeft;
+  }
+
+  function nearest() {
+    var center = track.scrollLeft + track.clientWidth / 2;
+    var best = slides[0];
+    var bestD = Infinity;
+    var i;
+    for (i = 0; i < slides.length; i++) {
+      var mid = slideStart(slides[i]) + slides[i].offsetWidth / 2;
+      var dist = Math.abs(mid - center);
+      if (dist < bestD) {
+        bestD = dist;
+        best = slides[i];
+      }
+    }
+    return best;
+  }
+
+  function setLive(index) {
+    var n;
+    for (n = 0; n < slides.length; n++) {
+      slides[n].classList.toggle("is-live", n === index);
+    }
+  }
+
+  function setMarker(slide) {
+    var i = indexOf(slide);
+    var n;
+    for (n = 0; n < markers.length; n++) {
+      if (n === i) markers[n].setAttribute("aria-current", "true");
+      else markers[n].removeAttribute("aria-current");
+    }
+    count.textContent = (i + 1) + " of " + total;
+    setLive(i);
+  }
+
+  function revealMarker(i) {
+    var btn = markers[i];
+    if (!btn || !markerBar) return;
+    var btnRect = btn.getBoundingClientRect();
+    var barRect = markerBar.getBoundingClientRect();
+    var left = btnRect.left - barRect.left + markerBar.scrollLeft - (markerBar.clientWidth - btn.offsetWidth) / 2;
+    markerBar.scrollTo({
+      left: Math.max(0, left),
+      behavior: motionOff() ? "auto" : "smooth"
+    });
+  }
+
+  function syncTabs(index) {
+    var n;
+    for (n = 0; n < slides.length; n++) {
+      var buttons = slides[n].querySelectorAll(".swatch");
+      var b;
+      for (b = 0; b < buttons.length; b++) {
+        if (n === index) buttons[b].removeAttribute("tabindex");
+        else buttons[b].setAttribute("tabindex", "-1");
+      }
+    }
+  }
+
+  function announce(slide) {
+    var i = indexOf(slide);
+    var message = "Slide " + (i + 1) + " of " + total + ", " + slide.getAttribute("data-title");
+    if (message === lastStatus) message += "\u00A0";
+    lastStatus = message;
+    status.textContent = message;
+  }
+
+  function writeUrl(i) {
+    if (!interacted || !window.history || !history.replaceState) return;
+    var url = new URL(location.href);
+    url.searchParams.set("n", slides[i].getAttribute("data-n"));
+    url.searchParams.set("poster", slides[i].getAttribute("data-slug"));
+    history.replaceState(null, "", url);
+  }
+
+  function place(i, behavior) {
+    var slide = slides[i];
+    if (!slide) return;
+    targetIndex = i;
+    setMarker(slide);
+    revealMarker(i);
+    var left = slideStart(slide);
+    if (Math.abs(left - track.scrollLeft) < 2) {
+      targetIndex = null;
+      settledIndex = i;
+      syncTabs(i);
+      return;
+    }
+    if (behavior === "auto") {
+      var behaviorWas = track.style.scrollBehavior;
+      track.style.scrollSnapType = "none";
+      track.style.scrollBehavior = "auto";
+      track.scrollLeft = left;
+      track.style.scrollBehavior = behaviorWas;
+      track.style.scrollSnapType = "";
+      targetIndex = null;
+      settledIndex = i;
+      syncTabs(i);
+      if (interacted) {
+        announce(slide);
+        writeUrl(i);
+      }
+      return;
+    }
+    track.scrollTo({ left: left, behavior: "smooth" });
+  }
+
+  function go(dir) {
+    var base = targetIndex != null ? targetIndex : settledIndex;
+    if (base == null) base = indexOf(nearest());
+    var next = (base + (dir === "next" ? 1 : -1) + total) % total;
+    var wrap = (dir === "next" && base === total - 1) || (dir === "previous" && base === 0);
+    place(next, motionOff() || wrap ? "auto" : "smooth");
+  }
+
+  function goTo(index) {
+    if (index === (targetIndex != null ? targetIndex : settledIndex)) return;
+    place(index, motionOff() ? "auto" : "smooth");
+  }
+
+  function onSettle() {
+    if (!ready) return;
+    var i = indexOf(nearest());
+    if (targetIndex != null && i !== targetIndex) {
+      if (Math.abs(slideStart(slides[targetIndex]) - track.scrollLeft) > 8) return;
+      i = targetIndex;
+    }
+    targetIndex = null;
+    var changed = settledIndex !== i;
+    settledIndex = i;
+    setMarker(slides[i]);
+    revealMarker(i);
+    syncTabs(i);
+    if (changed && interacted) {
+      announce(slides[i]);
+      writeUrl(i);
+    }
+  }
+
+  var hasScrollEnd = "onscrollend" in window;
+  var debounceTimer = 0;
+  track.addEventListener("scroll", function () {
+    if (!ready || targetIndex != null) return;
+    interacted = true;
+    if (markerFrame) return;
+    markerFrame = requestAnimationFrame(function () {
+      markerFrame = 0;
+      if (!ready || targetIndex != null) return;
+      setMarker(nearest());
+    });
+  }, { passive: true });
+
+  if (hasScrollEnd) {
+    track.addEventListener("scrollend", onSettle);
+  } else {
+    track.addEventListener("scroll", function () {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(onSettle, 90);
+    }, { passive: true });
+  }
+
+  prevBtn.addEventListener("click", function () {
+    interacted = true;
+    go("previous");
+  });
+  nextBtn.addEventListener("click", function () {
+    interacted = true;
+    go("next");
+  });
+  markers.forEach(function (btn, i) {
+    btn.addEventListener("click", function () {
+      interacted = true;
+      goTo(i);
+    });
+  });
+
+  function syncBreathe() {
+    var reduce = motionOff();
+    if (reduce) {
+      document.documentElement.setAttribute("data-breathe", "paused");
+      breatheBtn.disabled = true;
+      breatheBtn.textContent = "Still";
+      return;
+    }
+    breatheBtn.disabled = false;
+    if (userPaused) {
+      document.documentElement.setAttribute("data-breathe", "paused");
+      breatheBtn.textContent = "Play";
+    } else {
+      document.documentElement.removeAttribute("data-breathe");
+      breatheBtn.textContent = "Pause";
+    }
+  }
+
+  breatheBtn.addEventListener("click", function () {
+    if (motionOff()) return;
+    userPaused = !userPaused;
+    syncBreathe();
+  });
+
+  try {
+    var motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var onMotionPref = function () { syncBreathe(); };
+    if (motionMq.addEventListener) motionMq.addEventListener("change", onMotionPref);
+    else if (motionMq.addListener) motionMq.addListener(onMotionPref);
+  } catch (e3) {}
+
+  var motionWatch = new MutationObserver(syncBreathe);
+  motionWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+
+  function startIndex() {
+    var params = new URLSearchParams(location.search);
+    var poster = (params.get("poster") || "").toLowerCase();
+    var i;
+    if (poster) {
+      for (i = 0; i < slides.length; i++) {
+        var slug = (slides[i].getAttribute("data-slug") || "").toLowerCase();
+        var shorts = (slides[i].getAttribute("data-short") || "").toLowerCase().split(/\s+/);
+        if (slug === poster || shorts.indexOf(poster) !== -1) return i;
+      }
+    }
+    var raw = params.get("n");
+    if (raw) {
+      var printed = String(parseInt(raw, 10));
+      for (i = 0; i < slides.length; i++) {
+        if (slides[i].getAttribute("data-n") === printed) return i;
+      }
+    }
+    return 0;
+  }
+
+  place(startIndex(), "auto");
+  ready = true;
+  track.setAttribute("data-ready", "true");
+  syncBreathe();
+
+  var resizeFrame = 0;
+  window.addEventListener("resize", function () {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(function () {
+      resizeFrame = 0;
+      if (!ready || targetIndex != null || settledIndex == null) return;
+      place(settledIndex, "auto");
+    });
+  });
+
+  var copyStatus = document.getElementById("copy-status");
+  var copyTimer = 0;
+  var copiedBtn = null;
+  var lastCopy = "";
+
+  function restoreCopy() {
+    if (!copiedBtn) return;
+    var label = copiedBtn.querySelector(".hex");
+    if (label) label.textContent = copiedBtn.getAttribute("data-hex");
+    copiedBtn.classList.remove("is-copied", "is-fail");
+    copiedBtn = null;
+  }
+
+  function flashCopy(btn, message, failed) {
+    window.clearTimeout(copyTimer);
+    if (copiedBtn && copiedBtn !== btn) restoreCopy();
+    copiedBtn = btn;
+    var label = btn.querySelector(".hex");
+    if (label) label.textContent = message;
+    btn.classList.toggle("is-copied", !failed);
+    btn.classList.toggle("is-fail", !!failed);
+    copyTimer = window.setTimeout(restoreCopy, 1600);
+  }
+
+  function legacyCopy(text) {
+    var previous = document.activeElement;
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    area.remove();
+    if (previous && previous.focus) previous.focus({ preventScroll: true });
+    if (!ok) throw new Error("copy failed");
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
+    }
+    return Promise.resolve().then(function () { legacyCopy(text); });
+  }
+
+  function sayCopy(message) {
+    if (message === lastCopy) message += "\u00A0";
+    lastCopy = message;
+    copyStatus.textContent = message;
+  }
+
+  document.querySelectorAll(".swatch").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var hex = btn.getAttribute("data-hex");
+      if (!hex) return;
+      copyText(hex).then(function () {
+        flashCopy(btn, "Copied", false);
+        sayCopy("Copied " + hex);
+      }).catch(function () {
+        flashCopy(btn, "Failed", true);
+        sayCopy("Could not copy " + hex);
+      });
+    });
+  });
+
+  var recipeBtn = document.querySelector(".copy");
+  var recipeIdle = recipeBtn.textContent;
+  var recipeTimer = 0;
+  recipeBtn.addEventListener("click", function () {
+    var node = document.getElementById(recipeBtn.getAttribute("data-copy"));
+    var text = node ? node.textContent.replace(/^\n/, "").replace(/\s+$/, "") : "";
+    window.clearTimeout(recipeTimer);
+    if (!text) {
+      recipeBtn.textContent = "Failed";
+      recipeBtn.classList.add("is-fail");
+      sayCopy("Could not copy the CSS.");
+      recipeTimer = window.setTimeout(function () {
+        recipeBtn.textContent = recipeIdle;
+        recipeBtn.classList.remove("is-fail");
+      }, 1600);
+      return;
+    }
+    copyText(text).then(function () {
+      recipeBtn.textContent = "Copied";
+      recipeBtn.classList.add("is-done");
+      recipeBtn.classList.remove("is-fail");
+      sayCopy("Copied the CSS.");
+      recipeTimer = window.setTimeout(function () {
+        recipeBtn.textContent = recipeIdle;
+        recipeBtn.classList.remove("is-done");
+      }, 1600);
+    }).catch(function () {
+      recipeBtn.textContent = "Failed";
+      recipeBtn.classList.add("is-fail");
+      sayCopy("Could not copy the CSS.");
+      recipeTimer = window.setTimeout(function () {
+        recipeBtn.textContent = recipeIdle;
+        recipeBtn.classList.remove("is-fail");
+      }, 1600);
+    });
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=79" defer></script>
+</body>
+</html>
