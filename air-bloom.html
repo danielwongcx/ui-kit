@@ -353,7 +353,7 @@ Air Bloom is ten pale posters from 观默 (@guanmo_ai): UI Moments / Air Bloom p
     top: var(--ay);
     width: var(--as);
     height: var(--ah);
-    background: radial-gradient(circle at 50% 50%, var(--c2) 0%, var(--c2) 34%, rgb(from var(--c2) r g b / 0) 74%);
+    background: radial-gradient(var(--bloom-shape, circle) at 50% 50%, var(--c2) 0%, var(--c2) 34%, rgb(from var(--c2) r g b / 0) 74%);
   }
 
   .orb-b {
@@ -361,7 +361,7 @@ Air Bloom is ten pale posters from 观默 (@guanmo_ai): UI Moments / Air Bloom p
     top: var(--by);
     width: var(--bs);
     height: var(--bh);
-    background: radial-gradient(circle at 50% 50%, var(--c3) 0%, var(--c3) 32%, rgb(from var(--c3) r g b / 0) 74%);
+    background: radial-gradient(var(--bloom-shape, circle) at 50% 50%, var(--c3) 0%, var(--c3) 32%, rgb(from var(--c3) r g b / 0) 74%);
   }
 
   .orb-c {
@@ -369,7 +369,7 @@ Air Bloom is ten pale posters from 观默 (@guanmo_ai): UI Moments / Air Bloom p
     top: var(--cy);
     width: var(--cs);
     height: var(--ch);
-    background: radial-gradient(circle at 50% 50%, var(--c4) 0%, var(--c4) 28%, rgb(from var(--c4) r g b / 0) 72%);
+    background: radial-gradient(var(--bloom-shape, circle) at 50% 50%, var(--c4) 0%, var(--c4) 28%, rgb(from var(--c4) r g b / 0) 72%);
     opacity: 0.84;
   }
 
@@ -378,98 +378,102 @@ Air Bloom is ten pale posters from 观默 (@guanmo_ai): UI Moments / Air Bloom p
     top: var(--dy);
     width: var(--ds);
     height: var(--dh);
-    background: radial-gradient(circle at 50% 50%, var(--mix) 0%, var(--mix) 30%, rgb(from var(--mix) r g b / 0) 74%);
+    background: radial-gradient(var(--bloom-shape, circle) at 50% 50%, var(--mix) 0%, var(--mix) 30%, rgb(from var(--mix) r g b / 0) 74%);
     opacity: 0.72;
   }
 
   .poster[data-slug="optimus-peach"] {
     --c2: #FFABAB; --c3: #FE9E8E; --c4: #FB9D6A;
     --mix: #FFB39A;
-    --ax: 37%; --ay: 55%; --as: 48%; --ah: 44%;
-    --bx: 58%; --by: 42%; --bs: 48%; --bh: 42%;
-    --cx: 67%; --cy: 39%; --cs: 38%; --ch: 34%;
-    --dx: 50%; --dy: 48%; --ds: 44%; --dh: 38%;
+    --ax: 36.2%; --ay: 54.0%; --as: 49.9%; --ah: 46.0%;
+    --bx: 58.5%; --by: 41.5%; --bs: 48.9%; --bh: 46.4%;
+    --cx: 68.0%; --cy: 38.5%; --cs: 46.3%; --ch: 34.7%;
+    --dx: 51.0%; --dy: 47.0%; --ds: 51.1%; --dh: 46.0%;
   }
 
   .poster[data-slug="glacier-mist"] {
+    --bloom-shape: ellipse;
     --c2: #A2EFE8; --c3: #70C4FA; --c4: #4E8BFF;
     --mix: #7ED4F4;
-    --ax: 35%; --ay: 50%; --as: 48%; --ah: 44%;
-    --bx: 55%; --by: 46%; --bs: 50%; --bh: 44%;
-    --cx: 67%; --cy: 48%; --cs: 40%; --ch: 38%;
-    --dx: 50%; --dy: 49%; --ds: 44%; --dh: 40%;
+    --ax: 35.2%; --ay: 50.0%; --as: 55.3%; --ah: 44.5%;
+    --bx: 55.6%; --by: 46.0%; --bs: 57.0%; --bh: 45.5%;
+    --cx: 69.0%; --cy: 47.5%; --cs: 46.8%; --ch: 37.0%;
+    --dx: 53.0%; --dy: 49.0%; --ds: 48.8%; --dh: 38.0%;
   }
 
   .poster[data-slug="sakura-silk"] {
     --c2: #FFD8E2; --c3: #FAA6C4; --c4: #E97EA6;
     --mix: #F8B4CC;
-    --ax: 40%; --ay: 46%; --as: 54%; --ah: 50%;
-    --bx: 57%; --by: 47%; --bs: 52%; --bh: 48%;
-    --cx: 64%; --cy: 49%; --cs: 42%; --ch: 38%;
-    --dx: 51%; --dy: 47%; --ds: 48%; --dh: 44%;
+    --ax: 40.8%; --ay: 50.9%; --as: 45.9%; --ah: 45.2%;
+    --bx: 59.2%; --by: 50.4%; --bs: 44.4%; --bh: 42.6%;
+    --cx: 66.3%; --cy: 48.9%; --cs: 36.7%; --ch: 34.5%;
+    --dx: 53.1%; --dy: 46.3%; --ds: 43.4%; --dh: 41.6%;
   }
 
   .poster[data-slug="citrus-sun"] {
     --c2: #FFE89B; --c3: #FFBA70; --c4: #FA845E;
     --mix: #FFC888;
-    --ax: 35%; --ay: 50%; --as: 48%; --ah: 44%;
-    --bx: 56%; --by: 44%; --bs: 48%; --bh: 42%;
-    --cx: 67%; --cy: 46%; --cs: 40%; --ch: 36%;
-    --dx: 50%; --dy: 48%; --ds: 44%; --dh: 38%;
+    --ax: 36.4%; --ay: 50.0%; --as: 46.0%; --ah: 43.3%;
+    --bx: 57.4%; --by: 41.8%; --bs: 45.0%; --bh: 39.1%;
+    --cx: 67.4%; --cy: 45.9%; --cs: 42.0%; --ch: 36.1%;
+    --dx: 51.4%; --dy: 47.9%; --ds: 51.0%; --dh: 40.2%;
   }
 
   .poster[data-slug="wisteria-air"] {
     --c2: #F7C2E4; --c3: #C6A8FC; --c4: #87A8FF;
     --mix: #C8B4F8;
-    --ax: 35%; --ay: 55%; --as: 48%; --ah: 42%;
-    --bx: 53%; --by: 46%; --bs: 48%; --bh: 42%;
-    --cx: 65%; --cy: 39%; --cs: 42%; --ch: 38%;
-    --dx: 49%; --dy: 48%; --ds: 44%; --dh: 38%;
+    --ax: 35.6%; --ay: 54.0%; --as: 51.9%; --ah: 43.9%;
+    --bx: 54.2%; --by: 45.5%; --bs: 48.9%; --bh: 44.4%;
+    --cx: 66.4%; --cy: 39.0%; --cs: 45.0%; --ch: 41.0%;
+    --dx: 50.4%; --dy: 47.5%; --ds: 49.1%; --dh: 45.5%;
   }
 
   .poster[data-slug="matcha-dew"] {
+    --bloom-shape: ellipse;
     --c2: #E3F4A0; --c3: #96E0AA; --c4: #4FC098;
     --mix: #A8E8B0;
-    --ax: 35%; --ay: 50%; --as: 48%; --ah: 44%;
-    --bx: 55%; --by: 46%; --bs: 48%; --bh: 42%;
-    --cx: 65%; --cy: 48%; --cs: 40%; --ch: 36%;
-    --dx: 50%; --dy: 48%; --ds: 44%; --dh: 38%;
+    --ax: 37.0%; --ay: 50.0%; --as: 52.0%; --ah: 40.0%;
+    --bx: 57.0%; --by: 46.0%; --bs: 49.0%; --bh: 40.0%;
+    --cx: 66.5%; --cy: 47.5%; --cs: 40.0%; --ch: 32.0%;
+    --dx: 50.5%; --dy: 46.5%; --ds: 49.5%; --dh: 36.0%;
   }
 
   .poster[data-slug="coral-dawn"] {
     --c2: #B2DAFF; --c3: #FFB0BA; --c4: #FC9272;
     --mix: #E8C4D4;
-    --ax: 35%; --ay: 36%; --as: 48%; --ah: 42%;
-    --bx: 56%; --by: 50%; --bs: 48%; --bh: 42%;
-    --cx: 67%; --cy: 53%; --cs: 40%; --ch: 36%;
-    --dx: 50%; --dy: 46%; --ds: 44%; --dh: 38%;
+    --ax: 36.5%; --ay: 36.5%; --as: 46.5%; --ah: 38.0%;
+    --bx: 56.0%; --by: 50.0%; --bs: 45.5%; --bh: 38.0%;
+    --cx: 67.5%; --cy: 52.0%; --cs: 41.5%; --ch: 35.0%;
+    --dx: 50.5%; --dy: 45.0%; --ds: 45.0%; --dh: 41.5%;
   }
 
   .poster[data-slug="honey-champagne"] {
+    --bloom-shape: ellipse;
     --c2: #F8E6C6; --c3: #EBC194; --c4: #D69470;
     --mix: #E8C8A4;
-    --ax: 37%; --ay: 52%; --as: 48%; --ah: 44%;
-    --bx: 57%; --by: 46%; --bs: 48%; --bh: 42%;
-    --cx: 65%; --cy: 48%; --cs: 38%; --ch: 34%;
-    --dx: 51%; --dy: 50%; --ds: 44%; --dh: 38%;
+    --ax: 37.3%; --ay: 52.4%; --as: 54.8%; --ah: 46.7%;
+    --bx: 59.9%; --by: 46.3%; --bs: 55.9%; --bh: 44.7%;
+    --cx: 67.0%; --cy: 47.9%; --cs: 42.0%; --ch: 31.5%;
+    --dx: 53.6%; --dy: 48.9%; --ds: 53.8%; --dh: 39.6%;
   }
 
   .poster[data-slug="lagoon-breeze"] {
     --c2: #C0F4DC; --c3: #68D4DA; --c4: #3B92E8;
     --mix: #6EC8E0;
-    --ax: 33%; --ay: 58%; --as: 48%; --ah: 42%;
-    --bx: 51%; --by: 48%; --bs: 48%; --bh: 42%;
-    --cx: 67%; --cy: 39%; --cs: 42%; --ch: 38%;
-    --dx: 46%; --dy: 50%; --ds: 44%; --dh: 38%;
+    --ax: 32.0%; --ay: 58.0%; --as: 48.9%; --ah: 46.4%;
+    --bx: 52.1%; --by: 48.0%; --bs: 51.9%; --bh: 43.4%;
+    --cx: 68.0%; --cy: 38.5%; --cs: 43.0%; --ch: 41.0%;
+    --dx: 47.8%; --dy: 48.5%; --ds: 55.1%; --dh: 41.0%;
   }
 
   .poster[data-slug="rose-quartz"] {
+    --bloom-shape: ellipse;
     --c2: #E6CCFA; --c3: #F8AEBA; --c4: #EE7F76;
     --mix: #F0B8C8;
-    --ax: 35%; --ay: 46%; --as: 54%; --ah: 50%;
-    --bx: 55%; --by: 45%; --bs: 54%; --bh: 48%;
-    --cx: 66%; --cy: 48%; --cs: 44%; --ch: 42%;
-    --dx: 50%; --dy: 46%; --ds: 50%; --dh: 44%;
+    --ax: 36.0%; --ay: 47.9%; --as: 58.8%; --ah: 43.6%;
+    --bx: 56.9%; --by: 45.8%; --bs: 57.3%; --bh: 44.7%;
+    --cx: 67.2%; --cy: 49.9%; --cs: 50.6%; --ch: 38.6%;
+    --dx: 50.0%; --dy: 47.9%; --ds: 55.5%; --dh: 43.6%;
   }
 
   .poster[data-slug="rose-quartz"] .orb { opacity: 0.96; }
