@@ -95,6 +95,7 @@
 
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
+  [hidden] { display: none !important; }
   h1, h2, h3, p, ul, ol, table, figure { margin: 0; }
   ul, ol { padding: 0; }
   code { font-family: var(--mono); font-size: 0.875em; }
@@ -737,8 +738,23 @@
     min-width: 0;
   }
 
-  .expand-slot .field { width: 100%; }
+  .expand-slot [data-search],
+  .expand-slot search,
+  .expand-slot form,
+  .expand-slot .field { width: 100%; min-width: 0; }
   .expand-slot.is-shut [data-search] { display: none; }
+
+  @media (max-width: 390px) {
+    .demo { padding: 0.75rem; }
+    .app { padding: 0.75rem; }
+    .overlay { padding: 0.75rem; }
+    .sheet { padding: 0.75rem; }
+    .nav-mock { flex-wrap: wrap; }
+    .expand-slot:not(.is-shut) {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+  }
 
   html[data-motion="on"] .expand-slot:not(.is-shut) .field {
     animation: expand-in 180ms var(--ease);
@@ -1094,7 +1110,7 @@
         <div data-search="voice"></div>
         <p class="voice-row"><button type="button" class="mic" id="voice-sim" aria-label="Simulate listening">Mic</button></p>
         <div class="wave" id="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="picked" id="voice-status">Tap Mic to fill “Maya Kim”.</p>
+        <p class="picked" id="voice-caption">Tap Mic to fill “Maya Kim”.</p>
         <p class="voice-row"><button type="button" class="open-search" id="voice-real" hidden>Use microphone</button></p>
       </article>
 
@@ -1499,6 +1515,13 @@ When asked to build one, deliver:
     }
 
     function renderLoading() {
+      if (cfg.ai) {
+        var card = document.getElementById("ai-card");
+        var note = document.getElementById("ai-note");
+        if (card) card.hidden = true;
+        if (note) note.hidden = true;
+      }
+      panel.hidden = false;
       panel.innerHTML = '<div class="skel" aria-hidden="true"><span></span><span></span><span></span></div>';
       panel.setAttribute("aria-busy", "true");
       announce(status, "Loading results");
@@ -1513,6 +1536,7 @@ When asked to build one, deliver:
       panel.innerHTML = html;
       panel.removeAttribute("aria-busy");
       announce(status, "No matches. Suggestions are available.");
+      if (cfg.onResults) cfg.onResults([], query);
     }
 
     function renderResults(list, query) {
@@ -1543,6 +1567,12 @@ When asked to build one, deliver:
       hold = mode || "";
       panel.hidden = false;
       if (mode === "loading") {
+        if (cfg.ai) {
+          var loadingCard = document.getElementById("ai-card");
+          var loadingNote = document.getElementById("ai-note");
+          if (loadingCard) loadingCard.hidden = true;
+          if (loadingNote) loadingNote.hidden = true;
+        }
         renderLoading();
         return;
       }
@@ -1702,7 +1732,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="after"]'), {
     id: "after",
     label: "Find invoices, people, or docs",
-    placeholder: "Find invoices, Maya Kim, or q4 revenue",
+    placeholder: "Find invoices",
     items: ledger,
     group: true,
     recent: true,
@@ -1712,7 +1742,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="spotlight"]'), {
     id: "spotlight",
     label: "Find invoices, docs, and people",
-    placeholder: "Find invoices, people, or Invoice #204",
+    placeholder: "Find invoices",
     items: ledger,
     group: true,
     recent: true,
@@ -1758,7 +1788,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="chips"]'), {
     id: "chips",
     label: "Find shoes by name",
-    placeholder: "Find trail, court, or Harbour shoes",
+    placeholder: "Find trail shoes",
     items: shoes.map(function (item) {
       return { id: item.title, group: "Shoes", title: item.title, meta: item.meta, keys: item.keys };
     }),
@@ -1775,7 +1805,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="expanding"]'), {
     id: "expanding",
     label: "Find people, docs, and pages",
-    placeholder: "Find Priya Shah, lease, or Billing",
+    placeholder: "Find people",
     items: desk,
     group: true,
     recent: true,
@@ -1786,7 +1816,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="voice"]'), {
     id: "voice",
     label: "Find invoices by voice or typing",
-    placeholder: "Find Maya Kim or Invoice #204",
+    placeholder: "Find Maya Kim",
     items: ledger,
     group: true,
     recent: true,
@@ -1796,7 +1826,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="ai"]'), {
     id: "ai",
     label: "Ask a billing question",
-    placeholder: "Ask when does my plan renew?",
+    placeholder: "Ask a question",
     items: answers.map(function (row) { return { title: row.title, meta: "Question", keys: row.keys }; }),
     ai: true,
     recent: false,
@@ -1823,7 +1853,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="recent"]'), {
     id: "recent",
     label: "Find Harbour records",
-    placeholder: "Find Invoice #204, Maya Kim, or q4 revenue",
+    placeholder: "Find records",
     items: ledger,
     group: true,
     recent: true,
@@ -1833,7 +1863,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="pill"]'), {
     id: "pill",
     label: "Find a drink or bake",
-    placeholder: "Find oat latte or cardamom bun",
+    placeholder: "Find a drink",
     items: cafe,
     group: true,
     pill: true,
@@ -1845,7 +1875,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="command"]'), {
     id: "command",
     label: "Run a command or open a record",
-    placeholder: "Find New project, New teammate, or Invoice #204",
+    placeholder: "Find a command",
     items: commands,
     group: true,
     recent: false,
@@ -1857,7 +1887,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="glass"]'), {
     id: "glass",
     label: "Find a city or crossing",
-    placeholder: "Find Lisbon, Taipei, or the harbour ferry",
+    placeholder: "Find a city",
     items: places,
     group: true,
     recent: false,
@@ -1868,7 +1898,7 @@ When asked to build one, deliver:
   mountSearch(document.querySelector('[data-search="panel"]'), {
     id: "panel",
     label: "Find people, files, and pages",
-    placeholder: "Find Maya Kim, q4 revenue, or Billing",
+    placeholder: "Find people",
     items: mixed,
     group: true,
     recent: true,
@@ -1968,7 +1998,7 @@ When asked to build one, deliver:
   var voiceTimer = 0;
   function simulateVoice() {
     var wave = document.getElementById("voice-wave");
-    var status = document.getElementById("voice-status");
+    var status = document.getElementById("voice-caption");
     var phrase = "Maya Kim";
     var i = 0;
     window.clearTimeout(voiceTimer);
@@ -2010,7 +2040,7 @@ When asked to build one, deliver:
         rec.lang = "en-US";
         rec.interimResults = true;
         document.getElementById("voice-wave").classList.add("is-live");
-        document.getElementById("voice-status").textContent = "Listening with the microphone…";
+        document.getElementById("voice-caption").textContent = "Listening with the microphone…";
         rec.onresult = function (event) {
           var text = "";
           for (var i = 0; i < event.results.length; i++) text += event.results[i][0].transcript;
@@ -2021,7 +2051,7 @@ When asked to build one, deliver:
         };
         rec.start();
       } catch (err) {
-        document.getElementById("voice-status").textContent = "Microphone is unavailable. Simulated listen still works.";
+        document.getElementById("voice-caption").textContent = "Microphone is unavailable. Simulated listen still works.";
       }
     });
   }
