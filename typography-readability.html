@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Readability · ui-kit</title>
-<meta name="description" content="Five readability rules for body text: 45–75 characters, cap the text not the page, line-height 1.6 on long lines, align left, and 16px side padding.">
+<meta name="description" content="Six readability rules for body text: 45–75 characters, cap the text not the page, line-height 1.6 on long lines, align left, 16px side padding, and no orphan word on the last line.">
 <meta name="theme-color" content="#f3f0e8">
 <script>
 (function () {
@@ -33,8 +33,8 @@
     "typography-readability-view"
   ));
   document.documentElement.setAttribute("data-rule", pick(
-    /(?:^|[?&])rule=(all|measure|layout|air|align|mobile)(?:&|$)/,
-    ["all", "measure", "layout", "air", "align", "mobile"],
+    /(?:^|[?&])rule=(all|measure|layout|air|align|mobile|orphan)(?:&|$)/,
+    ["all", "measure", "layout", "air", "align", "mobile", "orphan"],
     "typography-readability-rule"
   ));
 })();
@@ -239,7 +239,8 @@
   html[data-rule="layout"] .plate:not([data-rule="layout"]),
   html[data-rule="air"] .plate:not([data-rule="air"]),
   html[data-rule="align"] .plate:not([data-rule="align"]),
-  html[data-rule="mobile"] .plate:not([data-rule="mobile"]) { display: none; }
+  html[data-rule="mobile"] .plate:not([data-rule="mobile"]),
+  html[data-rule="orphan"] .plate:not([data-rule="orphan"]) { display: none; }
 
   .plate { margin-top: 2.5rem; min-width: 0; }
   .plate:first-child { margin-top: 0; }
@@ -646,6 +647,126 @@
   .tok-unit { color: #f3b4c8; }
 
   .source .lesson { margin-top: 0.75rem; }
+
+  .orphan-list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5em;
+  }
+
+  .orphan-card {
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+
+  .orphan-card h3,
+  .orphan-card p {
+    margin: 0;
+    max-width: 11.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02rem;
+  }
+
+  .orphan-card p {
+    max-width: 16rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+
+  .zone-wrong .orphan-card h3,
+  .zone-wrong .orphan-card p { text-wrap: wrap; }
+
+  .zone-fixed .orphan-card h3 { text-wrap: balance; }
+  .zone-fixed .orphan-card p { text-wrap: pretty; }
+
+  .orphan-last {
+    background: rgba(140, 47, 42, 0.16);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .zone-fixed .orphan-last { background: transparent; }
+
+  .orphan-notes {
+    margin: 1rem 0 0;
+    padding: 0;
+    max-width: 65ch;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .orphan-notes li {
+    padding-left: 0;
+    line-height: 1.5;
+  }
+
+  .orphan-notes a { color: var(--primary); }
+
+  .width-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .width-row button {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: transparent;
+    font: 600 0.75rem/1.3 var(--sans);
+  }
+
+  .width-row button[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .orphan-frame {
+    width: min(100%, 375px);
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .orphan-frame[data-w="768"] { width: min(100%, 768px); }
+  .orphan-frame[data-w="1280"] { width: min(100%, 1280px); }
+
+  .orphan-card.is-eat h3,
+  .orphan-card.is-kill h3 { max-width: 12rem; }
+  .orphan-card.is-june h3 { max-width: 7.5rem; }
+  .orphan-card.is-rye p { max-width: 9.875rem; }
+
+  .orphan-frame[data-w="768"] .orphan-card.is-eat h3,
+  .orphan-frame[data-w="768"] .orphan-card.is-kill h3 { max-width: 16rem; }
+  .orphan-frame[data-w="768"] .orphan-card.is-june h3 { max-width: 10rem; }
+  .orphan-frame[data-w="768"] .orphan-card.is-rye p { max-width: 14rem; }
+
+  .orphan-frame[data-w="1280"] .orphan-card.is-eat h3,
+  .orphan-frame[data-w="1280"] .orphan-card.is-kill h3 { max-width: 20rem; }
+  .orphan-frame[data-w="1280"] .orphan-card.is-june h3 { max-width: 12rem; }
+  .orphan-frame[data-w="1280"] .orphan-card.is-rye p { max-width: 18rem; }
+
+  .cjk-line {
+    max-width: 9.5rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .ok-short {
+    max-width: 10rem;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body data-page="typography-readability">
@@ -653,7 +774,7 @@
   <header class="hero">
     <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Typography</p>
     <h1>Readability</h1>
-    <p class="lede">Five rules for body text. The plate counts characters, not pixels.</p>
+    <p class="lede">Six rules for body text. The plate counts characters, not pixels.</p>
   </header>
 
   <div class="pills">
@@ -669,6 +790,7 @@
       <button type="button" role="radio" data-value="air" aria-checked="false" aria-controls="air">Air</button>
       <button type="button" role="radio" data-value="align" aria-checked="false" aria-controls="align">Align</button>
       <button type="button" role="radio" data-value="mobile" aria-checked="false" aria-controls="mobile">Mobile</button>
+      <button type="button" role="radio" data-value="orphan" aria-checked="false" aria-controls="orphan">Orphan</button>
     </div>
   </div>
 
@@ -837,6 +959,67 @@
         </article>
       </div>
     </section>
+
+    <section class="plate" id="orphan" data-rule="orphan" aria-labelledby="orphan-title">
+      <p class="rule-kicker">06</p>
+      <h2 id="orphan-title">No orphan</h2>
+      <p class="lesson">Never leave one word alone on the last line. That last lone word is an orphan. Headlines and short text of one to three lines use <code>text-wrap: balance</code>. Paragraphs and body of four or more lines use <code>text-wrap: pretty</code>. Print uses the words differently: a print widow is the last line carried to the next page, and a print orphan is the first line left at the bottom. This rule is the web meaning: one word alone on the last line.</p>
+      <div class="width-row" role="group" aria-label="Specimen width">
+        <button type="button" data-orphan-w="375" aria-pressed="true">375px</button>
+        <button type="button" data-orphan-w="768" aria-pressed="false">768px</button>
+        <button type="button" data-orphan-w="1280" aria-pressed="false">1280px</button>
+      </div>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Wrong</p>
+          <p class="fact gap">1 word</p>
+          <p class="gloss gap">alone on the last line</p>
+          <div class="orphan-frame gap" data-orphan-frame data-w="375">
+            <div class="orphan-list">
+              <div class="orphan-card is-eat"><h3>What I eat on a busy day</h3></div>
+              <div class="orphan-card is-june"><h3>Goals for June</h3></div>
+              <div class="orphan-card is-kill"><h3>Plants are hard to Kill</h3></div>
+              <div class="orphan-card is-rye"><p>Our rye loaves return after the oven repair</p></div>
+            </div>
+          </div>
+          <p class="audit gap" id="orphan-fail-audit">Last line holds one word. This rule fails.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Fixed</p>
+          <p class="fact gap">balance · pretty</p>
+          <p class="gloss gap">The last line keeps company.</p>
+          <div class="orphan-frame gap" data-orphan-frame data-w="375">
+            <div class="orphan-list">
+              <div class="orphan-card is-eat"><h3>What I eat on a busy day</h3></div>
+              <div class="orphan-card is-june"><h3>Goals for June</h3></div>
+              <div class="orphan-card is-kill"><h3>Plants are hard to Kill</h3></div>
+              <div class="orphan-card is-rye"><p>Our rye loaves return after the oven repair</p></div>
+            </div>
+          </div>
+          <p class="audit gap" id="orphan-pass-audit">Headlines balance. The paragraph uses pretty. Last line is not one word.</p>
+        </article>
+      </div>
+      <ul class="orphan-notes">
+        <li>Do not use <code>balance</code> on long paragraphs. It is slow, can create weird spacing, and is meant for fewer than 6 lines. Use <code>pretty</code> there.</li>
+        <li>Do not use <code>pretty</code> on code, tables, or 1-line labels and buttons. Use <code>nowrap</code> or leave wrapping as <code>auto</code>.</li>
+        <li>Do not force a fix if the last line is two short words. “to go.” and “for you.” are fine. The rule is one word alone, not “the last line is short”.</li>
+        <li>CJK, Chinese, and Japanese wrap differently. There are no spaces, so <code>text-wrap: pretty</code> may not help. Fix by adjusting width, font-size, or punctuation position, and do not leave 。、！ alone.</li>
+        <li>Check at 375px, 768px, and 1280px. An orphan can appear at one width and not another.</li>
+        <li><code>balance</code> and <code>pretty</code> work in modern Chrome, Edge, Safari, and Firefox (2024+). Older browsers: edit the copy. Do not add a JavaScript wrap hack.</li>
+        <li>The gallery already shows this habit as <a href="index.html#ios-habits">iOS habits, item 9, Balanced line breaks</a>.</li>
+      </ul>
+      <div class="zones">
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Two short words</p>
+          <p class="ok-short gap">The last line can stay short when it holds two words, such as to go.</p>
+        </article>
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">CJK punctuation</p>
+          <p class="cjk-line gap" lang="zh-Hant">今晚的麵包剛出爐。</p>
+          <p class="audit gap">Do not leave 。 alone. Change width, size, or where the stop sits.</p>
+        </article>
+      </div>
+    </section>
   </div>
 
   <section class="source" id="css" aria-labelledby="css-title">
@@ -861,8 +1044,16 @@ p.long {
     padding-right: 16px;
   }
 }
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p, li, figcaption, blockquote {
+  text-wrap: pretty;
+}
 </code></pre>
-    <p class="lesson"><code>p.long</code> is the longer line. At about 75 characters, the line-height is 1.6.</p>
+    <p class="lesson"><code>p.long</code> is the longer line. At about 75 characters, the line-height is 1.6. Headlines use <code>text-wrap: balance</code>. Body copy uses <code>text-wrap: pretty</code>.</p>
     <p class="sr" id="copy-status" role="status" aria-live="polite"></p>
   </section>
 </main>
@@ -1254,6 +1445,7 @@ p.long {
         reveal(btn);
         if (attr === "data-view" || attr === "data-rule") pulse();
         layoutAll();
+        reportOrphans();
         if (attr === "data-rule" && btn.getAttribute("data-value") !== "all") {
           var plate = document.getElementById(btn.getAttribute("data-value"));
           if (plate) plate.scrollIntoView({ block: "start" });
@@ -1293,7 +1485,7 @@ p.long {
   }
 
   function highlight(src) {
-    var re = /(@media|\b(?:max-width|line-height|text-align|padding-left|padding-right)\b|\d*\.?\d+|ch\b|px\b)/g;
+    var re = /(@media|\b(?:max-width|line-height|text-align|padding-left|padding-right|text-wrap)\b|\d*\.?\d+|ch\b|px\b)/g;
     var out = "";
     var i = 0;
     var match;
@@ -1375,25 +1567,86 @@ p.long {
 
   document.querySelectorAll(".pills [role='radiogroup']").forEach(bind);
   setupCopy();
+  document.querySelectorAll("[data-orphan-w]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var w = btn.getAttribute("data-orphan-w");
+      document.querySelectorAll("[data-orphan-w]").forEach(function (other) {
+        other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+      });
+      document.querySelectorAll("[data-orphan-frame]").forEach(function (frame) {
+        frame.setAttribute("data-w", w);
+      });
+      reportOrphans();
+    });
+  });
+  function lastLineWords(el) {
+    var node = el && el.firstChild;
+    if (!node || node.nodeType !== 3) return [];
+    var text = node.nodeValue;
+    var range = document.createRange();
+    var lines = [];
+    var current = "";
+    var prev = null;
+    for (var i = 0; i < text.length; i++) {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      var rects = range.getClientRects();
+      if (!rects.length) continue;
+      var top = rects[0].top;
+      if (prev === null) prev = top;
+      if (top > prev + 1) {
+        lines.push(current);
+        current = "";
+        prev = top;
+      }
+      current += text.charAt(i);
+    }
+    if (current) lines.push(current);
+    var last = (lines[lines.length - 1] || "").replace(/^\s+|\s+$/g, "");
+    return last ? last.split(/\s+/) : [];
+  }
+  function reportOrphans() {
+    var failAudit = document.getElementById("orphan-fail-audit");
+    var passAudit = document.getElementById("orphan-pass-audit");
+    if (!failAudit || !passAudit) return;
+    var wrong = Array.prototype.slice.call(document.querySelectorAll(".zone-wrong .orphan-card h3, .zone-wrong .orphan-card p"));
+    var fixed = Array.prototype.slice.call(document.querySelectorAll(".zone-fixed .orphan-card h3, .zone-fixed .orphan-card p"));
+    var failCount = wrong.filter(function (el) {
+      var words = lastLineWords(el);
+      return words.length === 1 && el.getClientRects().length;
+    }).length;
+    var passOrphans = fixed.filter(function (el) {
+      var words = lastLineWords(el);
+      return words.length === 1 && el.getClientRects().length;
+    }).length;
+    failAudit.textContent = failCount
+      ? failCount + " specimen" + (failCount === 1 ? " ends" : "s end") + " on one word. This rule fails at this width."
+      : "No specimen ends on one word at this width. An orphan can appear at another width.";
+    passAudit.textContent = passOrphans
+      ? "A fixed specimen still ends on one word at this width."
+      : "Headlines balance. The paragraph uses pretty. Last line is not one word.";
+  }
   layoutAll();
+  reportOrphans();
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       mobileSize = null;
       layoutAll();
+      reportOrphans();
       root.dataset.fontReady = "1";
     });
   } else {
     root.dataset.fontReady = "1";
   }
 
-  window.addEventListener("resize", function () { layoutAll(); });
+  window.addEventListener("resize", function () { layoutAll(); reportOrphans(); });
   window.addEventListener("load", function () {
     mobileSize = null;
     layoutAll();
   });
 })();
 </script>
-<script src="shared/site-header.js?v=79" defer></script>
+<script src="shared/site-header.js?v=80" defer></script>
 </body>
 </html>

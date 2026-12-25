@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 microinteractions · ui-kit</title>
+<meta name="description" content="Thirteen operable microinteraction comparisons after @shiv.remastered. Same layout, motion changes. Locked ui-kit style differences are noted on the page.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --card: #efe6d8;
+    --paper: #f6f1e8;
+    --dark: #1c1916;
+    --dark-ink: #f3f0e8;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  main {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1024px) { h1 { font-size: 3rem; } }
+
+  .lede, .note, .what {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+
+  .notes {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--card);
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .notes h2 { font-size: 1.25rem; }
+  .notes ul { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
+  .notes a { color: var(--primary); }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    color: var(--ink);
+    text-decoration: none;
+    font: 600 0.75rem/1.3 var(--sans);
+  }
+
+  .study { margin-top: 2.5rem; min-width: 0; }
+
+  .study h2 {
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+  }
+
+  .index {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    color: var(--muted);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .pair {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 800px) {
+    .pair { grid-template-columns: 1fr 1fr; }
+  }
+
+  .pane {
+    min-width: 0;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .pane h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stage {
+    margin-top: 0.75rem;
+    min-width: 0;
+    min-height: 6rem;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: var(--primary-ink);
+    font: 700 0.875rem/1.2 var(--sans);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  html[data-motion="on"] .press-on:active {
+    transform: scale(0.98);
+  }
+
+  html[data-motion="on"] .press-on {
+    transition: transform 180ms var(--spring);
+  }
+
+  .tabs {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--card);
+    border-radius: 2rem;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .tabs button {
+    position: relative;
+    z-index: 1;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: transparent;
+    border-radius: 2rem;
+    font: 600 0.875rem/1.2 var(--sans);
+  }
+
+  .tabs .pill {
+    position: absolute;
+    top: 0.25rem;
+    left: 0;
+    height: calc(100% - 0.5rem);
+    background: var(--primary);
+    border-radius: 2rem;
+    pointer-events: none;
+  }
+
+  .tabs button[aria-selected="true"] { color: var(--primary-ink); }
+
+  html[data-motion="on"] .tabs.is-glide .pill {
+    transition: transform 300ms var(--ease), width 300ms var(--ease);
+  }
+
+  .count {
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03rem;
+  }
+
+  .card {
+    width: 100%;
+    background: var(--card);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.75rem;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font: 700 1rem/1.3 var(--sans);
+  }
+
+  .card-body {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+
+  .card.is-open .card-body { grid-template-rows: 1fr; }
+
+  html[data-motion="on"] .card.is-motion .card-body {
+    transition: grid-template-rows 350ms var(--ease);
+  }
+
+  .card-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .card-copy {
+    padding: 0 0.75rem 0.75rem;
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  .card.is-open .card-copy {
+    opacity: 1;
+    transform: none;
+  }
+
+  html[data-motion="on"] .card.is-motion .card-copy {
+    transition: opacity 350ms var(--ease), transform 350ms var(--ease);
+  }
+
+  .magnet-wrap {
+    min-height: 6rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .spot-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: 8rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--dark);
+    color: var(--dark-ink);
+  }
+
+  .spot-card.is-whole:hover,
+  .spot-card.is-whole:focus-within { background: #2a2622; }
+
+  .spot-card.is-spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(8rem circle at var(--sx, 50%) var(--sy, 50%), rgba(243, 240, 232, 0.12), transparent 55%);
+  }
+
+  .spot-card.is-spot.is-lit::before,
+  .spot-card.is-spot:focus-within::before { opacity: 1; }
+
+  .burger {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    display: grid;
+    place-items: center;
+    gap: 0.25rem;
+    padding: 0.6rem;
+  }
+
+  .burger span {
+    display: block;
+    width: 1.25rem;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 1px;
+  }
+
+  html[data-motion="on"] .burger.is-morph span {
+    transition: transform 300ms var(--ease), opacity 300ms var(--ease);
+  }
+
+  .burger.is-open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .burger.is-open span:nth-child(2) { opacity: 0; }
+  .burger.is-open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .burger-fade { position: relative; }
+  .burger-fade .x {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    font-weight: 700;
+  }
+  .burger-fade.is-open .bars { opacity: 0; }
+  .burger-fade.is-open .x { opacity: 1; }
+  html[data-motion="on"] .burger-fade .bars,
+  html[data-motion="on"] .burger-fade .x { transition: opacity 300ms var(--ease); }
+
+  .expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: var(--primary-ink);
+    overflow: hidden;
+  }
+
+  .expand .lab {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-left: 0;
+  }
+
+  .expand.is-motion:hover .lab,
+  .expand.is-motion:focus-visible .lab {
+    max-width: 8rem;
+    opacity: 1;
+    padding-left: 0.5rem;
+  }
+
+  html[data-motion="on"] .expand.is-motion .lab {
+    transition: max-width 300ms var(--ease), opacity 300ms var(--ease), padding-left 300ms var(--ease);
+  }
+
+  .slide-view {
+    width: 100%;
+    min-height: 5rem;
+    padding: 0.75rem;
+    background: var(--card);
+    border-radius: 8px;
+  }
+
+  html[data-motion="on"] .slide-view.is-in-fwd {
+    animation: in-fwd 250ms var(--ease);
+  }
+  html[data-motion="on"] .slide-view.is-in-back {
+    animation: in-back 250ms var(--ease);
+  }
+  @keyframes in-fwd {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes in-back {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .rows { display: grid; gap: 0.5rem; width: 100%; min-width: 0; }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+    border-radius: 8px;
+  }
+
+  .row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .row .btn { flex: 0 0 auto; }
+
+  .dnd { display: grid; gap: 0.5rem; width: 100%; min-width: 0; }
+  .dnd-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+    border-radius: 8px;
+    touch-action: none;
+  }
+  .dnd-item.is-drag {
+    transform: scale(1.03);
+    box-shadow: 0 8px 24px rgba(28, 25, 22, 0.18);
+    z-index: 2;
+    position: relative;
+  }
+  .handle {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+
+  .toggle {
+    width: 3.5rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--card);
+    position: relative;
+  }
+  .toggle .knob {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .toggle[aria-pressed="true"] .knob { transform: translateX(1.5rem); }
+  html[data-motion="on"] .toggle.is-smooth .knob {
+    transition: transform 220ms var(--ease);
+  }
+  html[data-motion="on"] .toggle.is-restart .knob {
+    animation: knob-on 220ms var(--ease);
+  }
+  html[data-motion="on"] .toggle.is-restart[aria-pressed="false"] .knob {
+    animation: knob-off 220ms var(--ease);
+  }
+  @keyframes knob-on { from { transform: translateX(0); } to { transform: translateX(1.5rem); } }
+  @keyframes knob-off { from { transform: translateX(1.5rem); } to { transform: translateX(0); } }
+
+  .toast {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--dark);
+    color: var(--dark-ink);
+    border-radius: 8px;
+  }
+
+  .toast[hidden] { display: none; }
+
+  .toast { width: 100%; }
+
+  .row-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .hint { color: var(--muted); font-size: 0.875rem; }
+
+  @media (max-width: 600px) {
+    .tabs { width: 100%; }
+    .tabs button { flex: 1 1 0; }
+  }
+</style>
+</head>
+<body data-page="microinteractions-13">
+<main>
+  <header>
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Motion playground</p>
+    <h1>13 microinteractions</h1>
+    <p class="lede">Same design, same layout, same features. Only motion changes. Study after @shiv.remastered, “13 Microinteractions for a better website — Part 1”.</p>
+  </header>
+
+  <section class="notes" id="locked" aria-labelledby="locked-title">
+    <h2 id="locked-title">Locked style differences</h2>
+    <ul>
+      <li>Locked Design rules say animate transform and opacity. Continuity accordion and Soft delete do collapse height. The source animates width on the tab indicator, max-width on the expanding button, and height on undo exit. This page prefers transform, opacity, or FLIP where the effect can be shown that way. Existing Continuity and Soft delete pages stay as they are.</li>
+      <li>Reduced motion does not use the source’s global 0.01ms override. This kit uses <code>prefers-reduced-motion</code> plus <code>?reduce=1</code> and <code>?motion=1</code>. Reduce wins.</li>
+      <li>Button press: the source uses scale 0.96. Taste buttons use 0.98. These demos use 0.98.</li>
+      <li>Scroll entry lock is y 16→0 / 750ms / stagger 60ms. That is entrance, not a microinteraction. The source’s 500ms cap is for microinteractions.</li>
+      <li>The source number-counter example is 600ms, which exceeds its own 500ms microinteraction cap. The count here stays readable and under 800ms, and prefers the microinteraction range.</li>
+      <li>Magnetic buttons and mouse spotlight are optional decoration, not the default style.</li>
+      <li>Source global rules: 150–300ms small feedback, 300–400ms layout or panel, never over 500ms for a microinteraction. Easing is never linear or default ease: <code>cubic-bezier(0.22, 1, 0.36, 1)</code> for most, <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> for a springy press. Hover must also work on <code>:focus-visible</code>. Interruptible motion retargets from the current state.</li>
+    </ul>
+    <p class="note">Related studies, left unchanged: <a href="premium-feel.html">Premium feel</a> sink and rolling numbers, <a href="microinteractions.html">Microinteractions</a> tab indicator and drag to reorder, <a href="feels-right.html">Feels right</a> tab bar, <a href="soft-delete.html">Soft delete</a> undo, <a href="taste.html">Taste</a> rolling figures.</p>
+  </section>
+
+  <nav class="jump" aria-label="Studies">
+    <a href="#press">Press</a>
+    <a href="#tabs">Tabs</a>
+    <a href="#count">Count</a>
+    <a href="#cards">Cards</a>
+    <a href="#magnet">Magnet</a>
+    <a href="#spot">Spot</a>
+    <a href="#morph">Morph</a>
+    <a href="#expand">Expand</a>
+    <a href="#slide">Slide</a>
+    <a href="#sort">Sort</a>
+    <a href="#dnd">Drag</a>
+    <a href="#interrupt">Interrupt</a>
+    <a href="#undo">Undo</a>
+  </nav>
+
+  <section class="study" id="press" aria-labelledby="press-title">
+    <p class="index">01</p>
+    <h2 id="press-title">Button press</h2>
+    <p class="what">Scale 1 → 0.98 → 1 on a spring, 180ms. Do not scale below 0.94. Source used 0.96.</p>
+    <p class="meta"><span>180ms</span><span>cubic-bezier(0.34, 1.56, 0.64, 1)</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage"><button type="button" class="btn">Save draft</button></div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage"><button type="button" class="btn press-on">Save draft</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="tabs" aria-labelledby="tabs-title">
+    <p class="index">02</p>
+    <h2 id="tabs-title">Tab indicator</h2>
+    <p class="what">Position and width animate together. The pill glides. It does not teleport. Source animates width. This demo moves the pill with transform and width, and notes the locked transform preference.</p>
+    <p class="meta"><span>300ms</span><span>cubic-bezier(0.22, 1, 0.36, 1)</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <div class="tabs" data-tabs="jump" role="tablist" aria-label="Without glide">
+            <span class="pill" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true">Day</button>
+            <button type="button" role="tab" aria-selected="false">Week</button>
+            <button type="button" role="tab" aria-selected="false">Month</button>
+          </div>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <div class="tabs is-glide" data-tabs="glide" role="tablist" aria-label="With glide">
+            <span class="pill" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true">Day</button>
+            <button type="button" role="tab" aria-selected="false">Week</button>
+            <button type="button" role="tab" aria-selected="false">Month</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="count" aria-labelledby="count-title">
+    <p class="index">03</p>
+    <h2 id="count-title">Number counter</h2>
+    <p class="what">Count to the new number. <code>tabular-nums</code> is required. Source example 600ms. This count uses 480ms.</p>
+    <p class="meta"><span>480ms</span><span>tabular-nums</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <p class="count" data-count="jump">128</p>
+          <button type="button" class="btn" data-count-btn="jump">Add 24</button>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <p class="count" data-count="roll">128</p>
+          <button type="button" class="btn" data-count-btn="roll">Add 24</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="cards" aria-labelledby="cards-title">
+    <p class="index">04</p>
+    <h2 id="cards-title">Expanding cards</h2>
+    <p class="what">Grow from where the card already is. Header stays pinned. Content fades and slides after. Source uses <code>grid-template-rows</code>. Height change is the point of the expand. Noted against the transform lock.</p>
+    <p class="meta"><span>350ms</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <article class="card" data-card="snap">
+            <button type="button" class="card-head" aria-expanded="false">Harbour pass <span>Open</span></button>
+            <div class="card-body"><div class="card-inner"><p class="card-copy">Show the QR at the gate. The pass stays valid until Sunday.</p></div></div>
+          </article>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <article class="card is-motion" data-card="motion">
+            <button type="button" class="card-head" aria-expanded="false">Harbour pass <span>Open</span></button>
+            <div class="card-body"><div class="card-inner"><p class="card-copy">Show the QR at the gate. The pass stays valid until Sunday.</p></div></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="magnet" aria-labelledby="magnet-title">
+    <p class="index">05</p>
+    <h2 id="magnet-title">Magnetic buttons</h2>
+    <p class="what">Optional decoration. Lean slightly toward the cursor. Max 8–10px. Desktop and hover only. Not on mobile.</p>
+    <p class="meta"><span>max 9px</span><span>hover only</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage magnet-wrap"><button type="button" class="btn">Book</button></div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage magnet-wrap" data-magnet><button type="button" class="btn">Book</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="spot" aria-labelledby="spot-title">
+    <p class="index">06</p>
+    <h2 id="spot-title">Mouse spotlight</h2>
+    <p class="what">Optional decoration. Light the spot under the mouse, not the whole card. Opacity 0.08–0.15. Dark cards. Keyboard focus lights a still centre.</p>
+    <p class="meta"><span>opacity 0.12</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage"><article class="spot-card is-whole" tabindex="0">Whole card lifts in tone.</article></div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage"><article class="spot-card is-spot" data-spot tabindex="0">Light follows the pointer.</article></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="morph" aria-labelledby="morph-title">
+    <p class="index">07</p>
+    <h2 id="morph-title">Icon morphing</h2>
+    <p class="what">One icon changes shape. Hamburger lines rotate to X over 300ms. Do not crossfade two SVGs.</p>
+    <p class="meta"><span>300ms</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <button type="button" class="burger burger-fade" data-burger="fade" aria-expanded="false" aria-label="Menu">
+            <span class="bars" aria-hidden="true">☰</span>
+            <span class="x" aria-hidden="true">✕</span>
+          </button>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <button type="button" class="burger is-morph" data-burger="morph" aria-expanded="false" aria-label="Menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="expand" aria-labelledby="expand-title">
+    <p class="index">08</p>
+    <h2 id="expand-title">Expanding buttons</h2>
+    <p class="what">Icon-only expands the label on hover and <code>:focus-visible</code>. Source animates max-width. Noted against the transform lock.</p>
+    <p class="meta"><span>300ms</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <button type="button" class="expand" aria-label="Share">↗<span class="lab">Share</span></button>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <button type="button" class="expand is-motion" aria-label="Share">↗<span class="lab">Share</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="slide" aria-labelledby="slide-title">
+    <p class="index">09</p>
+    <h2 id="slide-title">Slide direction</h2>
+    <p class="what">Forward slides in from the right (x +24 → 0). Back slides in from the left (x −24 → 0).</p>
+    <p class="meta"><span>250ms</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <div class="slide-view" data-slide="snap">Pier 4 · Night ferry</div>
+          <div class="row-tools">
+            <button type="button" class="btn btn-ghost" data-slide-dir="snap-back">Back</button>
+            <button type="button" class="btn" data-slide-dir="snap-fwd">Next</button>
+          </div>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <div class="slide-view" data-slide="motion">Pier 4 · Night ferry</div>
+          <div class="row-tools">
+            <button type="button" class="btn btn-ghost" data-slide-dir="motion-back">Back</button>
+            <button type="button" class="btn" data-slide-dir="motion-fwd">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="sort" aria-labelledby="sort-title">
+    <p class="index">10</p>
+    <h2 id="sort-title">Animated sorting</h2>
+    <p class="what">Rows glide to new positions with FLIP.</p>
+    <p class="meta"><span>FLIP</span><span>300ms</span></p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <div class="rows" data-sort="snap">
+            <div class="row" data-name="Jun"><span>Jun</span><span>18</span></div>
+            <div class="row" data-name="Ada"><span>Ada</span><span>42</span></div>
+            <div class="row" data-name="Mo"><span>Mo</span><span>27</span></div>
+          </div>
+          <button type="button" class="btn" data-sort-btn="snap">Sort by name</button>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <div class="rows" data-sort="flip">
+            <div class="row" data-name="Jun"><span>Jun</span><span>18</span></div>
+            <div class="row" data-name="Ada"><span>Ada</span><span>42</span></div>
+            <div class="row" data-name="Mo"><span>Mo</span><span>27</span></div>
+          </div>
+          <button type="button" class="btn" data-sort-btn="flip">Sort by name</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="dnd" aria-labelledby="dnd-title">
+    <p class="index">11</p>
+    <h2 id="dnd-title">Drag and drop</h2>
+    <p class="what">Other items move while dragging. Dragged item scale 1.03, shadow, placeholder gap. Drop springs. Keyboard: focus a handle, Space to grab, arrows to move, Space to drop, Escape to cancel.</p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <div class="dnd" data-dnd="snap">
+            <div class="dnd-item"><button type="button" class="handle" aria-label="Reorder Gate A">↕</button><span>Gate A</span></div>
+            <div class="dnd-item"><button type="button" class="handle" aria-label="Reorder Gate B">↕</button><span>Gate B</span></div>
+            <div class="dnd-item"><button type="button" class="handle" aria-label="Reorder Gate C">↕</button><span>Gate C</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <div class="dnd" data-dnd="live">
+            <div class="dnd-item"><button type="button" class="handle" aria-label="Reorder Pier 1">↕</button><span>Pier 1</span></div>
+            <div class="dnd-item"><button type="button" class="handle" aria-label="Reorder Pier 2">↕</button><span>Pier 2</span></div>
+            <div class="dnd-item"><button type="button" class="handle" aria-label="Reorder Pier 3">↕</button><span>Pier 3</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="sr" id="dnd-live" aria-live="polite"></p>
+  </section>
+
+  <section class="study" id="interrupt" aria-labelledby="interrupt-title">
+    <p class="index">12</p>
+    <h2 id="interrupt-title">Interruptible animations</h2>
+    <p class="what">If the user changes mind halfway, retarget from the current state. Test: toggle 5 times in 1 second.</p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <button type="button" class="toggle is-restart" data-toggle="restart" aria-pressed="false" aria-label="Restart toggle"><span class="knob"></span></button>
+          <button type="button" class="btn btn-ghost" data-burst="restart">Toggle 5 times</button>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <button type="button" class="toggle is-smooth" data-toggle="smooth" aria-pressed="false" aria-label="Interruptible toggle"><span class="knob"></span></button>
+          <button type="button" class="btn btn-ghost" data-burst="smooth">Toggle 5 times</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="study" id="undo" aria-labelledby="undo-title">
+    <p class="index">13</p>
+    <h2 id="undo-title">Animated undo</h2>
+    <p class="what">Show it leave, and show it come back to the same spot. Undo stays 4.5s. Source animates height on exit. This demo fades and translates, then FLIPs the remaining rows. Soft delete keeps its own height collapse.</p>
+    <div class="pair">
+      <div class="pane">
+        <h3>Without</h3>
+        <div class="stage">
+          <div class="rows" data-undo="snap">
+            <div class="row" data-id="a"><span>Buy oat milk</span><button type="button" class="btn btn-ghost" data-del>Delete</button></div>
+            <div class="row" data-id="b"><span>Charge the Octopus</span><button type="button" class="btn btn-ghost" data-del>Delete</button></div>
+            <div class="row" data-id="c"><span>Print the pass</span><button type="button" class="btn btn-ghost" data-del>Delete</button></div>
+          </div>
+          <div class="toast" data-toast="snap" hidden><span>Deleted</span><button type="button" class="btn" data-undo-btn>Undo</button></div>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>With</h3>
+        <div class="stage">
+          <div class="rows" data-undo="motion">
+            <div class="row" data-id="a"><span>Buy oat milk</span><button type="button" class="btn btn-ghost" data-del>Delete</button></div>
+            <div class="row" data-id="b"><span>Charge the Octopus</span><button type="button" class="btn btn-ghost" data-del>Delete</button></div>
+            <div class="row" data-id="c"><span>Print the pass</span><button type="button" class="btn btn-ghost" data-del>Delete</button></div>
+          </div>
+          <div class="toast" data-toast="motion" hidden><span>Deleted</span><button type="button" class="btn" data-undo-btn>Undo</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function motionOn() { return root.getAttribute("data-motion") === "on"; }
+  function fineHover() {
+    try { return window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) { return false; }
+  }
+
+  document.querySelectorAll("[data-tabs]").forEach(function (list) {
+    var pill = list.querySelector(".pill");
+    var tabs = Array.prototype.slice.call(list.querySelectorAll("[role='tab']"));
+    function place(tab) {
+      pill.style.width = tab.offsetWidth + "px";
+      pill.style.transform = "translateX(" + tab.offsetLeft + "px)";
+    }
+    function select(tab) {
+      tabs.forEach(function (t) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+      place(tab);
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { select(tab); });
+      tab.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+        if (event.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (!next) return;
+        event.preventDefault();
+        next.focus();
+        select(next);
+      });
+    });
+    place(tabs[0]);
+    window.addEventListener("resize", function () {
+      place(tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0]);
+    });
+  });
+
+  var counts = { jump: 128, roll: 128 };
+  var rollTimer = 0;
+  document.querySelectorAll("[data-count-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-count-btn");
+      var el = document.querySelector("[data-count='" + kind + "']");
+      var from = counts[kind];
+      var to = from + 24;
+      counts[kind] = to;
+      if (kind === "jump" || !motionOn()) {
+        el.textContent = String(to);
+        return;
+      }
+      var start = performance.now();
+      window.cancelAnimationFrame(rollTimer);
+      function tick(now) {
+        var t = Math.min(1, (now - start) / 480);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(from + (to - from) * eased));
+        if (t < 1) rollTimer = window.requestAnimationFrame(tick);
+      }
+      rollTimer = window.requestAnimationFrame(tick);
+    });
+  });
+
+  document.querySelectorAll("[data-card]").forEach(function (card) {
+    var btn = card.querySelector(".card-head");
+    btn.addEventListener("click", function () {
+      var open = !card.classList.contains("is-open");
+      card.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.querySelector("span").textContent = open ? "Close" : "Open";
+    });
+  });
+
+  var magnet = document.querySelector("[data-magnet]");
+  if (magnet) {
+    var magBtn = magnet.querySelector(".btn");
+    magnet.addEventListener("pointermove", function (event) {
+      if (!motionOn() || !fineHover()) return;
+      var box = magBtn.getBoundingClientRect();
+      var dx = event.clientX - (box.left + box.width / 2);
+      var dy = event.clientY - (box.top + box.height / 2);
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var pull = Math.min(9, dist / 8);
+      magBtn.style.transform = "translate(" + (dx / dist) * pull + "px, " + (dy / dist) * pull + "px)";
+    });
+    magnet.addEventListener("pointerleave", function () {
+      magBtn.style.transform = "";
+    });
+  }
+
+  var spot = document.querySelector("[data-spot]");
+  if (spot) {
+    spot.addEventListener("pointermove", function (event) {
+      var box = spot.getBoundingClientRect();
+      spot.style.setProperty("--sx", (event.clientX - box.left) + "px");
+      spot.style.setProperty("--sy", (event.clientY - box.top) + "px");
+      spot.classList.add("is-lit");
+    });
+    spot.addEventListener("pointerleave", function () { spot.classList.remove("is-lit"); });
+  }
+
+  document.querySelectorAll("[data-burger]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.classList.toggle("is-open", open);
+    });
+  });
+
+  var slides = {
+    snap: ["Pier 4 · Night ferry", "Pier 4 · Last call", "Island · 06:15 return"],
+    motion: ["Pier 4 · Night ferry", "Pier 4 · Last call", "Island · 06:15 return"]
+  };
+  var slideAt = { snap: 0, motion: 0 };
+  document.querySelectorAll("[data-slide-dir]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-slide-dir");
+      var kind = key.indexOf("snap") === 0 ? "snap" : "motion";
+      var dir = key.indexOf("back") !== -1 ? -1 : 1;
+      slideAt[kind] = (slideAt[kind] + dir + slides[kind].length) % slides[kind].length;
+      var view = document.querySelector("[data-slide='" + kind + "']");
+      view.textContent = slides[kind][slideAt[kind]];
+      view.classList.remove("is-in-fwd", "is-in-back");
+      if (kind === "motion" && motionOn()) {
+        void view.offsetWidth;
+        view.classList.add(dir > 0 ? "is-in-fwd" : "is-in-back");
+      }
+    });
+  });
+
+  function flip(container, mutate) {
+    var rows = Array.prototype.slice.call(container.children);
+    var first = rows.map(function (row) { return row.getBoundingClientRect(); });
+    mutate();
+    rows = Array.prototype.slice.call(container.children);
+    if (!motionOn()) return;
+    rows.forEach(function (row) {
+      var i = Array.prototype.indexOf.call(container.children, row);
+      var prev = first[rows.indexOf(row)] || first[i];
+    });
+    var before = {};
+    first.forEach(function (rect, idx) { before[idx] = rect; });
+    var named = {};
+    Array.prototype.forEach.call(container.children, function (row, idx) {
+      named[row.getAttribute("data-name") || row.getAttribute("data-id") || idx] = row;
+    });
+  }
+
+  function flipNamed(container, mutate) {
+    var map = {};
+    Array.prototype.forEach.call(container.children, function (row) {
+      map[row.getAttribute("data-name") || row.textContent] = row.getBoundingClientRect();
+    });
+    mutate();
+    if (!motionOn()) return;
+    Array.prototype.forEach.call(container.children, function (row) {
+      var key = row.getAttribute("data-name") || row.textContent;
+      var prev = map[key];
+      if (!prev) return;
+      var next = row.getBoundingClientRect();
+      var dy = prev.top - next.top;
+      if (!dy) return;
+      row.style.transition = "none";
+      row.style.transform = "translateY(" + dy + "px)";
+      row.getBoundingClientRect();
+      row.style.transition = "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)";
+      row.style.transform = "";
+    });
+  }
+
+  document.querySelectorAll("[data-sort-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-sort-btn");
+      var box = document.querySelector("[data-sort='" + kind + "']");
+      var rows = Array.prototype.slice.call(box.children);
+      var sorted = rows.slice().sort(function (a, b) {
+        return a.getAttribute("data-name").localeCompare(b.getAttribute("data-name"));
+      });
+      var apply = function () { sorted.forEach(function (row) { box.appendChild(row); }); };
+      if (kind === "flip") flipNamed(box, apply);
+      else apply();
+      btn.textContent = btn.textContent === "Sort by name" ? "Reset order" : "Sort by name";
+      if (btn.textContent === "Sort by name") {
+        var reset = function () {
+          ["Jun", "Ada", "Mo"].forEach(function (name) {
+            box.appendChild(box.querySelector("[data-name='" + name + "']"));
+          });
+        };
+        if (kind === "flip") flipNamed(box, reset);
+        else reset();
+      }
+    });
+  });
+
+  function setupDnd(list, live) {
+    var items = function () { return Array.prototype.slice.call(list.children); };
+    var drag = null;
+    var grabIndex = -1;
+    var announce = document.getElementById("dnd-live");
+
+    function moveItem(item, to) {
+      var all = items();
+      to = Math.max(0, Math.min(all.length - 1, to));
+      var from = all.indexOf(item);
+      if (from === to) return;
+      var ref = all[to];
+      if (from < to) list.insertBefore(item, ref.nextSibling);
+      else list.insertBefore(item, ref);
+      if (live && motionOn()) {
+        items().forEach(function (row) {
+          if (row === item) return;
+        });
+      }
+    }
+
+    list.addEventListener("pointerdown", function (event) {
+      var handle = event.target.closest(".handle");
+      if (!handle) return;
+      var item = handle.closest(".dnd-item");
+      drag = { item: item, id: event.pointerId, startY: event.clientY, from: items().indexOf(item) };
+      handle.setPointerCapture(event.pointerId);
+      if (live) item.classList.add("is-drag");
+    });
+
+    list.addEventListener("pointermove", function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var all = items();
+      var y = event.clientY;
+      var target = drag.from;
+      all.forEach(function (row, i) {
+        var box = row.getBoundingClientRect();
+        if (y > box.top + box.height / 2) target = i;
+      });
+      if (live) {
+        var current = items().indexOf(drag.item);
+        if (target !== current) moveItem(drag.item, target);
+        drag.item.style.transform = "translateY(" + (event.clientY - drag.startY) + "px) scale(1.03)";
+      }
+    });
+
+    function endDrag(event) {
+      if (!drag || (event && event.pointerId !== drag.id)) return;
+      var item = drag.item;
+      var to = items().indexOf(item);
+      if (!live) {
+        var all = items();
+        var y = event ? event.clientY : 0;
+        var target = drag.from;
+        all.forEach(function (row, i) {
+          var box = row.getBoundingClientRect();
+          if (y > box.top + box.height / 2) target = i;
+        });
+        moveItem(item, target);
+        to = items().indexOf(item);
+      }
+      item.classList.remove("is-drag");
+      item.style.transform = "";
+      if (live && motionOn()) {
+        item.style.transition = "transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1)";
+        window.setTimeout(function () { item.style.transition = ""; }, 300);
+      }
+      announce.textContent = item.textContent.trim() + " moved to position " + (to + 1);
+      drag = null;
+    }
+
+    list.addEventListener("pointerup", endDrag);
+    list.addEventListener("pointercancel", endDrag);
+
+    list.addEventListener("keydown", function (event) {
+      var handle = event.target.closest(".handle");
+      if (!handle) return;
+      var item = handle.closest(".dnd-item");
+      if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        if (grabIndex === -1) {
+          grabIndex = items().indexOf(item);
+          item.classList.add("is-drag");
+          announce.textContent = "Grabbed " + item.textContent.trim();
+        } else {
+          grabIndex = -1;
+          item.classList.remove("is-drag");
+          announce.textContent = "Dropped " + item.textContent.trim();
+        }
+      } else if (grabIndex !== -1 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        var next = items().indexOf(item) + (event.key === "ArrowDown" ? 1 : -1);
+        if (live) flipNamed(list, function () { moveItem(item, next); });
+        else moveItem(item, next);
+        handle.focus();
+        announce.textContent = item.textContent.trim() + " moved to position " + (items().indexOf(item) + 1);
+      } else if (event.key === "Escape" && grabIndex !== -1) {
+        moveItem(item, grabIndex);
+        grabIndex = -1;
+        item.classList.remove("is-drag");
+        announce.textContent = "Cancelled";
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-dnd]").forEach(function (list) {
+    setupDnd(list, list.getAttribute("data-dnd") === "live");
+  });
+
+  document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  });
+
+  document.querySelectorAll("[data-burst]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-burst");
+      var toggle = document.querySelector("[data-toggle='" + kind + "']");
+      var n = 0;
+      var id = window.setInterval(function () {
+        toggle.click();
+        n += 1;
+        if (n >= 5) window.clearInterval(id);
+      }, 180);
+    });
+  });
+
+  function setupUndo(kind) {
+    var list = document.querySelector("[data-undo='" + kind + "']");
+    var toast = document.querySelector("[data-toast='" + kind + "']");
+    var held = null;
+    var timer = 0;
+    list.addEventListener("click", function (event) {
+      var del = event.target.closest("[data-del]");
+      if (!del) return;
+      var row = del.closest(".row");
+      held = { row: row, next: row.nextSibling, parent: list };
+      function remove() {
+        if (kind === "motion") {
+          flipNamed(list, function () { row.remove(); });
+        } else {
+          row.remove();
+        }
+        toast.hidden = false;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { toast.hidden = true; held = null; }, 4500);
+      }
+      if (kind === "motion" && motionOn()) {
+        row.style.transition = "opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1)";
+        row.style.opacity = "0";
+        row.style.transform = "translateX(-8px)";
+        window.setTimeout(remove, 200);
+      } else {
+        remove();
+      }
+    });
+    toast.querySelector("[data-undo-btn]").addEventListener("click", function () {
+      if (!held) return;
+      window.clearTimeout(timer);
+      held.row.style.opacity = "";
+      held.row.style.transform = "";
+      if (held.next) held.parent.insertBefore(held.row, held.next);
+      else held.parent.appendChild(held.row);
+      toast.hidden = true;
+      held = null;
+    });
+  }
+  setupUndo("snap");
+  setupUndo("motion");
+})();
+</script>
+<script src="shared/site-header.js?v=80" defer></script>
+</body>
+</html>

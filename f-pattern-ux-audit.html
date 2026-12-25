@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F-pattern · ui-kit</title>
+<meta name="description" content="F-pattern scan audit for desktop, left-to-right, text-heavy pages. Five FAIL and PASS rules, a review output format, and the limit that this is not a law for every page.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+
+  function pick(re, allow, store) {
+    var asked = (q.match(re) || [])[1];
+    if (asked && allow.indexOf(asked) !== -1) return asked;
+    try {
+      var saved = localStorage.getItem(store);
+      if (saved && allow.indexOf(saved) !== -1) return saved;
+    } catch (e2) {}
+    return allow[0];
+  }
+
+  document.documentElement.setAttribute("data-view", pick(
+    /(?:^|[?&])view=(fail|pass|split)(?:&|$)/,
+    ["split", "fail", "pass"],
+    "f-pattern-ux-audit-view"
+  ));
+  document.documentElement.setAttribute("data-rule", pick(
+    /(?:^|[?&])rule=(all|scan|answer|words|half|break)(?:&|$)/,
+    ["all", "scan", "answer", "words", "half", "break"],
+    "f-pattern-ux-audit-rule"
+  ));
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /* Page chrome is off-white. #fff is not a page background.
+     --brand is the mark only. --primary is the selected chip, the focus ring, and Copied. */
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --fail: #8c2f2a;
+    --pass: #1e3a32;
+    --wrong: #f6e7df;
+    --fixed: #e4efe8;
+    --paper: #f6f1e8;
+    --card: #efe6d8;
+    --code: #241f1c;
+    --shell-pad: 1rem;
+    --zone-pad: 1rem;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "DejaVu Sans Mono", "Cascadia Mono", ui-monospace, "Segoe UI Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  h1, h2, h3, p, ul, ol, table { margin: 0; }
+  ul, ol { padding: 0; }
+  code { font-family: var(--mono); font-size: 0.875em; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 1.5rem var(--shell-pad) 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede, .lesson, .limit, .note {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .limit {
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: inset 0 2px 0 var(--brand);
+  }
+
+  .limit strong { font-weight: 700; }
+
+  .evidence {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 65ch;
+  }
+
+  .evidence p { text-wrap: pretty; }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-block: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills [role="radiogroup"] {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+
+  .pills [role="radiogroup"] + [role="radiogroup"] {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .pills button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.75rem/1.3 var(--sans);
+    scroll-margin-inline: 0.5rem;
+  }
+
+  html[data-motion="on"] .pills button {
+    transition: background 150ms linear, color 150ms linear, border-color 150ms linear;
+  }
+
+  .pills button:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .pills button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .pills button[aria-checked="true"]:hover { background: var(--primary); }
+
+  .stage { margin-top: 1.5rem; min-width: 0; }
+
+  html[data-motion="on"] .stage.is-swap {
+    animation: plate-in 180ms var(--ease);
+  }
+
+  @keyframes plate-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  html[data-view="fail"] .zone-fixed,
+  html[data-view="pass"] .zone-wrong { display: none; }
+
+  html[data-rule="scan"] .plate:not([data-rule="scan"]),
+  html[data-rule="answer"] .plate:not([data-rule="answer"]),
+  html[data-rule="words"] .plate:not([data-rule="words"]),
+  html[data-rule="half"] .plate:not([data-rule="half"]),
+  html[data-rule="break"] .plate:not([data-rule="break"]) { display: none; }
+
+  .plate { margin-top: 2.5rem; min-width: 0; }
+  .plate:first-child { margin-top: 0; }
+
+  .rule-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    color: var(--muted);
+  }
+
+  .plate h2 {
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  .lesson { margin-top: 0.5rem; }
+  .lesson code {
+    background: rgba(28, 25, 22, 0.06);
+    padding: 0 0.2em;
+    border-radius: 2px;
+  }
+
+  .zones {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1100px) {
+    html[data-view="split"] .zones {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .zone {
+    min-width: 0;
+    padding: var(--zone-pad);
+    border-radius: 8px;
+  }
+
+  .zone-wrong {
+    background: var(--wrong);
+    box-shadow: inset 0 2px 0 var(--fail);
+  }
+
+  .zone-fixed {
+    background: var(--fixed);
+    box-shadow: inset 0 2px 0 var(--pass);
+  }
+
+  .zone-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+  }
+
+  .zone-wrong .zone-kicker,
+  .zone-wrong .audit { color: var(--fail); }
+
+  .zone-fixed .zone-kicker,
+  .zone-fixed .audit { color: var(--pass); }
+
+  .gap { padding-top: 0.5em; }
+
+  .audit {
+    max-width: 36rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .mock {
+    margin-top: 0.75rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.75rem;
+    min-width: 0;
+  }
+
+  .mock-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mock h3 {
+    margin-top: 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .mock p, .mock li { margin-top: 0.5rem; text-wrap: pretty; }
+
+  .mock-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .mock-side, .mock-main {
+    min-width: 0;
+    padding: 0.75rem;
+    border-radius: 6px;
+    background: var(--card);
+  }
+
+  .bury {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  .answer {
+    margin-top: 0.5rem;
+    font-weight: 700;
+  }
+
+  .heads { list-style: none; margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+  .heads li {
+    padding: 0.5rem 0.75rem;
+    background: var(--card);
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .store {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .store-col {
+    min-width: 0;
+    padding: 0.75rem;
+    background: var(--card);
+    border-radius: 6px;
+  }
+
+  .store-col strong { display: block; font-size: 1.125rem; }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--primary);
+    color: var(--primary-ink);
+    font: 700 0.875rem/1.2 var(--sans);
+  }
+
+  .wall p { margin-top: 0.75rem; }
+
+  .break {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: var(--card);
+    border-radius: 6px;
+  }
+
+  .scan-path {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .review, .traps, .source {
+    margin-top: 3rem;
+    min-width: 0;
+  }
+
+  .review h2, .traps h2, .source h2, .code-bar h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  .table-wrap {
+    margin-top: 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th { font-weight: 700; }
+
+  .traps ul, .review ul {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    display: grid;
+    gap: 0.5rem;
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .copy {
+    appearance: none;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .copy:hover { border-color: var(--ink); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: var(--fail);
+    border-color: var(--fail);
+    color: var(--primary-ink);
+  }
+
+  pre.code {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--code);
+    color: #f3efe6;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    tab-size: 2;
+    white-space: pre-wrap;
+  }
+
+  @media (min-width: 1024px) {
+    pre.code { font-size: 1rem; }
+  }
+
+  .swap {
+    margin-top: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: transparent;
+    font: 600 0.75rem/1.3 var(--sans);
+  }
+</style>
+</head>
+<body data-page="f-pattern-ux-audit">
+<main class="shell">
+  <header class="hero">
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span>Scan</p>
+    <h1>F-pattern</h1>
+    <p class="lede">Users scan in an F. Put the gist on the top bar, the first two headings, and the left edge.</p>
+  </header>
+
+  <aside class="limit" id="limit">
+    <p><strong>Limit.</strong> The original study was desktop, left-to-right, text-heavy pages. On mobile, the F collapses to a narrow vertical scan. On RTL languages, mirror it. F-pattern is not a law for all pages. Search results, feeds, galleries, and dashboards scan in Z, layer-cake, or pinball patterns. The audit output below is a review format, not a layout rule. This handbook is not part of Design rules.</p>
+  </aside>
+
+  <section class="evidence" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">What the scans showed</h2>
+    <p>Nielsen (2006) tracked 232 users. They scan in an F: a horizontal sweep across the top, a shorter second horizontal sweep below it, then a vertical scan down the left edge.</p>
+    <p>Nielsen (2010): 69% of time spent on the left half of the page, about 30% on the right.</p>
+    <p>Users do not read. They scan, hunt for the answer, and leave.</p>
+  </section>
+
+  <div class="pills">
+    <div role="radiogroup" aria-label="View" data-attr="data-view" data-store="f-pattern-ux-audit-view">
+      <button type="button" role="radio" data-value="fail" aria-checked="false">Fail</button>
+      <button type="button" role="radio" data-value="pass" aria-checked="false">Pass</button>
+      <button type="button" role="radio" data-value="split" aria-checked="false">Split</button>
+    </div>
+    <div role="radiogroup" aria-label="Rule" data-attr="data-rule" data-store="f-pattern-ux-audit-rule">
+      <button type="button" role="radio" data-value="all" aria-checked="false">All</button>
+      <button type="button" role="radio" data-value="scan" aria-checked="false" aria-controls="scan">Scan</button>
+      <button type="button" role="radio" data-value="answer" aria-checked="false" aria-controls="answer">Answer</button>
+      <button type="button" role="radio" data-value="words" aria-checked="false" aria-controls="words">Words</button>
+      <button type="button" role="radio" data-value="half" aria-checked="false" aria-controls="half">Half</button>
+      <button type="button" role="radio" data-value="break" aria-checked="false" aria-controls="break">Break</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <section class="plate" id="scan" data-rule="scan" aria-labelledby="scan-title">
+      <p class="rule-kicker">01</p>
+      <h2 id="scan-title">F-scan</h2>
+      <p class="lesson">Fail if key info sits in the bottom-right, is buried in a long paragraph, or lives only in a banner or modal. Pass if a user can get the gist from the top bar, the first two headings, and the left edge alone.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Fail</p>
+          <div class="mock">
+            <p class="mock-bar"><span>Harbour desk</span><span>Help</span></p>
+            <h3>Welcome to our support centre</h3>
+            <p class="bury">Thanks for visiting. We have collected a long note about the history of the desk, the team, and the neighbourhood before we get to the thing you came for. The fare change is mentioned only after this paragraph, in the lower right of the article, and a banner repeats it if you wait.</p>
+            <div class="mock-grid">
+              <div class="mock-main"><p>More background on the desk.</p></div>
+              <div class="mock-side"><p>Fare is now $4.20. Change starts Monday.</p></div>
+            </div>
+          </div>
+          <p class="audit gap">The gist is buried, then parked bottom-right.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Pass</p>
+          <div class="mock">
+            <p class="mock-bar"><span>Harbour desk · Fare $4.20 from Monday</span><span>Help</span></p>
+            <h3>Fare rises to $4.20 on Monday</h3>
+            <h3>Octopus and cash both take the new fare</h3>
+            <p>The top bar, the first two headings, and the left edge already carry the gist.</p>
+          </div>
+          <p class="scan-path">Scan path: top bar, first heading, second heading, left edge.</p>
+          <p class="audit gap">A scanner can leave with the fare and the day.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="answer" data-rule="answer" aria-labelledby="answer-title">
+      <p class="rule-kicker">02</p>
+      <h2 id="answer-title">Key message in first 2 lines</h2>
+      <p class="lesson">Answer first, explanation second. Do not hide the yes behind a welcome and a history.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Fail</p>
+          <div class="mock">
+            <h3>Can I move my booking?</h3>
+            <p class="bury">Bookings sit in the account area. We built the flow over several seasons. Dates, names, and receipts each have a home. Support can also help if the form is unclear. After you have read how the desk works, line 14 finally says: Yes: open Bookings, tap Change date.</p>
+          </div>
+          <p class="audit gap">The question is first. The answer is buried at line 14.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Pass</p>
+          <div class="mock">
+            <h3>Can I move my booking?</h3>
+            <p class="answer">Yes: open Bookings, tap Change date.</p>
+            <p>The new date must still be open. The old seat is released when you confirm.</p>
+          </div>
+          <p class="audit gap">The answer is in the first two lines. Details follow.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="words" data-rule="words" aria-labelledby="words-title">
+      <p class="rule-kicker">03</p>
+      <h2 id="words-title">Two key words first</h2>
+      <p class="lesson">Start every heading, list item, nav item, and search result with its two most informative words. Drop filler: How to, Learn about, Welcome to, Introduction to.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Fail</p>
+          <ul class="heads">
+            <li>How to reset your password</li>
+            <li>How to export your data</li>
+            <li>How to invite a teammate</li>
+            <li>How to change your plan</li>
+            <li>How to delete a project</li>
+          </ul>
+          <p class="audit gap">Every heading starts with the same two empty words.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Pass</p>
+          <ul class="heads">
+            <li>Reset password in Settings</li>
+            <li>Export data as CSV file</li>
+            <li>Invite teammates by email</li>
+            <li>Change plan any time</li>
+            <li>Delete a project for good</li>
+          </ul>
+          <p class="audit gap">The first two words already name the task.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="half" data-rule="half" aria-labelledby="half-title">
+      <p class="rule-kicker">04</p>
+      <h2 id="half-title">69% left / 30% right</h2>
+      <p class="lesson">The left half holds primary content, the key message, the CTA, the price, and the answer. The right half holds secondary material. If you swap left and right and the page still makes sense, hierarchy is wrong. Do not move the CTA to the right for balance.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Fail</p>
+          <div class="mock">
+            <div class="store" data-store-card>
+              <div class="store-col">
+                <p>4.8 · 12k ratings</p>
+                <p>Editor badge</p>
+              </div>
+              <div class="store-col">
+                <strong>Swap shifts in a tap</strong>
+                <p>Cover a shift from the lock screen. Managers see the swap at once.</p>
+                <button type="button" class="cta">Get the app</button>
+              </div>
+            </div>
+          </div>
+          <p class="audit gap">The promise and the CTA sit on the right. Ratings sit on the left.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Pass</p>
+          <div class="mock">
+            <div class="store">
+              <div class="store-col">
+                <strong>Swap shifts in a tap</strong>
+                <p>Cover a shift from the lock screen. Managers see the swap at once.</p>
+                <button type="button" class="cta">Get the app</button>
+              </div>
+              <div class="store-col">
+                <p>4.8 · 12k ratings</p>
+                <p>Editor badge</p>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="swap" id="swap-cols">Swap columns</button>
+          <p class="audit gap" id="swap-audit">Promise, copy, and CTA sit on the left. Ratings stay secondary.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="plate" id="break" data-rule="break" aria-labelledby="break-title">
+      <p class="rule-kicker">05</p>
+      <h2 id="break-title">A break every 3–4 paragraphs</h2>
+      <p class="lesson">Every three or four paragraphs, insert one restart: a subheading with two key words first, a visual, a callout, quote, or checklist, a bulleted list, or a divider and a new section. A decorative image that adds no info does not count.</p>
+      <div class="zones">
+        <article class="zone zone-wrong">
+          <p class="zone-kicker">Fail</p>
+          <div class="mock wall">
+            <p>The night ferry leaves at 23:10 from Pier 4 and takes the long way around the island when the wind is up.</p>
+            <p>Tickets open two hours before sailing and close ten minutes before the ramp lifts.</p>
+            <p>Bicycles ride free on this sailing if you walk them on and keep them by the rail.</p>
+            <p>The cabin is quieter than the deck, and the snack bar stays open until the last call.</p>
+            <p>If you miss this boat, the next one is at 00:40 and uses the same pier.</p>
+            <p>Staff can stamp a missed connection when the first sailing is delayed by weather.</p>
+            <p>Lost property stays at the pier office until noon the next day.</p>
+            <p>Group bookings of ten or more need a name list by 18:00.</p>
+            <p>The return sailing leaves the island at 06:15 and docks at Pier 4.</p>
+          </div>
+          <p class="audit gap">Nine paragraphs, zero breaks.</p>
+        </article>
+        <article class="zone zone-fixed">
+          <p class="zone-kicker">Pass</p>
+          <div class="mock wall">
+            <h3>Night ferry 23:10</h3>
+            <p>The night ferry leaves at 23:10 from Pier 4 and takes the long way around the island when the wind is up.</p>
+            <p>Tickets open two hours before sailing and close ten minutes before the ramp lifts.</p>
+            <p>Bicycles ride free on this sailing if you walk them on and keep them by the rail.</p>
+            <div class="break">
+              <h3>On board</h3>
+              <p>The cabin is quieter than the deck, and the snack bar stays open until the last call.</p>
+            </div>
+            <p>If you miss this boat, the next one is at 00:40 and uses the same pier.</p>
+            <p>Staff can stamp a missed connection when the first sailing is delayed by weather.</p>
+            <ul class="heads">
+              <li>Lost property: pier office until noon</li>
+              <li>Groups of ten: name list by 18:00</li>
+              <li>Return sailing: 06:15 to Pier 4</li>
+            </ul>
+          </div>
+          <p class="audit gap">A heading and a list restart the scan.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <section class="review" id="review" aria-labelledby="review-title">
+    <h2 id="review-title">Audit output</h2>
+    <p class="note">This is review output, not a layout rule. Use it to score a page. Do not lock it into Design rules.</p>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th scope="row">Page goal</th><td>Tell a rider the new harbour fare and the day it starts.</td></tr>
+          <tr><th scope="row">Primary task</th><td>Find the fare and the start day without reading the history.</td></tr>
+          <tr><th scope="row">F-Audit Score</th><td>2 / 5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Result</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>F-scan</td><td>Fail</td><td>Fare sits in the lower right after a welcome paragraph.</td></tr>
+          <tr><td>Key message in first 2 lines</td><td>Fail</td><td>The page opens with Welcome to our support centre.</td></tr>
+          <tr><td>Two key words first</td><td>Pass</td><td>Help is a short nav label.</td></tr>
+          <tr><td>69% left / 30% right</td><td>Fail</td><td>The fare card is on the right.</td></tr>
+          <tr><td>Break every 3–4 paragraphs</td><td>Pass</td><td>The article is short.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="gap">Top 3 fixes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Before</th><th>After</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Welcome to our support centre</td><td>Fare rises to $4.20 on Monday</td></tr>
+          <tr><td>Fare card in the lower right</td><td>Fare in the top bar and the first heading</td></tr>
+          <tr><td>History paragraph first</td><td>Answer first, history after</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="gap">Rewritten headings</h3>
+    <ul>
+      <li>Fare rises to $4.20 on Monday</li>
+      <li>Octopus and cash both take the new fare</li>
+    </ul>
+    <h3 class="gap">Do not change</h3>
+    <ul>
+      <li>The Help label in the top bar</li>
+      <li>The short article length</li>
+    </ul>
+  </section>
+
+  <section class="traps" id="traps" aria-labelledby="traps-title">
+    <h2 id="traps-title">Common traps</h2>
+    <ul>
+      <li>Do not recommend putting everything above the fold. Put the answer first.</li>
+      <li>Do not treat F-pattern as a law for all pages.</li>
+      <li>Do not rewrite in corporate filler.</li>
+      <li>Do not move the CTA to the right for balance.</li>
+    </ul>
+  </section>
+
+  <section class="source" id="checklist" aria-labelledby="checklist-title">
+    <div class="code-bar">
+      <h2 id="checklist-title">The checklist</h2>
+      <button type="button" class="copy" id="copy" aria-label="Copy the audit checklist">Copy</button>
+    </div>
+    <pre class="code"><code id="check-src">F-pattern audit (review output, not a layout rule)
+Limit: desktop, left-to-right, text-heavy pages. Mobile: narrow vertical scan. RTL: mirror. Not a law for search, feeds, galleries, dashboards.
+
+Page goal:
+Primary task:
+F-Audit Score: _ / 5
+
+1. F-SCAN — gist from top bar + first 2 headings + left edge
+2. KEY MESSAGE IN FIRST 2 LINES — answer first, explanation second
+3. TWO KEY WORDS FIRST — no How to / Learn about / Welcome to / Introduction to
+4. 69% LEFT / 30% RIGHT — primary left, secondary right. Swap test.
+5. A BREAK EVERY 3-4 PARAGRAPHS — heading, visual, callout, list, or divider. Decorative image does not count.
+
+Top 3 fixes (before / after):
+Rewritten headings:
+Do NOT change:
+
+Traps: answer first, not everything above the fold. Not a law. No corporate filler. Do not move CTA right for balance.</code></pre>
+    <p class="sr" id="copy-status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var stage = document.getElementById("stage");
+
+  function pulse() {
+    if (root.getAttribute("data-motion") !== "on") return;
+    stage.classList.remove("is-swap");
+    void stage.offsetWidth;
+    stage.classList.add("is-swap");
+  }
+
+  stage.addEventListener("animationend", function () {
+    stage.classList.remove("is-swap");
+  });
+
+  function reveal(btn) {
+    var scroller = btn.closest(".pills");
+    if (!scroller) return;
+    var left = btn.offsetLeft - scroller.offsetLeft;
+    var right = left + btn.offsetWidth;
+    if (left < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, left - 8);
+    else if (right > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollLeft = right - scroller.clientWidth + 8;
+    }
+  }
+
+  function bind(group) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[role='radio']"));
+    var attr = group.getAttribute("data-attr");
+    function select(btn, opts) {
+      buttons.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      root.setAttribute(attr, btn.getAttribute("data-value"));
+      if (!(opts && opts.init)) {
+        try { localStorage.setItem(group.getAttribute("data-store"), btn.getAttribute("data-value")); } catch (e) {}
+        var params = new URLSearchParams(location.search);
+        params.set(attr === "data-view" ? "view" : "rule", btn.getAttribute("data-value"));
+        history.replaceState(null, "", "?" + params.toString());
+        if (opts && opts.focus) btn.focus();
+        reveal(btn);
+        pulse();
+        if (attr === "data-rule" && btn.getAttribute("data-value") !== "all") {
+          var plate = document.getElementById(btn.getAttribute("data-value"));
+          if (plate) plate.scrollIntoView({ block: "start" });
+        }
+      }
+    }
+    buttons.forEach(function (btn, index) {
+      btn.addEventListener("click", function () { select(btn, { scroll: true }); });
+      btn.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = buttons[(index + 1) % buttons.length];
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = buttons[(index - 1 + buttons.length) % buttons.length];
+        else if (event.key === "Home") next = buttons[0];
+        else if (event.key === "End") next = buttons[buttons.length - 1];
+        if (!next || next === btn) return;
+        event.preventDefault();
+        select(next, { focus: true, scroll: true });
+      });
+    });
+    var current = root.getAttribute(attr);
+    var match = buttons.filter(function (b) { return b.getAttribute("data-value") === current; })[0] || buttons[0];
+    select(match, { init: true });
+  }
+
+  document.querySelectorAll(".pills [role='radiogroup']").forEach(bind);
+
+  var swapped = false;
+  var swapBtn = document.getElementById("swap-cols");
+  var swapAudit = document.getElementById("swap-audit");
+  swapBtn.addEventListener("click", function () {
+    swapped = !swapped;
+    var pass = swapBtn.previousElementSibling.querySelector(".store");
+    if (!pass) return;
+    var cols = pass.querySelectorAll(".store-col");
+    if (cols.length === 2) pass.insertBefore(cols[1], cols[0]);
+    swapAudit.textContent = swapped
+      ? "Columns swapped. If this still reads fine, hierarchy was already weak. Swap back."
+      : "Promise, copy, and CTA sit on the left. Ratings stay secondary.";
+  });
+
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.setAttribute("aria-hidden", "true");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        try { area.setSelectionRange(0, area.value.length); } catch (err) {}
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  var button = document.getElementById("copy");
+  var status = document.getElementById("copy-status");
+  var src = document.getElementById("check-src");
+  var timer = 0;
+  function reset() {
+    button.textContent = "Copy";
+    button.classList.remove("is-done", "is-fail");
+    button.setAttribute("aria-label", "Copy the audit checklist");
+  }
+  button.addEventListener("click", function () {
+    copyText(src.textContent.replace(/^\n/, "").replace(/\s+$/, "")).then(function () {
+      button.textContent = "Copied";
+      button.classList.add("is-done");
+      button.classList.remove("is-fail");
+      button.setAttribute("aria-label", "Copied the audit checklist");
+      status.textContent = "";
+      status.textContent = "Copied the audit checklist";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(reset, 1600);
+    }).catch(function () {
+      button.textContent = "Failed";
+      button.classList.add("is-fail");
+      button.classList.remove("is-done");
+      button.setAttribute("aria-label", "Could not copy the audit checklist");
+      status.textContent = "";
+      status.textContent = "Could not copy the audit checklist";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(reset, 1600);
+    });
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=80" defer></script>
+</body>
+</html>
