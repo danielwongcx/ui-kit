@@ -67,6 +67,7 @@
         { id: 'google-design-skills', label: 'Google design skills', href: 'google-design-skills.html', group: 'Handbooks' },
         { id: 'design-rules', label: 'Design rules', href: 'design-rules.html', group: 'Handbooks' },
         { id: 'plain-prompts', label: 'Plain prompts', href: 'plain-prompts.html', group: 'Handbooks' },
+        { id: 'search-bar-design', label: 'Search bar', href: 'search-bar-design.html', group: 'Handbooks' },
         { id: 'one-prompt', label: 'One prompt', href: 'one-prompt.html', group: 'Notes' },
         { id: 'motion-studio', label: 'Motion studio', href: 'motion-studio.html', group: 'Notes' },
         { id: 'fix-life', label: 'Fix your life', href: 'fix-life.html', group: 'Notes' },

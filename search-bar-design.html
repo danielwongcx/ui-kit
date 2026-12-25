@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search bar · ui-kit</title>
+<meta name="description" content="A default search fails as a tiny box, with no suggestions, and a Go button. Pick one of ten patterns, then build live results, five states, and keyboard search.">
+<meta name="theme-color" content="#f3f0e8">
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (forceMotion) reduce = false;
+  if (forceReduce) reduce = true;
+  document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+
+  function pick(re, allow, store) {
+    var asked = (q.match(re) || [])[1];
+    if (asked && allow.indexOf(asked) !== -1) return asked;
+    try {
+      var saved = localStorage.getItem(store);
+      if (saved && allow.indexOf(saved) !== -1) return saved;
+    } catch (e2) {}
+    return allow[0];
+  }
+
+  document.documentElement.setAttribute("data-pattern", pick(
+    /(?:^|[?&])pattern=(spotlight|chips|expanding|voice|ai|recent|pill|command|glass|panel)(?:&|$)/,
+    ["spotlight", "chips", "expanding", "voice", "ai", "recent", "pill", "command", "glass", "panel"],
+    "search-bar-design-pattern"
+  ));
+  document.documentElement.setAttribute("data-state", pick(
+    /(?:^|[?&])state=(live|empty|typing|loading|results|none)(?:&|$)/,
+    ["live", "empty", "typing", "loading", "results", "none"],
+    "search-bar-design-state"
+  ));
+  document.documentElement.setAttribute("data-view", pick(
+    /(?:^|[?&])view=(wrong|fixed|split)(?:&|$)/,
+    ["split", "wrong", "fixed"],
+    "search-bar-design-view"
+  ));
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  /* Page chrome is off-white. #fff is not a page background.
+     --brand is the mark only. --primary is the selected chip, the focus ring, and Copied.
+     Search fields teach 48px min height and 44px touch targets. */
+  :root {
+    --page: #f3f0e8;
+    --ink: #1c1916;
+    --muted: #4a453c;
+    --line: rgba(28, 25, 22, 0.16);
+    --brand: #c4552a;
+    --primary: #1e3a32;
+    --primary-ink: #f3f0e8;
+    --fail: #8c2f2a;
+    --pass: #1e3a32;
+    --wrong: #f6e7df;
+    --fixed: #e4efe8;
+    --paper: #f6f1e8;
+    --card: #efe6d8;
+    --well: #e7e2d6;
+    --code: #241f1c;
+    --mark: #dce8e1;
+    --shell-pad: 1rem;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "DejaVu Sans Mono", "Cascadia Mono", ui-monospace, "Segoe UI Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { color-scheme: light; background: var(--page); }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p, ul, ol, table, figure { margin: 0; }
+  ul, ol { padding: 0; }
+  code { font-family: var(--mono); font-size: 0.875em; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: #e4efe9; color: var(--ink); }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 1.5rem var(--shell-pad) 4rem;
+    min-width: 0;
+  }
+
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .brand-mark {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--brand);
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: 3rem; }
+  }
+
+  .lede, .lesson, .prose p, .prose li {
+    max-width: 65ch;
+  }
+
+  .lede {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .lib-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-block: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lib-nav::-webkit-scrollbar { display: none; }
+
+  .lib-nav a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    font: 600 0.75rem/1.3 var(--sans);
+    white-space: nowrap;
+  }
+
+  .block { margin-top: 3rem; min-width: 0; }
+
+  .block h2, .plate h2, .code-bar h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.03rem;
+    font-weight: 700;
+  }
+
+  .block p, .lesson { margin-top: 0.5rem; line-height: 1.5; }
+
+  .rules {
+    margin-top: 0.75rem;
+    max-width: 65ch;
+    display: grid;
+    gap: 0.5rem;
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .table-wrap {
+    margin-top: 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th { font-weight: 700; }
+
+  .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1.5rem;
+    padding-block: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pills [role="radiogroup"] {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+
+  .pills [role="radiogroup"] + [role="radiogroup"] {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .pills button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.75rem/1.3 var(--sans);
+    scroll-margin-inline: 0.5rem;
+  }
+
+  html[data-motion="on"] .pills button {
+    transition: background 150ms linear, color 150ms linear, border-color 150ms linear;
+  }
+
+  .pills button:hover { background: rgba(28, 25, 22, 0.05); }
+
+  .pills button[aria-checked="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .pills button[aria-checked="true"]:hover { background: var(--primary); }
+
+  .stage { margin-top: 1.5rem; min-width: 0; }
+
+  html[data-motion="on"] .stage.is-swap {
+    animation: plate-in 180ms var(--ease);
+  }
+
+  @keyframes plate-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  html[data-view="wrong"] .zone-fixed,
+  html[data-view="fixed"] .zone-wrong { display: none; }
+
+  .zones {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1100px) {
+    html[data-view="split"] .zones {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .zone {
+    min-width: 0;
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+
+  .zone-wrong {
+    background: var(--wrong);
+    box-shadow: inset 0 2px 0 var(--fail);
+  }
+
+  .zone-fixed {
+    background: var(--fixed);
+    box-shadow: inset 0 2px 0 var(--pass);
+  }
+
+  .zone-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+  }
+
+  .zone-wrong .zone-kicker { color: var(--fail); }
+  .zone-fixed .zone-kicker { color: var(--pass); }
+
+  .audit {
+    margin-top: 0.5rem;
+    max-width: 36rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .zone-wrong .audit { color: var(--fail); }
+  .zone-fixed .audit { color: var(--pass); }
+
+  .tiny-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    min-width: 0;
+  }
+
+  .tiny-bar input {
+    width: 7.5rem;
+    max-width: 40%;
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--paper);
+    font-size: 0.75rem;
+  }
+
+  .tiny-bar button {
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: var(--paper);
+    font-size: 0.75rem;
+  }
+
+  .tiny-note {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .demo {
+    margin-top: 1rem;
+    min-width: 0;
+    padding: 1rem;
+    background: var(--paper);
+    border-radius: 1.5rem;
+  }
+
+  .demo[hidden] { display: none; }
+
+  .demo-head h3 {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .try {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    max-width: 65ch;
+  }
+
+  .app {
+    position: relative;
+    margin-top: 1rem;
+    min-width: 0;
+    min-height: 18rem;
+    padding: 1rem;
+    background: var(--card);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .app:has(.overlay.is-open) {
+    min-height: 32rem;
+    overflow: auto;
+  }
+
+  .app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .app-name { font-weight: 700; }
+
+  .open-search, .icon-btn, .mic, .clear, .chip-x, .recent-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--paper);
+  }
+
+  .open-search {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    font: 600 0.875rem/1.2 var(--sans);
+  }
+
+  .kbd {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.5rem 1rem 1rem;
+    background: rgba(28, 25, 22, 0.28);
+    border-radius: 1rem;
+    overflow: auto;
+  }
+
+  .overlay.is-open { display: flex; }
+
+  html[data-motion="on"] .overlay.is-open .sheet {
+    animation: sheet-in 180ms var(--ease);
+  }
+
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(-0.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 36rem;
+    min-width: 0;
+    max-height: 100%;
+    overflow: auto;
+    padding: 1rem;
+    background: var(--paper);
+    border-radius: 1rem;
+  }
+
+  .sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 0.5rem 0 0.75rem;
+    background: var(--well);
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+  }
+
+  .field:focus-within {
+    border-color: var(--primary);
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .field input:focus { outline: none; }
+  .field input:focus-visible { outline: none; }
+
+  .field-icon {
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--muted);
+  }
+
+  .field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 3rem;
+    border: 0;
+    background: transparent;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .field input::placeholder { color: var(--muted); opacity: 1; }
+
+  .field input::-webkit-search-cancel-button,
+  .field input::-webkit-search-decoration { display: none; }
+
+  .field.is-pill { border-radius: 2rem; padding-left: 1rem; }
+
+  .clear[hidden], .mic[hidden] { display: none; }
+
+  .panel {
+    margin-top: 0.75rem;
+    min-width: 0;
+  }
+
+  .panel:empty { display: none; margin: 0; }
+
+  .group-label {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .group-label:first-child { margin-top: 0; }
+
+  .hit {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    text-align: left;
+  }
+
+  .hit:hover, .hit.is-active { background: rgba(30, 58, 50, 0.08); }
+
+  .hit-title { font-weight: 600; }
+  .hit-meta { color: var(--muted); font-size: 0.875rem; }
+  .hit mark {
+    background: var(--mark);
+    color: inherit;
+    font-weight: 700;
+    padding: 0;
+  }
+
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 2rem;
+    background: var(--well);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .empty-block { display: grid; gap: 0.75rem; }
+
+  .term-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .term, .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    padding: 0 0.25rem 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--paper);
+    font: 600 0.875rem/1.2 var(--sans);
+  }
+
+  .term { padding-right: 0.75rem; }
+
+  .chip-x, .recent-x {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .skel {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .skel span {
+    display: block;
+    height: 2.75rem;
+    border-radius: 0.5rem;
+    background: var(--well);
+  }
+
+  html[data-motion="on"] .skel span {
+    background: linear-gradient(90deg, var(--well), #f0ebe1, var(--well));
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+  }
+
+  .none p { max-width: 65ch; }
+  .alts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+
+  .picked {
+    margin-top: 0.75rem;
+    min-height: 1.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .count {
+    margin-top: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .card {
+    min-width: 0;
+    padding: 0.75rem;
+    background: var(--paper);
+    border-radius: 0.5rem;
+  }
+
+  .card strong { display: block; }
+  .card span { color: var(--muted); font-size: 0.875rem; }
+
+  .nav-mock {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.5rem;
+    background: var(--paper);
+    border-radius: 0.75rem;
+  }
+
+  .nav-mock .grow { flex: 1 1 auto; min-width: 0; }
+
+  .expand-slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .expand-slot [data-search],
+  .expand-slot search,
+  .expand-slot form,
+  .expand-slot .field { width: 100%; min-width: 0; }
+  .expand-slot.is-shut [data-search] { display: none; }
+
+  @media (max-width: 390px) {
+    .demo { padding: 0.75rem; }
+    .app { padding: 0.75rem; }
+    .overlay { padding: 0.75rem; }
+    .sheet { padding: 0.75rem; }
+    .nav-mock { flex-wrap: wrap; }
+    .expand-slot:not(.is-shut) {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+  }
+
+  html[data-motion="on"] .expand-slot:not(.is-shut) .field {
+    animation: expand-in 180ms var(--ease);
+  }
+
+  @keyframes expand-in {
+    from { opacity: 0; transform: scaleX(0.92); transform-origin: right center; }
+    to { opacity: 1; transform: none; }
+  }
+
+  .wave {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    height: 2rem;
+    margin-top: 0.75rem;
+  }
+
+  .wave i {
+    display: block;
+    width: 0.25rem;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--primary);
+    transform-origin: center bottom;
+    transform: scaleY(0.35);
+  }
+
+  html[data-motion="on"] .wave.is-live i {
+    animation: wave 700ms ease-in-out infinite;
+  }
+
+  html[data-motion="on"] .wave.is-live i:nth-child(2) { animation-delay: 80ms; }
+  html[data-motion="on"] .wave.is-live i:nth-child(3) { animation-delay: 160ms; }
+  html[data-motion="on"] .wave.is-live i:nth-child(4) { animation-delay: 40ms; }
+  html[data-motion="on"] .wave.is-live i:nth-child(5) { animation-delay: 200ms; }
+  html[data-motion="on"] .wave.is-live i:nth-child(6) { animation-delay: 120ms; }
+  html[data-motion="on"] .wave.is-live i:nth-child(7) { animation-delay: 240ms; }
+  html[data-motion="on"] .wave.is-live i:nth-child(8) { animation-delay: 60ms; }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  .voice-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .voice-row .field { flex: 1 1 auto; min-width: 0; }
+
+  .answer {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--card);
+    border-radius: 0.5rem;
+  }
+
+  .answer p { max-width: 65ch; }
+  .sources { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+  .sources a { color: var(--primary); }
+
+  .source-note {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--well);
+    border-radius: 0.5rem;
+  }
+
+  .hero {
+    position: relative;
+    margin-top: 1rem;
+    min-height: 22rem;
+    padding: 1.5rem 1rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 78% 22%, #f0d7a8 0 8%, transparent 9%),
+      linear-gradient(#8aa4b5 0 42%, #c4b49a 42% 58%, #6d7f62 58% 100%);
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 36rem;
+    margin: 3rem auto 0;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    background: rgba(243, 240, 232, 0.62);
+    border: 1px solid rgba(243, 240, 232, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .hero-copy .field {
+    min-height: 3.5rem;
+    background: rgba(243, 240, 232, 0.45);
+  }
+
+  .hero-copy .field input {
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+  }
+
+  .dash {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .dash-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--paper);
+    border-radius: 0.5rem;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .copy {
+    appearance: none;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(28, 25, 22, 0.28);
+    border-radius: 2rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 700 0.75rem/1.2 var(--sans);
+    white-space: nowrap;
+  }
+
+  .copy:hover { border-color: var(--ink); }
+
+  .copy.is-done {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .copy.is-fail {
+    background: var(--fail);
+    border-color: var(--fail);
+    color: var(--primary-ink);
+  }
+
+  pre.code {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: var(--code);
+    color: #f3efe6;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    tab-size: 2;
+    white-space: pre-wrap;
+  }
+
+  @media (min-width: 1024px) {
+    pre.code { font-size: 1rem; }
+  }
+
+  .colophon { margin-top: 3rem; }
+  .colophon p { margin-top: 0.75rem; max-width: 65ch; }
+</style>
+</head>
+<body data-page="search-bar-design">
+<main class="shell">
+  <header>
+    <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> Handbook · Search</p>
+    <h1>Search bar</h1>
+    <p class="lede">A default search fails for three reasons: a tiny box, no suggestions, and a Go button. Fix all three with a large clear input, live feedback while typing, and results without a submit click.</p>
+    <nav class="lib-nav" aria-label="Contents">
+      <a href="#core">Core rule</a>
+      <a href="#compare">Before / after</a>
+      <a href="#patterns">Pick one pattern</a>
+      <a href="#demos">Demos</a>
+      <a href="#build">Build</a>
+      <a href="#visual">Visual</a>
+      <a href="#anti">Anti-patterns</a>
+      <a href="#output">Output</a>
+    </nav>
+  </header>
+
+  <section class="block" id="core">
+    <h2>Core rule</h2>
+    <p class="lesson">Every search you build must fix all three failures: a large clear input, live feedback while typing, and results without a submit click.</p>
+  </section>
+
+  <section class="block" id="compare">
+    <h2>Before / after</h2>
+    <p class="lesson">The tiny field waits for Go and shows nothing while you type. The fixed field is at least 48px tall, searches as you type, and keeps a result list on the same surface.</p>
+    <div class="pills">
+      <div role="radiogroup" aria-label="Comparison view" data-attr="data-view" data-store="search-bar-design-view">
+        <button type="button" role="radio" data-value="wrong" aria-checked="false">Before</button>
+        <button type="button" role="radio" data-value="fixed" aria-checked="false">After</button>
+        <button type="button" role="radio" data-value="split" aria-checked="false">Split</button>
+      </div>
+    </div>
+    <div class="zones">
+      <article class="zone zone-wrong">
+        <p class="zone-kicker">Before</p>
+        <p class="audit">Tiny box, placeholder “Search...”, Go is the only way to search, and there are no suggestions.</p>
+        <form class="tiny-bar" id="tiny-form">
+          <label class="sr" for="tiny-q">Search</label>
+          <input id="tiny-q" name="q" type="search" placeholder="Search..." autocomplete="off">
+          <button type="submit">Go</button>
+        </form>
+        <p class="tiny-note" id="tiny-note">Results wait on a new page. Nothing updates while you type.</p>
+      </article>
+      <article class="zone zone-fixed">
+        <p class="zone-kicker">After</p>
+        <p class="audit">Large input, live results, highlighted matches, and a clear control once there is text.</p>
+        <div class="compare-search" style="margin-top:1rem">
+          <div data-search="after"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="patterns">
+    <h2>Pick one pattern</h2>
+    <p class="lesson">Ask what the user is searching, then choose one pattern. Do not combine all ten. If the job is unclear, default to Spotlight for apps, Filter Chips for shops, and Command Bar for dashboards.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Pattern</th><th>Use when</th><th>Key features</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01 Spotlight</td><td>Searching records in an app (invoices, docs, people)</td><td>Centered overlay, live results as you type, ESC to close, grouped results with IDs</td></tr>
+          <tr><td>02 Filter Chips</td><td>E-commerce / listings</td><td>Search + removable chips (Size 10, Under $100, In stock), result count, grid updates live</td></tr>
+          <tr><td>03 Expanding</td><td>Space is tight in a header/nav</td><td>Icon expands to full input on click, results list below</td></tr>
+          <tr><td>04 Voice Search</td><td>Mobile, hands-free, accessibility</td><td>Mic button, listening waveform, live transcript into the input</td></tr>
+          <tr><td>05 AI Answer</td><td>Questions, not keywords (“when does my plan renew?”)</td><td>Direct answer card on top, source links below it, never answer without sources</td></tr>
+          <tr><td>06 Recent + Trending</td><td>Empty state, repeat users</td><td>Recent searches with delete (x), trending terms before typing anything</td></tr>
+          <tr><td>07 Pill Search</td><td>Consumer / friendly products</td><td>Fully rounded input, autocomplete dropdown, highlighted match text</td></tr>
+          <tr><td>08 Command Bar</td><td>Power users, SaaS dashboards</td><td>Cmd+K, actions not just pages (New project, New teammate), keyboard shortcuts shown</td></tr>
+          <tr><td>09 Glass UI</td><td>Hero sections, over imagery</td><td>Frosted glass / backdrop blur, large type, minimal chrome</td></tr>
+          <tr><td>10 Results Panel</td><td>Mixed content types</td><td>Results grouped by type: People / Files / Pages, avatar, metadata, edited time</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="demos">
+    <h2>Ten operable demos</h2>
+    <p class="lesson">One pattern at a time. Each demo uses Harbour mock data. Try Maya Kim, Invoice #204, q4 revenue, or zzqx for the empty match. State chips jump to empty, typing, loading, results, and no results.</p>
+    <div class="pills" id="pattern-pills">
+      <div role="radiogroup" aria-label="Search pattern" data-attr="data-pattern" data-store="search-bar-design-pattern">
+        <button type="button" role="radio" data-value="spotlight" aria-checked="false">01 Spotlight</button>
+        <button type="button" role="radio" data-value="chips" aria-checked="false">02 Filter Chips</button>
+        <button type="button" role="radio" data-value="expanding" aria-checked="false">03 Expanding</button>
+        <button type="button" role="radio" data-value="voice" aria-checked="false">04 Voice Search</button>
+        <button type="button" role="radio" data-value="ai" aria-checked="false">05 AI Answer</button>
+        <button type="button" role="radio" data-value="recent" aria-checked="false">06 Recent + Trending</button>
+        <button type="button" role="radio" data-value="pill" aria-checked="false">07 Pill Search</button>
+        <button type="button" role="radio" data-value="command" aria-checked="false">08 Command Bar</button>
+        <button type="button" role="radio" data-value="glass" aria-checked="false">09 Glass UI</button>
+        <button type="button" role="radio" data-value="panel" aria-checked="false">10 Results Panel</button>
+      </div>
+    </div>
+    <div class="pills" id="state-pills">
+      <div role="radiogroup" aria-label="Search state" data-attr="data-state" data-store="search-bar-design-state">
+        <button type="button" role="radio" data-value="live" aria-checked="false">Live</button>
+        <button type="button" role="radio" data-value="empty" aria-checked="false">Empty</button>
+        <button type="button" role="radio" data-value="typing" aria-checked="false">Typing</button>
+        <button type="button" role="radio" data-value="loading" aria-checked="false">Loading</button>
+        <button type="button" role="radio" data-value="results" aria-checked="false">Results</button>
+        <button type="button" role="radio" data-value="none" aria-checked="false">No results</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <article class="demo" data-demo="spotlight">
+        <div class="demo-head">
+          <p class="kicker">01 · Apps</p>
+          <h3>Spotlight</h3>
+          <p class="try">Harbour Ledger. Open the overlay, then type maya, 204, or q4. ESC closes. Ctrl+K or Cmd+K opens it.</p>
+        </div>
+        <div class="app" data-overlay-app>
+          <div class="app-bar">
+            <p class="app-name">Harbour Ledger</p>
+            <button type="button" class="open-search" data-open>Find records <span class="kbd">⌘K</span></button>
+          </div>
+          <div class="dash">
+            <div class="dash-row"><span>Invoice #204</span><span>Maya Kim · Due 12 Jan</span></div>
+            <div class="dash-row"><span>q4 revenue</span><span>Edited 18 Dec</span></div>
+            <div class="dash-row"><span>Invoice #198</span><span>Jonah Adeyemi · Paid</span></div>
+          </div>
+          <div class="overlay" data-overlay hidden>
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="spot-title">
+              <div class="sheet-top">
+                <h3 id="spot-title">Find records</h3>
+                <button type="button" class="icon-btn" data-close aria-label="Close search">✕</button>
+              </div>
+              <div data-search="spotlight"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo" data-demo="chips" hidden>
+        <div class="demo-head">
+          <p class="kicker">02 · Shops</p>
+          <h3>Filter Chips</h3>
+          <p class="try">Northline shoes. Remove Size 10, Under $100, or In stock. The count and grid update live. Type trail or court.</p>
+        </div>
+        <div data-search="chips"></div>
+        <div class="chips" id="chip-row" aria-label="Active filters"></div>
+        <p class="count" id="chip-count">0 pairs</p>
+        <div class="grid" id="chip-grid"></div>
+      </article>
+
+      <article class="demo" data-demo="expanding" hidden>
+        <div class="demo-head">
+          <p class="kicker">03 · Tight header</p>
+          <h3>Expanding</h3>
+          <p class="try">The header keeps a search icon until you need the field. Click the icon, then type priya or lease.</p>
+        </div>
+        <div class="app">
+          <div class="nav-mock">
+            <p class="app-name">Harbour desk</p>
+            <div class="expand-slot is-shut" data-expand>
+              <button type="button" class="icon-btn" data-expand-open aria-label="Open search">⌕</button>
+              <div data-search="expanding"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo" data-demo="voice" hidden>
+        <div class="demo-head">
+          <p class="kicker">04 · Hands-free</p>
+          <h3>Voice Search</h3>
+          <p class="try">Listen plays a simulated transcript into the field, so the demo works without a microphone. If the browser supports speech recognition, Use microphone is offered as an extra.</p>
+        </div>
+        <div data-search="voice"></div>
+        <p class="voice-row"><button type="button" class="mic" id="voice-sim" aria-label="Simulate listening">Mic</button></p>
+        <div class="wave" id="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="picked" id="voice-caption">Tap Mic to fill “Maya Kim”.</p>
+        <p class="voice-row"><button type="button" class="open-search" id="voice-real" hidden>Use microphone</button></p>
+      </article>
+
+      <article class="demo" data-demo="ai" hidden>
+        <div class="demo-head">
+          <p class="kicker">05 · Questions</p>
+          <h3>AI Answer</h3>
+          <p class="try">Ask “when does my plan renew?” The answer card stays above local source links. No network call.</p>
+        </div>
+        <div data-search="ai"></div>
+        <div class="answer" id="ai-card" hidden>
+          <p id="ai-text"></p>
+          <div class="sources" id="ai-sources"></div>
+        </div>
+        <div class="source-note" id="ai-note" hidden></div>
+      </article>
+
+      <article class="demo" data-demo="recent" hidden>
+        <div class="demo-head">
+          <p class="kicker">06 · Repeat visits</p>
+          <h3>Recent + Trending</h3>
+          <p class="try">Empty state shows recent searches with a delete control, plus trending terms, before any typing.</p>
+        </div>
+        <div data-search="recent"></div>
+      </article>
+
+      <article class="demo" data-demo="pill" hidden>
+        <div class="demo-head">
+          <p class="kicker">07 · Consumer</p>
+          <h3>Pill Search</h3>
+          <p class="try">Fern &amp; Oak. Fully rounded field, autocomplete, highlighted match. Type oat, bun, or cardamom.</p>
+        </div>
+        <div data-search="pill"></div>
+      </article>
+
+      <article class="demo" data-demo="command" hidden>
+        <div class="demo-head">
+          <p class="kicker">08 · Dashboards</p>
+          <h3>Command Bar</h3>
+          <p class="try">Relay. Cmd+K or Ctrl+K opens actions and pages. Shortcuts stay visible on each row.</p>
+        </div>
+        <div class="app" data-overlay-app>
+          <div class="app-bar">
+            <p class="app-name">Relay</p>
+            <button type="button" class="open-search" data-open>Command <span class="kbd">⌘K</span></button>
+          </div>
+          <div class="dash">
+            <div class="dash-row"><span>Harbour rollout</span><span>Due Friday</span></div>
+            <div class="dash-row"><span>Maya Kim</span><span>Owner · Finance</span></div>
+          </div>
+          <div class="overlay" data-overlay hidden>
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cmd-title">
+              <div class="sheet-top">
+                <h3 id="cmd-title">Command bar</h3>
+                <button type="button" class="icon-btn" data-close aria-label="Close command bar">✕</button>
+              </div>
+              <div data-search="command"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo" data-demo="glass" hidden>
+        <div class="demo-head">
+          <p class="kicker">09 · Hero</p>
+          <h3>Glass UI</h3>
+          <p class="try">Frosted search over a harbour dusk scene. Large type, little chrome. Type lisbon or taipei.</p>
+        </div>
+        <div class="hero">
+          <div class="hero-copy">
+            <div data-search="glass"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo" data-demo="panel" hidden>
+        <div class="demo-head">
+          <p class="kicker">10 · Mixed types</p>
+          <h3>Results Panel</h3>
+          <p class="try">People, Files, and Pages in one list. Avatars, metadata, and edited time. Type maya or q4.</p>
+        </div>
+        <div data-search="panel"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="build">
+    <h2>Build requirements</h2>
+    <p class="lesson">These apply to every pattern.</p>
+    <ul class="rules">
+      <li>Input: min height 48px, search icon left, clear (x) button appears when typing, placeholder says what you can search (“Find anything”, not “Search...”).</li>
+      <li>Live results: debounce 150-300ms, show skeleton/loading, never blank flash.</li>
+      <li>Keyboard: ↑ ↓ to move, Enter to select, ESC to close, Cmd+K to open if it is an overlay.</li>
+      <li>States you must design: empty (recent/trending), typing, loading, results, no results (suggest alternatives, never just “No results.”).</li>
+      <li>Highlight the matched text in results.</li>
+      <li>Accessibility: label for screen readers, focus ring visible, results announced, touch target ≥44px.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="visual">
+    <h2>Visual rules</h2>
+    <ul class="rules">
+      <li>One accent color for focus/active state only.</li>
+      <li>Result rows: title + one line of metadata (ID, type, date), not title alone.</li>
+      <li>Group results with small caps section labels when types are mixed.</li>
+      <li>Dark or light is fine, but keep contrast on placeholder and metadata readable.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="anti">
+    <h2>Anti-patterns</h2>
+    <p class="lesson">Reject these.</p>
+    <ul class="rules">
+      <li>Tiny input box in a corner</li>
+      <li>“Go” / “Submit” button as the only way to search</li>
+      <li>No suggestions, no autocomplete, no recent searches</li>
+      <li>Results on a new page with no live preview</li>
+      <li>AI answer with no source links</li>
+      <li>Filter chips you can't remove</li>
+    </ul>
+  </section>
+
+  <section class="block" id="output">
+    <h2>Output format</h2>
+    <p class="lesson">When asked to build one, deliver:</p>
+    <ol class="rules">
+      <li>Pattern chosen + one sentence why</li>
+      <li>Working component (HTML/CSS/JS or React, match user's stack)</li>
+      <li>Mock data that looks real (Invoice #204, Maya Kim, q4 revenue), never lorem ipsum</li>
+      <li>All 5 states working, not just the happy path</li>
+    </ol>
+  </section>
+
+  <section class="block" id="skill">
+    <div class="code-bar">
+      <h2>Skill text</h2>
+      <button type="button" class="copy" id="copy" aria-label="Copy the search bar design skill">Copy</button>
+    </div>
+    <p class="sr" id="copy-status" role="status"></p>
+    <pre class="code" id="skill-src">---
+name: search-bar-design
+description: Design or rebuild a search bar / search UI. Use when a user asks for a search bar, search input, command palette, autocomplete, filters, or says their search looks default/useless. Never ship a tiny input with a "Go" button and no suggestions.
+---
+
+# Search Bar Design
+
+## Core rule
+A default search bar fails for 3 reasons: tiny box, no suggestions, a "Go" button.
+Every search you build must fix all three: large clear input, live feedback while typing, results without a submit click.
+
+## Step 1: Pick ONE pattern (do not combine all 10)
+Ask what the user is searching, then choose:
+
+| Pattern | Use when | Key features |
+|---|---|---|
+| 01 Spotlight | Searching records in an app (invoices, docs, people) | Centered overlay, live results as you type, ESC to close, grouped results with IDs |
+| 02 Filter Chips | E-commerce / listings | Search + removable chips (Size 10, Under $100, In stock), result count, grid updates live |
+| 03 Expanding | Space is tight in a header/nav | Icon expands to full input on click, results list below |
+| 04 Voice Search | Mobile, hands-free, accessibility | Mic button, listening waveform, live transcript into the input |
+| 05 AI Answer | Questions, not keywords ("when does my plan renew?") | Direct answer card on top, source links below it, never answer without sources |
+| 06 Recent + Trending | Empty state, repeat users | Recent searches with delete (x), trending terms before typing anything |
+| 07 Pill Search | Consumer / friendly products | Fully rounded input, autocomplete dropdown, highlighted match text |
+| 08 Command Bar | Power users, SaaS dashboards | Cmd+K, actions not just pages (New project, New teammate), keyboard shortcuts shown |
+| 09 Glass UI | Hero sections, over imagery | Frosted glass / backdrop blur, large type, minimal chrome |
+| 10 Results Panel | Mixed content types | Results grouped by type: People / Files / Pages, avatar, metadata, edited time |
+
+If unclear, default to 01 Spotlight for apps, 02 Filter Chips for shops, 08 Command Bar for dashboards.
+
+## Step 2: Build requirements (all patterns)
+- Input: min height 48px, search icon left, clear (x) button appears when typing, placeholder says what you can search ("Find anything", not "Search...")
+- Live results: debounce 150-300ms, show skeleton/loading, never blank flash
+- Keyboard: ↑ ↓ to move, Enter to select, ESC to close, Cmd+K to open if it's an overlay
+- States you must design: empty (recent/trending), typing, loading, results, no results (suggest alternatives, never just "No results.")
+- Highlight the matched text in results
+- Accessibility: label for screen readers, focus ring visible, results announced, touch target ≥44px
+
+## Step 3: Visual rules
+- One accent color for focus/active state only
+- Result rows: title + one line of metadata (ID, type, date), not title alone
+- Group results with small caps section labels when types are mixed
+- Dark or light is fine, but keep contrast on placeholder and metadata readable
+
+## Anti-patterns: reject these
+- Tiny input box in a corner
+- "Go" / "Submit" button as the only way to search
+- No suggestions, no autocomplete, no recent searches
+- Results on a new page with no live preview
+- AI answer with no source links
+- Filter chips you can't remove
+
+## Output format
+When asked to build one, deliver:
+1. Pattern chosen + one sentence why
+2. Working component (HTML/CSS/JS or React, match user's stack)
+3. Mock data that looks real (Invoice #204, Maya Kim, q4 revenue), never lorem ipsum
+4. All 5 states working, not just the happy path</pre>
+  </section>
+
+  <footer class="colophon">
+    <p>Handbook of the search-bar-design skill. This page is not part of Design rules. Mock records belong to Harbour Ledger, Northline, Fern &amp; Oak, and Relay.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var DEBOUNCE = 200;
+  var FETCH = 180;
+  var reduceMotion = function () { return root.getAttribute("data-motion") === "reduce"; };
+
+  var ledger = [
+    { id: "inv-204", group: "Invoices", title: "Invoice #204", meta: "INV-204 · Maya Kim · Due 12 Jan", keys: "invoice 204 maya kim" },
+    { id: "inv-198", group: "Invoices", title: "Invoice #198", meta: "INV-198 · Jonah Adeyemi · Paid 2 Dec", keys: "invoice 198 jonah adeyemi" },
+    { id: "inv-211", group: "Invoices", title: "Invoice #211", meta: "INV-211 · Priya Shah · Draft", keys: "invoice 211 priya shah" },
+    { id: "p-maya", group: "People", title: "Maya Kim", meta: "Finance lead · Harbour Ledger", keys: "maya kim finance", avatar: "MK" },
+    { id: "p-jonah", group: "People", title: "Jonah Adeyemi", meta: "Accounts · Harbour Ledger", keys: "jonah adeyemi accounts", avatar: "JA" },
+    { id: "p-priya", group: "People", title: "Priya Shah", meta: "Ops · Harbour desk", keys: "priya shah ops", avatar: "PS" },
+    { id: "d-q4", group: "Docs", title: "q4 revenue", meta: "DOC-88 · Spreadsheet · Edited 18 Dec", keys: "q4 revenue spreadsheet" },
+    { id: "d-lease", group: "Docs", title: "Harbour lease", meta: "DOC-41 · PDF · Edited 3 Nov", keys: "harbour lease pdf" }
+  ];
+
+  var shoes = [
+    { title: "Harbour Trail 2", meta: "Size 10 · $89 · In stock", size: 10, price: 89, stock: true, keys: "harbour trail" },
+    { title: "Northline Court", meta: "Size 10 · $74 · In stock", size: 10, price: 74, stock: true, keys: "northline court" },
+    { title: "Cedar Hiker", meta: "Size 9 · $128 · In stock", size: 9, price: 128, stock: true, keys: "cedar hiker" },
+    { title: "Pier Runner", meta: "Size 10 · $96 · Sold out", size: 10, price: 96, stock: false, keys: "pier runner" },
+    { title: "Quay Walk", meta: "Size 8 · $64 · In stock", size: 8, price: 64, stock: true, keys: "quay walk" },
+    { title: "Lantern Road", meta: "Size 10 · $110 · In stock", size: 10, price: 110, stock: true, keys: "lantern road" }
+  ];
+
+  var desk = [
+    { id: "p-priya", group: "People", title: "Priya Shah", meta: "Ops · Harbour desk", keys: "priya shah" },
+    { id: "d-lease", group: "Docs", title: "Harbour lease", meta: "DOC-41 · Edited 3 Nov", keys: "harbour lease" },
+    { id: "pg-bill", group: "Pages", title: "Billing", meta: "Page · Updated today", keys: "billing page" }
+  ];
+
+  var cafe = [
+    { id: "oat", group: "Drinks", title: "Oat latte", meta: "Fern & Oak · $5.40", keys: "oat latte coffee" },
+    { id: "card", group: "Drinks", title: "Cardamom mocha", meta: "Fern & Oak · $5.80", keys: "cardamom mocha" },
+    { id: "bun", group: "Bakery", title: "Cardamom bun", meta: "Baked 7:10 · $4.20", keys: "cardamom bun bakery" },
+    { id: "rye", group: "Bakery", title: "Harbour rye toast", meta: "Until 11:00 · $6.50", keys: "rye toast" }
+  ];
+
+  var commands = [
+    { id: "new-project", group: "Actions", title: "New project", meta: "Creates a blank Relay project", keys: "new project", shortcut: "⌘N" },
+    { id: "new-mate", group: "Actions", title: "New teammate", meta: "Invite by email", keys: "new teammate invite", shortcut: "⌘I" },
+    { id: "inv-204", group: "Records", title: "Invoice #204", meta: "Maya Kim · Due 12 Jan", keys: "invoice 204 maya", shortcut: "↵" },
+    { id: "q4", group: "Records", title: "q4 revenue", meta: "Spreadsheet · Edited 18 Dec", keys: "q4 revenue", shortcut: "↵" },
+    { id: "billing", group: "Pages", title: "Open billing", meta: "Page · Plan and invoices", keys: "billing plan", shortcut: "G B" }
+  ];
+
+  var places = [
+    { id: "lisbon", group: "Cities", title: "Lisbon tram 28", meta: "Alfama · 18 min ride", keys: "lisbon tram" },
+    { id: "taipei", group: "Cities", title: "Taipei 101", meta: "Xinyi · Evening deck", keys: "taipei 101" },
+    { id: "harbour", group: "Places", title: "Victoria Harbour", meta: "Star Ferry · Night crossing", keys: "victoria harbour ferry" }
+  ];
+
+  var mixed = [
+    { id: "p-maya", group: "People", title: "Maya Kim", meta: "Finance lead · Active today", keys: "maya kim", avatar: "MK" },
+    { id: "p-luis", group: "People", title: "Luis Ortega", meta: "Design · Edited 2h ago", keys: "luis ortega", avatar: "LO" },
+    { id: "f-q4", group: "Files", title: "q4 revenue", meta: "XLSX · Edited 18 Dec", keys: "q4 revenue file" },
+    { id: "f-204", group: "Files", title: "Invoice #204.pdf", meta: "PDF · Edited 12 Dec", keys: "invoice 204 pdf" },
+    { id: "pg-team", group: "Pages", title: "Team seats", meta: "Page · Edited yesterday", keys: "team seats page" },
+    { id: "pg-bill", group: "Pages", title: "Billing", meta: "Page · Edited 4 Dec", keys: "billing page" }
+  ];
+
+  var answers = [
+    {
+      keys: "when does my plan renew renew plan",
+      title: "when does my plan renew?",
+      answer: "Your Harbour Team plan renews on 14 January 2027. Visa ending 4412 is the card on file.",
+      sources: [
+        { id: "src-billing", title: "Billing · Plan renewal", note: "Harbour Team renews yearly on 14 January. Next charge is $1,440 for 12 seats." },
+        { id: "src-inv", title: "Invoice #204 · December seats", note: "Invoice #204 billed Maya Kim $4,820, including the December seat charge." }
+      ]
+    },
+    {
+      keys: "what is invoice 204 invoice 204",
+      title: "what is invoice 204?",
+      answer: "Invoice #204 is Maya Kim’s December seat charge for $4,820, due 12 January.",
+      sources: [
+        { id: "src-inv", title: "Invoice #204 · Maya Kim", note: "Issued 12 December. Status: due 12 January. Owner: Maya Kim." },
+        { id: "src-q4", title: "q4 revenue · December close", note: "q4 revenue includes Invoice #204 in the December close." }
+      ]
+    }
+  ];
+
+  var recentSeed = ["Invoice #204", "Maya Kim", "q4 revenue"];
+  var trending = ["Harbour lease", "December payroll", "Team seats"];
+  var recent = recentSeed.slice();
+
+  function escapeHtml(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlight(text, query) {
+    var src = String(text);
+    var q = String(query || "").trim();
+    if (!q) return escapeHtml(src);
+    var lower = src.toLowerCase();
+    var needle = q.toLowerCase();
+    var out = "";
+    var i = 0;
+    while (i < src.length) {
+      var at = lower.indexOf(needle, i);
+      if (at === -1) {
+        out += escapeHtml(src.slice(i));
+        break;
+      }
+      out += escapeHtml(src.slice(i, at)) + "<mark>" + escapeHtml(src.slice(at, at + needle.length)) + "</mark>";
+      i = at + needle.length;
+    }
+    return out;
+  }
+
+  function matches(item, query) {
+    var q = query.trim().toLowerCase();
+    if (!q) return true;
+    var hay = (item.title + " " + item.meta + " " + (item.keys || "") + " " + (item.id || "")).toLowerCase();
+    return q.split(/\s+/).every(function (part) { return hay.indexOf(part) !== -1; });
+  }
+
+  function announce(el, text) {
+    if (!el) return;
+    var next = text;
+    if (el.textContent === next) next += "\u00a0";
+    el.textContent = next;
+  }
+
+  function iconSearch() {
+    return '<svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  }
+
+  var engines = {};
+
+  function mountSearch(host, cfg) {
+    var uid = cfg.id;
+    host.innerHTML =
+      '<search>' +
+        '<form data-form>' +
+          '<label class="sr" for="' + uid + '-q">' + escapeHtml(cfg.label) + '</label>' +
+          '<div class="field' + (cfg.pill ? " is-pill" : "") + '">' +
+            iconSearch() +
+            '<input id="' + uid + '-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + uid + '-list" aria-describedby="' + uid + '-status" placeholder="' + escapeHtml(cfg.placeholder) + '" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">' +
+            '<button type="button" class="clear" data-clear hidden aria-label="Clear search">✕</button>' +
+          '</div>' +
+        '</form>' +
+      '</search>' +
+      '<p class="sr" id="' + uid + '-status" data-status role="status"></p>' +
+      '<div class="panel" id="' + uid + '-list" data-panel role="listbox" aria-label="' + escapeHtml(cfg.label) + ' results"></div>' +
+      '<p class="picked" data-picked></p>';
+
+    var input = host.querySelector("input");
+    var clearBtn = host.querySelector("[data-clear]");
+    var panel = host.querySelector("[data-panel]");
+    var status = host.querySelector("[data-status]");
+    var picked = host.querySelector("[data-picked]");
+    var form = host.querySelector("[data-form]");
+    var timer = 0;
+    var fetchTimer = 0;
+    var active = -1;
+    var rows = [];
+    var hold = "";
+    var lastPanel = panel.innerHTML;
+
+    function setClear() {
+      clearBtn.hidden = !input.value;
+    }
+
+    function currentItems(query) {
+      var list = cfg.items.slice();
+      if (cfg.filter) list = cfg.filter(list, query);
+      else if (query.trim()) list = list.filter(function (item) { return matches(item, query); });
+      return list;
+    }
+
+    function suggestions(query) {
+      return (cfg.alts || ["Invoice #204", "Maya Kim", "q4 revenue"]).slice(0, 3);
+    }
+
+    function renderEmpty() {
+      var html = '<div class="empty-block">';
+      if (cfg.recent) {
+        html += '<p class="group-label">Recent</p><div class="term-row">';
+        recent.forEach(function (term, i) {
+          html += '<span class="chip"><button type="button" class="term" data-term="' + escapeHtml(term) + '" style="border:0;background:transparent;padding:0;min-height:2.75rem">' + escapeHtml(term) + '</button><button type="button" class="recent-x" data-drop="' + i + '" aria-label="Remove ' + escapeHtml(term) + '">✕</button></span>';
+        });
+        html += "</div>";
+      }
+      html += '<p class="group-label">Trending</p><div class="term-row">';
+      (cfg.trending || trending).forEach(function (term) {
+        html += '<button type="button" class="term" data-term="' + escapeHtml(term) + '">' + escapeHtml(term) + "</button>";
+      });
+      html += "</div></div>";
+      panel.innerHTML = html;
+      input.setAttribute("aria-expanded", "true");
+      rows = [];
+      active = -1;
+      announce(status, "Recent and trending searches");
+    }
+
+    function renderLoading() {
+      if (cfg.ai) {
+        var card = document.getElementById("ai-card");
+        var note = document.getElementById("ai-note");
+        if (card) card.hidden = true;
+        if (note) note.hidden = true;
+      }
+      panel.hidden = false;
+      panel.innerHTML = '<div class="skel" aria-hidden="true"><span></span><span></span><span></span></div>';
+      panel.setAttribute("aria-busy", "true");
+      announce(status, "Loading results");
+    }
+
+    function renderNone(query) {
+      var html = '<div class="none"><p>Nothing matches “' + escapeHtml(query) + '”. Try one of these:</p><div class="alts">';
+      suggestions(query).forEach(function (term) {
+        html += '<button type="button" class="term" data-term="' + escapeHtml(term) + '">' + escapeHtml(term) + "</button>";
+      });
+      html += "</div></div>";
+      panel.innerHTML = html;
+      panel.removeAttribute("aria-busy");
+      announce(status, "No matches. Suggestions are available.");
+      if (cfg.onResults) cfg.onResults([], query);
+    }
+
+    function renderResults(list, query) {
+      var html = "";
+      var last = "";
+      rows = list;
+      list.forEach(function (item, i) {
+        if (cfg.group && item.group && item.group !== last) {
+          html += '<p class="group-label">' + escapeHtml(item.group) + "</p>";
+          last = item.group;
+        }
+        html += '<button type="button" class="hit' + (i === active ? " is-active" : "") + '" role="option" id="' + uid + "-opt-" + i + '" data-index="' + i + '" aria-selected="' + (i === active ? "true" : "false") + '">';
+        html += item.avatar ? '<span class="avatar" aria-hidden="true">' + escapeHtml(item.avatar) + "</span>" : "<span></span>";
+        html += '<span><span class="hit-title">' + highlight(item.title, query) + '</span><br><span class="hit-meta">' + highlight(item.meta, query) + "</span></span>";
+        html += item.shortcut ? '<span class="kbd">' + escapeHtml(item.shortcut) + "</span>" : "<span></span>";
+        html += "</button>";
+      });
+      panel.innerHTML = html;
+      panel.removeAttribute("aria-busy");
+      input.setAttribute("aria-expanded", "true");
+      if (active >= 0) input.setAttribute("aria-activedescendant", uid + "-opt-" + active);
+      else input.removeAttribute("aria-activedescendant");
+      announce(status, list.length + (list.length === 1 ? " result" : " results"));
+      if (cfg.onResults) cfg.onResults(list, query);
+    }
+
+    function showFor(query, mode) {
+      hold = mode || "";
+      panel.hidden = false;
+      if (mode === "loading") {
+        if (cfg.ai) {
+          var loadingCard = document.getElementById("ai-card");
+          var loadingNote = document.getElementById("ai-note");
+          if (loadingCard) loadingCard.hidden = true;
+          if (loadingNote) loadingNote.hidden = true;
+        }
+        renderLoading();
+        return;
+      }
+      if (!query.trim()) {
+        renderEmpty();
+        if (cfg.onResults) cfg.onResults(cfg.items.slice(), "");
+        return;
+      }
+      if (cfg.ai) {
+        renderAi(query, mode);
+        return;
+      }
+      var list = currentItems(query);
+      if (!list.length) renderNone(query);
+      else renderResults(list, query);
+    }
+
+    function renderAi(query, mode) {
+      var card = document.getElementById("ai-card");
+      var text = document.getElementById("ai-text");
+      var sources = document.getElementById("ai-sources");
+      var note = document.getElementById("ai-note");
+      var hit = answers.filter(function (row) { return matches({ title: row.title, meta: row.answer, keys: row.keys }, query); })[0];
+      if (mode === "loading") {
+        card.hidden = true;
+        panel.hidden = false;
+        renderLoading();
+        return;
+      }
+      if (!hit) {
+        card.hidden = true;
+        note.hidden = true;
+        panel.hidden = false;
+        renderNone(query);
+        return;
+      }
+      panel.innerHTML = "";
+      panel.removeAttribute("aria-busy");
+      panel.hidden = true;
+      card.hidden = false;
+      text.textContent = hit.answer;
+      sources.innerHTML = hit.sources.map(function (src) {
+        return '<a href="#' + src.id + '" data-source="' + src.id + '">' + escapeHtml(src.title) + "</a>";
+      }).join("");
+      note.hidden = true;
+      announce(status, "Answer ready, with " + hit.sources.length + " sources");
+      rows = [];
+    }
+
+    function run(query, immediate) {
+      window.clearTimeout(timer);
+      window.clearTimeout(fetchTimer);
+      setClear();
+      if (hold === "loading") return;
+      if (!query.trim()) {
+        showFor("", "");
+        return;
+      }
+      announce(status, "Typing");
+      if (immediate) {
+        renderLoading();
+        fetchTimer = window.setTimeout(function () { showFor(query, ""); }, reduceMotion() ? 0 : FETCH);
+        return;
+      }
+      timer = window.setTimeout(function () {
+        renderLoading();
+        fetchTimer = window.setTimeout(function () { showFor(query, ""); }, reduceMotion() ? 0 : FETCH);
+      }, DEBOUNCE);
+    }
+
+    function choose(item) {
+      if (!item) return;
+      picked.textContent = "Selected " + item.title + " · " + item.meta;
+      announce(status, "Selected " + item.title);
+      if (cfg.onPick) cfg.onPick(item);
+    }
+
+    function move(delta) {
+      if (!rows.length) return;
+      active = (active + delta + rows.length) % rows.length;
+      renderResults(rows, input.value);
+      var el = document.getElementById(uid + "-opt-" + active);
+      if (el) el.scrollIntoView({ block: "nearest" });
+    }
+
+    input.addEventListener("input", function () {
+      hold = "";
+      if (root.getAttribute("data-state") !== "live") {
+        root.setAttribute("data-state", "live");
+      }
+      run(input.value, false);
+    });
+
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") { event.preventDefault(); move(1); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); move(-1); }
+      else if (event.key === "Enter") {
+        if (event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        if (active >= 0) choose(rows[active]);
+        else if (rows[0]) choose(rows[0]);
+      } else if (event.key === "Escape") {
+        if (input.value) {
+          input.value = "";
+          run("", true);
+        }
+        if (cfg.onEscape) cfg.onEscape();
+      }
+    });
+
+    form.addEventListener("submit", function (event) { event.preventDefault(); });
+
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      input.focus();
+      hold = "";
+      run("", true);
+    });
+
+    panel.addEventListener("click", function (event) {
+      var term = event.target.closest("[data-term]");
+      var drop = event.target.closest("[data-drop]");
+      var hit = event.target.closest("[data-index]");
+      if (drop) {
+        recent.splice(Number(drop.getAttribute("data-drop")), 1);
+        renderEmpty();
+        return;
+      }
+      if (term) {
+        input.value = term.getAttribute("data-term");
+        input.focus();
+        run(input.value, true);
+        return;
+      }
+      if (hit) choose(rows[Number(hit.getAttribute("data-index"))]);
+    });
+
+    engines[cfg.id] = {
+      input: input,
+      setQuery: function (value, mode) {
+        input.value = value;
+        setClear();
+        window.clearTimeout(timer);
+        window.clearTimeout(fetchTimer);
+        if (mode === "live") run(value, true);
+        else showFor(value, mode);
+      },
+      focus: function () { input.focus(); },
+      resetRecent: function () { recent = recentSeed.slice(); }
+    };
+
+    showFor("", "");
+    lastPanel = panel.innerHTML;
+    return engines[cfg.id];
+  }
+
+  mountSearch(document.querySelector('[data-search="after"]'), {
+    id: "after",
+    label: "Find invoices, people, or docs",
+    placeholder: "Find invoices",
+    items: ledger,
+    group: true,
+    recent: true,
+    alts: ["Invoice #204", "Maya Kim", "q4 revenue"]
+  });
+
+  mountSearch(document.querySelector('[data-search="spotlight"]'), {
+    id: "spotlight",
+    label: "Find invoices, docs, and people",
+    placeholder: "Find invoices",
+    items: ledger,
+    group: true,
+    recent: true,
+    alts: ["Invoice #204", "Maya Kim", "q4 revenue"],
+    onEscape: function () { closeOverlay("spotlight"); }
+  });
+
+  var chipState = { size: true, under: true, stock: true, query: "" };
+
+  function filteredShoes() {
+    return shoes.filter(function (item) {
+      if (chipState.query && !matches(item, chipState.query)) return false;
+      if (chipState.size && item.size !== 10) return false;
+      if (chipState.under && item.price >= 100) return false;
+      if (chipState.stock && !item.stock) return false;
+      return true;
+    });
+  }
+
+  function paintChips() {
+    var row = document.getElementById("chip-row");
+    var chips = [];
+    if (chipState.size) chips.push({ id: "size", label: "Size 10" });
+    if (chipState.under) chips.push({ id: "under", label: "Under $100" });
+    if (chipState.stock) chips.push({ id: "stock", label: "In stock" });
+    row.innerHTML = chips.map(function (chip) {
+      return '<span class="chip">' + escapeHtml(chip.label) + '<button type="button" class="chip-x" data-chip="' + chip.id + '" aria-label="Remove ' + escapeHtml(chip.label) + '">✕</button></span>';
+    }).join("");
+    var list = filteredShoes();
+    document.getElementById("chip-count").textContent = list.length + (list.length === 1 ? " pair" : " pairs");
+    document.getElementById("chip-grid").innerHTML = list.map(function (item) {
+      return '<article class="card"><strong>' + highlight(item.title, chipState.query) + "</strong><span>" + escapeHtml(item.meta) + "</span></article>";
+    }).join("") || '<p class="none">No pairs match these filters. Remove a chip or try Harbour Trail.</p>';
+  }
+
+  document.getElementById("chip-row").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-chip]");
+    if (!btn) return;
+    chipState[btn.getAttribute("data-chip")] = false;
+    paintChips();
+  });
+
+  mountSearch(document.querySelector('[data-search="chips"]'), {
+    id: "chips",
+    label: "Find shoes by name",
+    placeholder: "Find trail shoes",
+    items: shoes.map(function (item) {
+      return { id: item.title, group: "Shoes", title: item.title, meta: item.meta, keys: item.keys };
+    }),
+    recent: false,
+    trending: ["Harbour Trail 2", "Northline Court", "Quay Walk"],
+    alts: ["Harbour Trail 2", "Northline Court", "Quay Walk"],
+    onResults: function (list, query) {
+      chipState.query = query;
+      paintChips();
+    }
+  });
+  paintChips();
+
+  mountSearch(document.querySelector('[data-search="expanding"]'), {
+    id: "expanding",
+    label: "Find people, docs, and pages",
+    placeholder: "Find people",
+    items: desk,
+    group: true,
+    recent: true,
+    alts: ["Priya Shah", "Harbour lease", "Billing"],
+    onEscape: function () { shutExpand(); }
+  });
+
+  mountSearch(document.querySelector('[data-search="voice"]'), {
+    id: "voice",
+    label: "Find invoices by voice or typing",
+    placeholder: "Find Maya Kim",
+    items: ledger,
+    group: true,
+    recent: true,
+    alts: ["Invoice #204", "Maya Kim", "q4 revenue"]
+  });
+
+  mountSearch(document.querySelector('[data-search="ai"]'), {
+    id: "ai",
+    label: "Ask a billing question",
+    placeholder: "Ask a question",
+    items: answers.map(function (row) { return { title: row.title, meta: "Question", keys: row.keys }; }),
+    ai: true,
+    recent: false,
+    trending: ["when does my plan renew?", "what is invoice 204?"],
+    alts: ["when does my plan renew?", "what is invoice 204?"]
+  });
+
+  document.getElementById("ai-sources").addEventListener("click", function (event) {
+    var link = event.target.closest("[data-source]");
+    if (!link) return;
+    event.preventDefault();
+    var id = link.getAttribute("data-source");
+    var found = null;
+    answers.forEach(function (row) {
+      row.sources.forEach(function (src) { if (src.id === id) found = src; });
+    });
+    var note = document.getElementById("ai-note");
+    if (!found) return;
+    note.hidden = false;
+    note.setAttribute("data-source-id", found.id);
+    note.textContent = found.note;
+  });
+
+  mountSearch(document.querySelector('[data-search="recent"]'), {
+    id: "recent",
+    label: "Find Harbour records",
+    placeholder: "Find records",
+    items: ledger,
+    group: true,
+    recent: true,
+    alts: ["Invoice #204", "Maya Kim", "q4 revenue"]
+  });
+
+  mountSearch(document.querySelector('[data-search="pill"]'), {
+    id: "pill",
+    label: "Find a drink or bake",
+    placeholder: "Find a drink",
+    items: cafe,
+    group: true,
+    pill: true,
+    recent: true,
+    trending: ["Oat latte", "Cardamom bun", "Harbour rye toast"],
+    alts: ["Oat latte", "Cardamom bun", "Harbour rye toast"]
+  });
+
+  mountSearch(document.querySelector('[data-search="command"]'), {
+    id: "command",
+    label: "Run a command or open a record",
+    placeholder: "Find a command",
+    items: commands,
+    group: true,
+    recent: false,
+    trending: ["New project", "New teammate", "Invoice #204"],
+    alts: ["New project", "New teammate", "Invoice #204"],
+    onEscape: function () { closeOverlay("command"); }
+  });
+
+  mountSearch(document.querySelector('[data-search="glass"]'), {
+    id: "glass",
+    label: "Find a city or crossing",
+    placeholder: "Find a city",
+    items: places,
+    group: true,
+    recent: false,
+    trending: ["Lisbon tram 28", "Taipei 101", "Victoria Harbour"],
+    alts: ["Lisbon tram 28", "Taipei 101", "Victoria Harbour"]
+  });
+
+  mountSearch(document.querySelector('[data-search="panel"]'), {
+    id: "panel",
+    label: "Find people, files, and pages",
+    placeholder: "Find people",
+    items: mixed,
+    group: true,
+    recent: true,
+    alts: ["Maya Kim", "q4 revenue", "Billing"]
+  });
+
+  function demoEl(name) {
+    return document.querySelector('[data-demo="' + name + '"]');
+  }
+
+  function openOverlay(name) {
+    var demo = demoEl(name);
+    if (!demo) return;
+    var overlay = demo.querySelector("[data-overlay]");
+    if (!overlay) return;
+    overlay.hidden = false;
+    overlay.classList.add("is-open");
+    var engine = engines[name];
+    if (engine) engine.focus();
+  }
+
+  function closeOverlay(name) {
+    var demo = demoEl(name);
+    if (!demo) return;
+    var overlay = demo.querySelector("[data-overlay]");
+    if (!overlay) return;
+    overlay.classList.remove("is-open");
+    overlay.hidden = true;
+    var openBtn = demo.querySelector("[data-open]");
+    if (openBtn) openBtn.focus();
+  }
+
+  function shutExpand() {
+    var slot = document.querySelector("[data-expand]");
+    if (!slot) return;
+    slot.classList.add("is-shut");
+    var btn = slot.querySelector("[data-expand-open]");
+    if (btn) btn.hidden = false;
+  }
+
+  function openExpand() {
+    var slot = document.querySelector("[data-expand]");
+    if (!slot) return;
+    slot.classList.remove("is-shut");
+    var btn = slot.querySelector("[data-expand-open]");
+    if (btn) btn.hidden = true;
+    engines.expanding.focus();
+  }
+
+  document.querySelectorAll("[data-open]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      openOverlay(btn.closest("[data-demo]").getAttribute("data-demo"));
+    });
+  });
+  document.querySelectorAll("[data-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      closeOverlay(btn.closest("[data-demo]").getAttribute("data-demo"));
+    });
+  });
+  document.querySelectorAll("[data-overlay]").forEach(function (overlay) {
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) closeOverlay(overlay.closest("[data-demo]").getAttribute("data-demo"));
+    });
+    overlay.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab") return;
+      var nodes = Array.prototype.slice.call(overlay.querySelectorAll("button, input, a[href]")).filter(function (el) {
+        return !el.hidden && el.offsetParent !== null;
+      });
+      if (!nodes.length) return;
+      var first = nodes[0];
+      var last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  });
+  document.querySelector("[data-expand-open]").addEventListener("click", openExpand);
+
+  document.addEventListener("keydown", function (event) {
+    var pattern = root.getAttribute("data-pattern");
+    if ((event.metaKey || event.ctrlKey) && (event.key === "k" || event.key === "K")) {
+      if (pattern === "spotlight" || pattern === "command") {
+        event.preventDefault();
+        openOverlay(pattern);
+      }
+    }
+    if (event.key === "Escape") {
+      if (pattern === "spotlight" || pattern === "command") closeOverlay(pattern);
+      if (pattern === "expanding") shutExpand();
+    }
+  });
+
+  var voiceTimer = 0;
+  function simulateVoice() {
+    var wave = document.getElementById("voice-wave");
+    var status = document.getElementById("voice-caption");
+    var phrase = "Maya Kim";
+    var i = 0;
+    window.clearTimeout(voiceTimer);
+    wave.classList.add("is-live");
+    status.textContent = "Listening…";
+    engines.voice.setQuery("", "empty");
+    function tick() {
+      i += 1;
+      engines.voice.input.value = phrase.slice(0, i);
+      engines.voice.input.dispatchEvent(new Event("input"));
+      if (i < phrase.length) voiceTimer = window.setTimeout(tick, reduceMotion() ? 0 : 45);
+      else {
+        wave.classList.remove("is-live");
+        status.textContent = "Transcript filled the input.";
+        engines.voice.setQuery(phrase, "live");
+      }
+    }
+    if (reduceMotion()) {
+      engines.voice.setQuery(phrase, "live");
+      wave.classList.remove("is-live");
+      status.textContent = "Transcript filled the input.";
+    } else tick();
+  }
+
+  (function placeMic() {
+    var field = document.querySelector('[data-search="voice"] .field');
+    var mic = document.getElementById("voice-sim");
+    if (field && mic) field.appendChild(mic);
+  })();
+  document.getElementById("voice-sim").addEventListener("click", simulateVoice);
+
+  var Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var realBtn = document.getElementById("voice-real");
+  if (Speech) {
+    realBtn.hidden = false;
+    realBtn.addEventListener("click", function () {
+      try {
+        var rec = new Speech();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        document.getElementById("voice-wave").classList.add("is-live");
+        document.getElementById("voice-caption").textContent = "Listening with the microphone…";
+        rec.onresult = function (event) {
+          var text = "";
+          for (var i = 0; i < event.results.length; i++) text += event.results[i][0].transcript;
+          engines.voice.setQuery(text, "live");
+        };
+        rec.onend = function () {
+          document.getElementById("voice-wave").classList.remove("is-live");
+        };
+        rec.start();
+      } catch (err) {
+        document.getElementById("voice-caption").textContent = "Microphone is unavailable. Simulated listen still works.";
+      }
+    });
+  }
+
+  var samples = {
+    after: { typing: "May", results: "Maya", none: "zzqx" },
+    spotlight: { typing: "Inv", results: "Maya", none: "zzqx" },
+    chips: { typing: "tra", results: "trail", none: "zzqx" },
+    expanding: { typing: "Pri", results: "Priya", none: "zzqx" },
+    voice: { typing: "May", results: "Maya Kim", none: "zzqx" },
+    ai: { typing: "when", results: "when does my plan renew?", none: "zzqx" },
+    recent: { typing: "q4", results: "q4 revenue", none: "zzqx" },
+    pill: { typing: "car", results: "cardamom", none: "zzqx" },
+    command: { typing: "New", results: "New project", none: "zzqx" },
+    glass: { typing: "Tai", results: "Taipei", none: "zzqx" },
+    panel: { typing: "May", results: "Maya", none: "zzqx" }
+  };
+
+  function applyState() {
+    var pattern = root.getAttribute("data-pattern");
+    var state = root.getAttribute("data-state");
+    document.querySelectorAll(".demo[data-demo]").forEach(function (demo) {
+      demo.hidden = demo.getAttribute("data-demo") !== pattern;
+    });
+    if (pattern === "spotlight" || pattern === "command") {
+      if (state !== "live") openOverlay(pattern);
+    }
+    if (pattern === "expanding" && state !== "live") openExpand();
+    var engine = engines[pattern];
+    if (!engine) return;
+    var sample = samples[pattern];
+    if (state === "empty") engine.setQuery("", "empty");
+    else if (state === "typing") engine.setQuery(sample.typing, "results");
+    else if (state === "loading") engine.setQuery(sample.results, "loading");
+    else if (state === "results") engine.setQuery(sample.results, "results");
+    else if (state === "none") engine.setQuery(sample.none, "results");
+    if (pattern === "chips") {
+      chipState.query = engine.input.value;
+      paintChips();
+    }
+  }
+
+  function pulse() {
+    if (root.getAttribute("data-motion") !== "on") return;
+    var stage = document.getElementById("stage");
+    stage.classList.remove("is-swap");
+    void stage.offsetWidth;
+    stage.classList.add("is-swap");
+  }
+
+  document.getElementById("stage").addEventListener("animationend", function () {
+    document.getElementById("stage").classList.remove("is-swap");
+  });
+
+  function reveal(btn) {
+    var scroller = btn.closest(".pills");
+    if (!scroller) return;
+    var left = btn.offsetLeft - scroller.offsetLeft;
+    var right = left + btn.offsetWidth;
+    if (left < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, left - 8);
+    else if (right > scroller.scrollLeft + scroller.clientWidth) {
+      scroller.scrollLeft = right - scroller.clientWidth + 8;
+    }
+  }
+
+  function bind(group) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[role='radio']"));
+    var attr = group.getAttribute("data-attr");
+    function select(btn, opts) {
+      buttons.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      root.setAttribute(attr, btn.getAttribute("data-value"));
+      if (!(opts && opts.init)) {
+        try { localStorage.setItem(group.getAttribute("data-store"), btn.getAttribute("data-value")); } catch (e) {}
+        var params = new URLSearchParams(location.search);
+        var key = attr === "data-view" ? "view" : attr === "data-state" ? "state" : "pattern";
+        params.set(key, btn.getAttribute("data-value"));
+        history.replaceState(null, "", "?" + params.toString());
+        if (opts && opts.focus) btn.focus();
+        reveal(btn);
+        pulse();
+      }
+      if (attr !== "data-view") applyState();
+    }
+    buttons.forEach(function (btn, index) {
+      btn.addEventListener("click", function () { select(btn, { scroll: true }); });
+      btn.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = buttons[(index + 1) % buttons.length];
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = buttons[(index - 1 + buttons.length) % buttons.length];
+        else if (event.key === "Home") next = buttons[0];
+        else if (event.key === "End") next = buttons[buttons.length - 1];
+        if (!next || next === btn) return;
+        event.preventDefault();
+        select(next, { focus: true });
+      });
+    });
+    var current = root.getAttribute(attr);
+    var match = buttons.filter(function (b) { return b.getAttribute("data-value") === current; })[0] || buttons[0];
+    select(match, { init: true });
+  }
+
+  document.querySelectorAll(".pills [role='radiogroup']").forEach(bind);
+
+  document.getElementById("tiny-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    document.getElementById("tiny-note").textContent = "Go sent the query to a new page. There is still no live preview.";
+  });
+
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.setAttribute("aria-hidden", "true");
+        area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0;";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        try { area.setSelectionRange(0, area.value.length); } catch (err) {}
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      });
+    }
+    if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  var button = document.getElementById("copy");
+  var status = document.getElementById("copy-status");
+  var src = document.getElementById("skill-src");
+  var copyTimer = 0;
+  function resetCopy() {
+    button.textContent = "Copy";
+    button.classList.remove("is-done", "is-fail");
+    button.setAttribute("aria-label", "Copy the search bar design skill");
+  }
+  button.addEventListener("click", function () {
+    copyText(src.textContent.replace(/^\n/, "").replace(/\s+$/, "")).then(function () {
+      button.textContent = "Copied";
+      button.classList.add("is-done");
+      button.classList.remove("is-fail");
+      status.textContent = "Copied the search bar design skill";
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(resetCopy, 1600);
+    }).catch(function () {
+      button.textContent = "Failed";
+      button.classList.add("is-fail");
+      button.classList.remove("is-done");
+      status.textContent = "Could not copy the search bar design skill";
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(resetCopy, 1600);
+    });
+  });
+})();
+</script>
+<script src="shared/site-header.js?v=81" defer></script>
+</body>
+</html>
