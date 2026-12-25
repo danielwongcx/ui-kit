@@ -273,6 +273,8 @@
     position: absolute;
     top: 0.25rem;
     left: 0;
+    flex: none;
+    width: 0;
     height: calc(100% - 0.5rem);
     background: var(--primary);
     border-radius: 2rem;
@@ -281,9 +283,11 @@
 
   .tabs button[aria-selected="true"] { color: var(--primary-ink); }
 
-  html[data-motion="on"] .tabs.is-glide .pill {
+  html[data-motion="on"] .tabs.is-glide.is-ready .pill {
     transition: transform 300ms var(--ease), width 300ms var(--ease);
   }
+
+  .tabs.is-snap .pill { transition: none; }
 
   .count {
     font-size: 2rem;
@@ -949,13 +953,27 @@
   document.querySelectorAll("[data-tabs]").forEach(function (list) {
     var pill = list.querySelector(".pill");
     var tabs = Array.prototype.slice.call(list.querySelectorAll("[role='tab']"));
-    function place(tab) {
-      pill.style.width = tab.offsetWidth + "px";
-      pill.style.transform = "translateX(" + tab.offsetLeft + "px)";
+    var placed = "";
+    function selected() {
+      return tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0];
+    }
+    function place(tab, glide) {
+      var listRect = list.getBoundingClientRect();
+      var tabRect = tab.getBoundingClientRect();
+      var snap = !glide || !motionOn();
+      placed = [tabRect.left, tabRect.width, listRect.left, listRect.width].join(":");
+      if (snap) list.classList.add("is-snap");
+      pill.style.width = tabRect.width + "px";
+      pill.style.transform = "translateX(" + (tabRect.left - listRect.left) + "px)";
+      if (snap) {
+        pill.getBoundingClientRect();
+        list.classList.remove("is-snap");
+      }
+      list.classList.add("is-ready");
     }
     function select(tab) {
       tabs.forEach(function (t) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
-      place(tab);
+      place(tab, true);
     }
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () { select(tab); });
@@ -969,10 +987,22 @@
         select(next);
       });
     });
-    place(tabs[0]);
-    window.addEventListener("resize", function () {
-      place(tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0]);
-    });
+    function sync() {
+      var tab = selected();
+      var listRect = list.getBoundingClientRect();
+      var tabRect = tab.getBoundingClientRect();
+      var key = [tabRect.left, tabRect.width, listRect.left, listRect.width].join(":");
+      if (key === placed && list.classList.contains("is-ready")) return;
+      place(tab, false);
+    }
+    sync();
+    window.addEventListener("resize", sync);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(sync);
+      ro.observe(list);
+      tabs.forEach(function (tab) { ro.observe(tab); });
+    }
   });
 
   var counts = { jump: 128, roll: 128 };
