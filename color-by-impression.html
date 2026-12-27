@@ -305,6 +305,27 @@
     font-size: 0.75rem;
   }
 
+  .pill-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 1rem;
+  }
+
+  .pill-label {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
   .pills {
     display: flex;
     flex-wrap: nowrap;
@@ -320,6 +341,11 @@
     scroll-padding-inline: 0.5rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .pill-row .pills {
+    flex: 1 1 auto;
+    margin-top: 0;
   }
 
   .pills::-webkit-scrollbar { display: none; }
@@ -860,34 +886,43 @@
       </div>
 
       <div class="view-compare">
-        <div class="pills">
-          <div role="radiogroup" aria-label="Left plate" data-attr="data-a" data-store="color-by-impression-a" data-param="a">
-            <button type="button" role="radio" data-value="trustworthy" aria-checked="false">Trustworthy</button>
-            <button type="button" role="radio" data-value="beginner" aria-checked="false">Beginner-friendly</button>
-            <button type="button" role="radio" data-value="intellectual" aria-checked="false">Intellectual</button>
-            <button type="button" role="radio" data-value="curiosity" aria-checked="false">Curiosity</button>
-            <button type="button" role="radio" data-value="erudite" aria-checked="false">Erudite</button>
-            <button type="button" role="radio" data-value="joy" aria-checked="false">Joy of learning</button>
+        <div class="pill-row">
+          <p class="pill-label" id="left-plate-label">Left plate</p>
+          <div class="pills">
+            <div role="radiogroup" aria-labelledby="left-plate-label" data-attr="data-a" data-store="color-by-impression-a" data-param="a">
+              <button type="button" role="radio" data-value="trustworthy" aria-checked="false">Trustworthy</button>
+              <button type="button" role="radio" data-value="beginner" aria-checked="false">Beginner-friendly</button>
+              <button type="button" role="radio" data-value="intellectual" aria-checked="false">Intellectual</button>
+              <button type="button" role="radio" data-value="curiosity" aria-checked="false">Curiosity</button>
+              <button type="button" role="radio" data-value="erudite" aria-checked="false">Erudite</button>
+              <button type="button" role="radio" data-value="joy" aria-checked="false">Joy of learning</button>
+            </div>
           </div>
         </div>
-        <div class="pills">
-          <div role="radiogroup" aria-label="Middle plate" data-attr="data-b" data-store="color-by-impression-b" data-param="b">
-            <button type="button" role="radio" data-value="trustworthy" aria-checked="false">Trustworthy</button>
-            <button type="button" role="radio" data-value="beginner" aria-checked="false">Beginner-friendly</button>
-            <button type="button" role="radio" data-value="intellectual" aria-checked="false">Intellectual</button>
-            <button type="button" role="radio" data-value="curiosity" aria-checked="false">Curiosity</button>
-            <button type="button" role="radio" data-value="erudite" aria-checked="false">Erudite</button>
-            <button type="button" role="radio" data-value="joy" aria-checked="false">Joy of learning</button>
+        <div class="pill-row">
+          <p class="pill-label" id="middle-plate-label">Middle plate</p>
+          <div class="pills">
+            <div role="radiogroup" aria-labelledby="middle-plate-label" data-attr="data-b" data-store="color-by-impression-b" data-param="b">
+              <button type="button" role="radio" data-value="trustworthy" aria-checked="false">Trustworthy</button>
+              <button type="button" role="radio" data-value="beginner" aria-checked="false">Beginner-friendly</button>
+              <button type="button" role="radio" data-value="intellectual" aria-checked="false">Intellectual</button>
+              <button type="button" role="radio" data-value="curiosity" aria-checked="false">Curiosity</button>
+              <button type="button" role="radio" data-value="erudite" aria-checked="false">Erudite</button>
+              <button type="button" role="radio" data-value="joy" aria-checked="false">Joy of learning</button>
+            </div>
           </div>
         </div>
-        <div class="pills">
-          <div role="radiogroup" aria-label="Right plate" data-attr="data-c" data-store="color-by-impression-c" data-param="c">
-            <button type="button" role="radio" data-value="trustworthy" aria-checked="false">Trustworthy</button>
-            <button type="button" role="radio" data-value="beginner" aria-checked="false">Beginner-friendly</button>
-            <button type="button" role="radio" data-value="intellectual" aria-checked="false">Intellectual</button>
-            <button type="button" role="radio" data-value="curiosity" aria-checked="false">Curiosity</button>
-            <button type="button" role="radio" data-value="erudite" aria-checked="false">Erudite</button>
-            <button type="button" role="radio" data-value="joy" aria-checked="false">Joy of learning</button>
+        <div class="pill-row">
+          <p class="pill-label" id="right-plate-label">Right plate</p>
+          <div class="pills">
+            <div role="radiogroup" aria-labelledby="right-plate-label" data-attr="data-c" data-store="color-by-impression-c" data-param="c">
+              <button type="button" role="radio" data-value="trustworthy" aria-checked="false">Trustworthy</button>
+              <button type="button" role="radio" data-value="beginner" aria-checked="false">Beginner-friendly</button>
+              <button type="button" role="radio" data-value="intellectual" aria-checked="false">Intellectual</button>
+              <button type="button" role="radio" data-value="curiosity" aria-checked="false">Curiosity</button>
+              <button type="button" role="radio" data-value="erudite" aria-checked="false">Erudite</button>
+              <button type="button" role="radio" data-value="joy" aria-checked="false">Joy of learning</button>
+            </div>
           </div>
         </div>
         <p class="feel">If changing color does not change the feeling, the layout is overpowering the color, or the pairings are too similar.</p>
@@ -1122,9 +1157,15 @@ Ask: "What does this feel like in 3 seconds?"
     bar.setAttribute("role", "img");
     bar.setAttribute("aria-label", "70% background, 20% secondary, 10% accent");
     var roles = item.roles;
-    var c70 = roles[0].hex;
-    var c20 = roles[1].hex;
-    var c10 = roles[2].hex;
+    function shareHex(token) {
+      var match = roles.filter(function (role) {
+        return role.role.indexOf(token) !== -1;
+      })[0];
+      return match ? match.hex : "";
+    }
+    var c70 = shareHex("70%") || roles[0].hex;
+    var c20 = shareHex("20%") || roles[1].hex;
+    var c10 = shareHex("10%") || shareHex("accent") || roles[2].hex;
     bar.innerHTML = '<span style="background:' + c70 + '"></span><span style="background:' + c20 + '"></span><span style="background:' + c10 + '"></span>';
     wrap.appendChild(bar);
     var list = document.createElement("ul");
