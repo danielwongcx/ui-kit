@@ -61,6 +61,7 @@
         { id: 'f-pattern-ux-audit', label: 'F-pattern', href: 'f-pattern-ux-audit.html', group: 'Handbooks' },
         { id: 'product-fonts', label: 'Product fonts', href: 'product-fonts.html', group: 'Handbooks' },
         { id: 'color-60-30-10', label: '60-30-10', href: 'color-60-30-10.html', group: 'Handbooks' },
+        { id: 'color-by-impression', label: 'Color by impression', href: 'color-by-impression.html', group: 'Handbooks' },
         { id: 'continuity-ui', label: 'Continuity', href: 'continuity-ui.html', group: 'Handbooks' },
         { id: 'launch-checklist', label: 'Launch checklist', href: 'launch-checklist.html', group: 'Handbooks' },
         { id: 'performance-checklist', label: 'Performance checklist', href: 'performance-checklist.html', group: 'Handbooks' },
