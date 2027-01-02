@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thinking loop · ui-kit</title>
+<meta name="description" content="Looping dotted-particle study: a meridian sphere, a searching globe, reading lines, a folded sheet, a handwritten scribble, and a dotted check. Study after @stopslopai.">
+<meta name="theme-color" content="#ededed">
+<!--
+Thinking loop recreates the top-left panel of a @stopslopai motion post: a 14.4s dotted loop on an off-white card. Thinking is a tilted meridian sphere. Searching is a full faint globe with a dark band sweeping across it. Reading is nine left-aligned dotted rows and a traveling cursor. Working is a folded dotted sheet with visible thickness. Writing is a continuous handwritten scribble. Done is a check built from a dotted grid about three dots thick. The check then breaks apart and the opening sphere reforms. prefers-reduced-motion and ?reduce=1 hold a still sphere; ?motion=1 plays unless ?reduce=1 is also set. ?t=SECONDS freezes the loop. No libraries. No build step.
+-->
+<script>
+(function () {
+  var q = location.search || "";
+  var forceReduce = /(?:^|[?&])reduce=1(?:&|$)/.test(q);
+  var forceMotion = /(?:^|[?&])motion=1(?:&|$)/.test(q);
+  var locked = forceReduce || forceMotion;
+  function apply() {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (forceMotion) reduce = false;
+    if (forceReduce) reduce = true;
+    document.documentElement.setAttribute("data-motion", reduce ? "reduce" : "on");
+  }
+  apply();
+  if (!locked) {
+    try {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    } catch (e2) {}
+  }
+})();
+</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --gutter: #ededed;
+    --card: #fbfbfb;
+    --ink: #1a1a1a;
+    --muted: #5c5c5c;
+    --line: #d8d8d8;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--gutter); color-scheme: light; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--gutter);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 500;
+  }
+  body[data-page="thinking-loop"] {
+    --site-ink: #1a1a1a;
+    --site-muted: #5c5c5c;
+    --site-line: rgba(26, 26, 26, 0.12);
+    --site-bar-bg: color-mix(in srgb, #ededed 86%, transparent);
+    --site-pill: rgba(255, 255, 255, 0.55);
+    --site-accent: #1a1a1a;
+  }
+  .skip {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    z-index: 4;
+    padding: 0.5rem 0.75rem;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    transform: translateY(-160%);
+  }
+  .skip:focus { transform: none; }
+  main {
+    min-height: calc(100dvh - var(--site-header-h, 56px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem 1rem 1.5rem;
+  }
+  h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .panel {
+    width: min(100%, 45rem);
+    aspect-ratio: 1;
+    position: relative;
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 45rem;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(100%, 45rem);
+  }
+  button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  button:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 2px;
+  }
+  input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    accent-color: #1a1a1a;
+  }
+  .time {
+    min-width: 3.5rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    text-align: right;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html[data-bare="1"] .site-header,
+  html[data-bare="1"] .controls,
+  html[data-bare="1"] .skip { display: none; }
+  html[data-bare="1"] main {
+    min-height: 100dvh;
+    padding: 0;
+  }
+  html[data-bare="1"] .panel {
+    width: min(100%, 100dvh);
+  }
+  @media (max-width: 40rem) {
+    main { justify-content: flex-start; padding-top: 1.25rem; }
+  }
+</style>
+</head>
+<body data-page="thinking-loop">
+  <a class="skip" href="#stage">Skip to animation</a>
+  <main>
+    <h1>Thinking loop</h1>
+    <div class="panel" id="stage" tabindex="-1">
+      <canvas id="view" width="720" height="720" role="img" aria-label="Dotted animation of an agent thinking, searching, reading, working, writing, and finishing">Dotted animation of an agent thinking, searching, reading, working, writing, and finishing.</canvas>
+    </div>
+    <div class="controls">
+      <button type="button" id="pause">Pause</button>
+      <label class="sr" for="scrub">Loop time</label>
+      <input id="scrub" type="range" min="0" max="14.4" step="0.01" value="0" aria-valuetext="0.0 seconds">
+      <div class="time" id="clock">0.0s</div>
+    </div>
+    <p class="sr" id="live" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+  (function () {
+    "use strict";
+
+    var LOOP = 14.4;
+    var N = 640;
+    var CX = 368.5;
+    var CY = 318.5;
+    var R = 146;
+    var CARD = { x: 28, y: 28, s: 680, r: 18 };
+
+    var canvas = document.getElementById("view");
+    var ctx = canvas.getContext("2d");
+    var pauseBtn = document.getElementById("pause");
+    var scrub = document.getElementById("scrub");
+    var clock = document.getElementById("clock");
+    var live = document.getElementById("live");
+    var stage = document.getElementById("stage");
+
+    var params = new URLSearchParams(location.search);
+    var freezeT = params.has("t") ? Number(params.get("t")) : null;
+    if (freezeT !== null && !isFinite(freezeT)) freezeT = 0;
+    if (params.get("bare") === "1") document.documentElement.setAttribute("data-bare", "1");
+
+    function reduced() {
+      return document.documentElement.getAttribute("data-motion") === "reduce";
+    }
+
+    var playing = freezeT === null && !reduced();
+    var time = freezeT !== null ? freezeT : (reduced() ? 0.3 : 0);
+    var lastCaption = "";
+    var raf = 0;
+    var lastNow = 0;
+    var fontReady = false;
+    var onScreen = true;
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+    function hash(i) {
+      var x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    function wrapPi(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function captionAt(t) {
+      t = ((t % LOOP) + LOOP) % LOOP;
+      if (t < 1.50) return "Thinking it over";
+      if (t < 3.88) return "Searching 212 files";
+      if (t < 6.28) return "Reading the lease";
+      if (t < 8.72) return "Working out the rent";
+      if (t < 11.15) return "Writing your answer";
+      if (t < 13.50) return "Done in 14 seconds";
+      return "Thinking it over";
+    }
+
+    function iconAt(t) {
+      t = ((t % LOOP) + LOOP) % LOOP;
+      if (t < 1.00) return "think";
+      if (t < 3.88) return "search";
+      if (t < 6.28) return "read";
+      if (t < 8.72) return "work";
+      if (t < 11.35) return "write";
+      if (t < 13.72) return "done";
+      return "think";
+    }
+
+    function emptySlots() {
+      var out = new Array(N);
+      for (var i = 0; i < N; i++) out[i] = { x: CX, y: CY, r: 0, ink: 0, a: 0 };
+      return out;
+    }
+
+    function rotX(p, a) {
+      var c = Math.cos(a), s = Math.sin(a);
+      return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c };
+    }
+    function rotY(p, a) {
+      var c = Math.cos(a), s = Math.sin(a);
+      return { x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c };
+    }
+    function rotZ(p, a) {
+      var c = Math.cos(a), s = Math.sin(a);
+      return { x: p.x * c - p.y * s, y: p.x * s + p.y * c, z: p.z };
+    }
+    function project(p, scale) {
+      var persp = 1 + p.z * 0.08;
+      return { x: CX + p.x * scale * persp, y: CY + p.y * scale * persp, z: p.z };
+    }
+
+    function thinkClock(t) {
+      t = ((t % LOOP) + LOOP) % LOOP;
+      if (t >= 13.88) return Math.max(0, t - 14.10);
+      return t;
+    }
+
+    var THINK = [];
+    (function buildThink() {
+      var meridians = 16;
+      var dots = 28;
+      for (var m = 0; m < meridians; m++) {
+        for (var k = 0; k < dots; k++) {
+          var lat = -1.50 + (k + 0.5) * (3.00 / dots);
+          THINK.push({ lon0: (m / meridians) * Math.PI * 2, lat: lat });
+        }
+      }
+    })();
+
+    function thinkPose(t) {
+      var clockT = thinkClock(t);
+      return {
+        yaw: 0.18 + clockT * 1.16,
+        pitch: 0.16,
+        roll: 0.68 + clockT * 0.06
+      };
+    }
+
+    function layoutThink(t) {
+      var slots = emptySlots();
+      var poseT = thinkPose(t);
+      for (var i = 0; i < THINK.length; i++) {
+        var d = THINK[i];
+        var lon = d.lon0 + poseT.yaw;
+        var cl = Math.cos(d.lat);
+        var p = { x: cl * Math.sin(lon), y: Math.sin(d.lat), z: cl * Math.cos(lon) };
+        p = rotX(p, poseT.pitch);
+        p = rotZ(p, poseT.roll);
+        var q = project(p, R);
+        var front = clamp((q.z + 0.02) / 1.02, 0, 1);
+        var pole = Math.pow(Math.abs(Math.sin(d.lat)), 1.7);
+        var rad, ink;
+        if (q.z < -0.04) {
+          rad = lerp(1.20, 2.15, front) * lerp(1, 0.78, pole);
+          ink = lerp(0.16, 0.34, front);
+        } else {
+          rad = lerp(2.45, 6.55, Math.pow(front, 1.02)) * lerp(1, 0.68, pole);
+          ink = lerp(0.34, 0.99, Math.pow(front, 0.90));
+        }
+        slots[i] = { x: q.x, y: q.y, r: rad, ink: ink, a: q.z > -0.98 ? 1 : 0.12 };
+      }
+      return slots;
+    }
+
+    function fibSphere(n) {
+      var out = [];
+      var ga = Math.PI * (3 - Math.sqrt(5));
+      for (var i = 0; i < n; i++) {
+        var y = 1 - (i / (n - 1)) * 2;
+        var rr = Math.sqrt(Math.max(0, 1 - y * y));
+        var th = ga * i;
+        out.push({ x: Math.cos(th) * rr, y: y, z: Math.sin(th) * rr });
+      }
+      return out;
+    }
+
+    function jitterSphere(src, seed) {
+      var out = [];
+      for (var i = 0; i < src.length; i++) {
+        var s = src[i];
+        var x = s.x + (hash(i + seed) - 0.5) * 0.042;
+        var y = s.y + (hash(i + seed + 11) - 0.5) * 0.042;
+        var z = s.z + (hash(i + seed + 23) - 0.5) * 0.042;
+        var n = Math.sqrt(x * x + y * y + z * z) || 1;
+        out.push({ x: x / n, y: y / n, z: z / n });
+      }
+      return out;
+    }
+
+    var GLOBE = [];
+    (function buildGlobe() {
+      var rows = 22;
+      var cols = 34;
+      for (var r = 0; r < rows; r++) {
+        var lat = -1.42 + (r + 0.5) * (2.84 / rows);
+        var cl = Math.cos(lat);
+        var n = Math.max(8, Math.round(cols * cl));
+        for (var c = 0; c < n; c++) {
+          var lon = (c / n) * Math.PI * 2 + (r % 2) * 0.04;
+          GLOBE.push({ x: cl * Math.sin(lon), y: Math.sin(lat), z: cl * Math.cos(lon) });
+        }
+      }
+    })();
+    var SEARCH = jitterSphere(fibSphere(520), 19);
+    var SEARCH_R = 138;
+    var SEARCH_YS = 1.04;
+
+    function layoutGlobe(t) {
+      var slots = emptySlots();
+      var poseT = thinkPose(t);
+      for (var i = 0; i < GLOBE.length; i++) {
+        var s = GLOBE[i];
+        var p = rotY({ x: s.x, y: s.y, z: s.z }, poseT.yaw * 0.55);
+        p = rotX(p, 0.10);
+        p = rotZ(p, 0.18);
+        var q = project(p, R);
+        var front = clamp((q.z + 0.04) / 1.04, 0, 1);
+        var rad = q.z < 0 ? lerp(1.20, 1.95, front) : lerp(2.05, 4.85, Math.pow(front, 1.08));
+        var ink = q.z < 0 ? lerp(0.12, 0.28, front) : lerp(0.32, 0.99, front);
+        slots[i] = { x: q.x, y: q.y, r: rad, ink: ink, a: q.z > -0.94 ? 1 : 0.16 };
+      }
+      return slots;
+    }
+
+    function searchBandLon(t) {
+      var keys = [
+        [1.50, 0.18], [1.85, 0.28], [2.00, 0.40], [2.20, 0.34],
+        [2.50, 0.02], [2.80, -0.52], [3.00, -0.74], [3.20, -0.26],
+        [3.40, 0.58], [3.70, 0.44], [3.95, 0.32]
+      ];
+      if (t <= keys[0][0]) return keys[0][1];
+      for (var i = 1; i < keys.length; i++) {
+        if (t <= keys[i][0]) {
+          var u = (t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]);
+          return lerp(keys[i - 1][1], keys[i][1], smooth(u));
+        }
+      }
+      return keys[keys.length - 1][1];
+    }
+
+    function layoutSearch(t) {
+      var slots = emptySlots();
+      var yaw = 0.02 + (t - 1.5) * 0.028;
+      var tilt = 0.06;
+      var bandLon = searchBandLon(t);
+      var fade = 1;
+      if (t > 3.15) fade = lerp(1, 0.28, smooth((t - 3.15) / 0.55));
+      for (var i = 0; i < SEARCH.length; i++) {
+        var s = SEARCH[i];
+        var p = rotY({ x: s.x, y: s.y, z: s.z }, yaw);
+        p = rotZ(p, tilt);
+        var q = project(p, SEARCH_R);
+        q.y = CY + (q.y - CY) * SEARCH_YS;
+        var front = clamp((q.z + 0.02) / 1.02, 0, 1);
+        var lon = Math.atan2(p.x, p.z);
+        var curve = bandLon + p.y * 0.22;
+        var dlon = wrapPi(lon - curve);
+        var ink = lerp(0.045, 0.09, front);
+        var rad = lerp(1.45, 1.95, front);
+        if (p.z < 0.0) {
+          ink = lerp(0.03, 0.055, front);
+          rad = lerp(1.15, 1.50, front);
+        }
+        var latFade = 1 - Math.pow(Math.abs(p.y), 1.15) * 0.10;
+        var band = Math.exp(-(dlon * dlon) / (2 * 0.22 * 0.22)) * clamp((p.z + 0.02) / 0.98, 0, 1);
+        if (band > 0.03 && p.z > -0.10) {
+          var w = clamp((band - 0.03) / 0.34, 0, 1);
+          ink = lerp(ink, 0.97 * fade + ink * (1 - fade), w);
+          rad = lerp(rad, lerp(3.35, 5.15, front) * latFade, w * fade);
+        }
+        slots[i] = { x: q.x, y: q.y, r: rad, ink: ink, a: p.z > -0.96 ? 1 : 0.10 };
+      }
+      return slots;
+    }
+
+    var READ_A = [
+      { y: 211, w: 232, ink: 0.24, r: 2.15 },
+      { y: 238, w: 150, ink: 0.96, r: 2.42 },
+      { y: 265, w: 247, ink: 0.96, r: 2.42 },
+      { y: 292, w: 212, ink: 0.96, r: 2.42 },
+      { y: 319, w: 177, ink: 0.97, r: 2.42 },
+      { y: 346, w: 232, ink: 0.26, r: 2.12 },
+      { y: 373, w: 160, ink: 0.24, r: 2.08 },
+      { y: 400, w: 247, ink: 0.22, r: 2.02 },
+      { y: 428, w: 190, ink: 0.12, r: 1.82 }
+    ];
+    var READ_B = [
+      { y: 211, w: 150, ink: 0.24, r: 2.12 },
+      { y: 238, w: 247, ink: 0.96, r: 2.42 },
+      { y: 265, w: 212, ink: 0.96, r: 2.42 },
+      { y: 292, w: 176, ink: 0.96, r: 2.42 },
+      { y: 319, w: 232, ink: 0.34, r: 2.18 },
+      { y: 346, w: 160, ink: 0.24, r: 2.08 },
+      { y: 373, w: 247, ink: 0.22, r: 2.02 },
+      { y: 400, w: 203, ink: 0.20, r: 1.96 },
+      { y: 428, w: 176, ink: 0.11, r: 1.78 }
+    ];
+
+    function readState(t) {
+      var scroll = 0;
+      if (t >= 5.30 && t < 5.54) scroll = smooth((t - 5.30) / 0.24);
+      else if (t >= 5.54) scroll = 1;
+      var rows = [];
+      for (var i = 0; i < 9; i++) {
+        rows.push({
+          y: lerp(READ_A[i].y, READ_B[i].y, scroll),
+          w: lerp(READ_A[i].w, READ_B[i].w, scroll),
+          ink: lerp(READ_A[i].ink, READ_B[i].ink, scroll),
+          r: lerp(READ_A[i].r, READ_B[i].r, scroll)
+        });
+      }
+      var cursor;
+      if (t < 4.62) cursor = 292;
+      else if (t < 5.30) cursor = lerp(292, 418, clamp((t - 4.62) / 0.58, 0, 1));
+      else if (t < 5.54) cursor = lerp(418, 252, smooth((t - 5.30) / 0.24));
+      else cursor = lerp(252, 468, clamp((t - 5.54) / 0.71, 0, 1));
+      return { rows: rows, cursor: cursor, scroll: scroll };
+    }
+
+    function layoutRead(t) {
+      var slots = emptySlots();
+      var st = readState(t);
+      var idx = 0;
+      var left = 244;
+      var form = t < 4.62 ? smooth((t - 4.18) / 0.44) : 1;
+      var wave = t < 5.10 ? 1 : lerp(1, 0.18, smooth((t - 5.10) / 0.28));
+      for (var row = 0; row < 9; row++) {
+        var spec = st.rows[row];
+        var spacing = 5.15;
+        var count = Math.max(4, Math.round(spec.w / spacing) + 1);
+        for (var k = 0; k < count && idx < N; k++) {
+          var u = count === 1 ? 0 : k / (count - 1);
+          var x = left + u * spec.w;
+          var y = spec.y + Math.sin(u * 2.4 + row * 0.35) * 2.4 * wave * u;
+          var ink = spec.ink;
+          var rad = spec.r;
+          if (row === 4 && st.scroll < 0.5) {
+            var behind = x <= st.cursor + 1;
+            ink = behind ? 0.98 : 0.18;
+            rad = behind ? 2.46 : 1.72;
+          } else if (row === 4 && st.scroll >= 0.5) {
+            var behindB = x <= st.cursor + 1;
+            ink = behindB ? 0.98 : 0.20;
+            rad = behindB ? 2.40 : 1.70;
+          }
+          var jx = (hash(idx + 3) - 0.5) * 110 * (1 - form);
+          var jy = (hash(idx + 9) - 0.5) * 90 * (1 - form);
+          slots[idx] = { x: x + jx, y: y + jy, r: rad, ink: ink, a: 1 };
+          idx++;
+        }
+      }
+      return slots;
+    }
+
+    function layoutWork(t) {
+      var slots = emptySlots();
+      var wrap = 4;
+      var front = 7;
+      var cols = wrap + front + wrap;
+      var rows = 16;
+      var fold = 1;
+      if (t < 6.92) fold = lerp(0.42, 0.88, smooth(clamp((t - 6.55) / 0.37, 0, 1)));
+      else if (t < 7.08) fold = lerp(0.88, 1.0, smooth((t - 6.92) / 0.16));
+      else if (t < 7.52) fold = 1;
+      else if (t < 8.12) fold = 1 - smooth((t - 7.52) / 0.60);
+      else fold = 0;
+      var diamond = 0;
+      if (t >= 7.22 && t < 7.40) diamond = smooth((t - 7.22) / 0.18);
+      else if (t >= 7.40 && t < 7.62) diamond = 1 - smooth((t - 7.40) / 0.22);
+      var hang = t >= 8.32 ? smooth(clamp((t - 8.32) / 0.22, 0, 1)) : 0;
+      var form = t < 6.98 ? smooth((t - 6.32) / 0.66) : 1;
+      var scatterMid = 0;
+      if (t >= 7.86 && t < 8.16) {
+        scatterMid = smooth((t - 7.86) / 0.10) * (1 - smooth(clamp((t - 8.02) / 0.14, 0, 1)));
+      }
+      var idx = 0;
+      var height = lerp(242, 252, fold);
+      var top = lerp(198, 186, fold);
+      var yaw = lerp(0.0, 0.28, fold);
+      var pitch = lerp(0.0, -0.08, fold);
+      var midY = top + height * 0.5;
+      for (var r = 0; r < rows; r++) {
+        var v = r / (rows - 1);
+        var half = 90;
+        if (fold > 0.02) {
+          var belly = 1 - Math.pow(Math.abs(v - 0.36) / 0.70, 1.35) * 0.16;
+          var frontHalf = 78 * belly;
+          if (v > 0.72) frontHalf *= lerp(1, 0.86, (v - 0.72) / 0.28);
+          if (diamond > 0) {
+            var wide = 0.38;
+            var shape;
+            if (v < wide) shape = lerp(0.38, 1.0, smooth(v / wide));
+            else shape = lerp(1.0, 0.48, smooth((v - wide) / (1 - wide)));
+            frontHalf = lerp(frontHalf, 96 * shape, diamond);
+          }
+          half = lerp(90, frontHalf, fold);
+        }
+        var flare = hang * Math.pow(clamp((v - 0.42) / 0.58, 0, 1), 1.12);
+        if (flare > 0) half *= 1 + flare * 0.52;
+        for (var c = 0; c < cols; c++) {
+          if (idx >= N) break;
+          var wingAmt = 0;
+          var side = 0;
+          var u = 0;
+          var wingK = 0;
+          if (c < wrap) {
+            wingK = wrap - c;
+            wingAmt = wingK / wrap;
+            side = -1;
+            u = -1;
+          } else if (c >= wrap + front) {
+            wingK = c - (wrap + front) + 1;
+            wingAmt = wingK / wrap;
+            side = 1;
+            u = 1;
+          } else {
+            u = ((c - wrap) / (front - 1)) * 2 - 1;
+          }
+          var x;
+          var z;
+          if (wingAmt === 0) {
+            x = u * half;
+            z = fold * (1 - u * u) * 14;
+          } else if (fold > 0.06) {
+            var curlR = lerp(10, 34, fold);
+            var ang = wingAmt * fold * 1.72;
+            x = side * (half + Math.sin(ang) * curlR);
+            z = 4 + (1 - Math.cos(ang)) * curlR * 1.12;
+          } else {
+            x = side * (half - 2.2 + wingK * 2.15);
+            z = wingK * 0.35;
+          }
+          if (flare > 0) {
+            x += (hash(idx + 3) - 0.5) * 18 * flare;
+            x += u * flare * 8;
+            if (wingAmt > 0) x += side * flare * (4 + wingAmt * 8);
+          }
+          var y = top + v * height;
+          if (fold > 0.12 && wingAmt === 0) y += (1 - Math.abs(u)) * 2.4 * fold * (1 - v * 0.4);
+          if (wingAmt > 0 && fold > 0.06) {
+            y += wingAmt * 1.8 * fold;
+            y += (hash(c * 19 + r * 3) - 0.5) * 1.4;
+          } else if (wingAmt > 0) {
+            y += ((wingK % 2) * 1.7 - 0.7);
+            x += side * ((wingK % 2) * 0.7);
+          }
+          if (hang > 0 && v > 0.48) y += (hash(idx + 8) - 0.32) * 14 * hang * flare;
+          var y1 = y - midY;
+          var y2 = y1 * Math.cos(pitch) - z * Math.sin(pitch);
+          var z2 = y1 * Math.sin(pitch) + z * Math.cos(pitch);
+          var x2 = x * Math.cos(yaw) + z2 * Math.sin(yaw);
+          var z3 = -x * Math.sin(yaw) + z2 * Math.cos(yaw);
+          var persp = 1 / (1 + z3 * 0.0024);
+          var sx = CX + x2 * persp;
+          var sy = midY + y2 * persp;
+          var bottom = clamp((v - 0.50) / 0.50, 0, 1);
+          var rad = lerp(5.15, 2.55, Math.pow(bottom, 0.92));
+          var ink = lerp(0.99, 0.34, Math.pow(bottom, 0.88));
+          if (wingAmt > 0.05) {
+            if (fold > 0.16) {
+              rad = lerp(3.35, 1.70, bottom) * lerp(1.0, 0.72, wingAmt);
+              ink = lerp(0.82, 0.28, bottom) * lerp(1.0, 0.55, wingAmt);
+            } else {
+              rad = lerp(4.85, 2.45, bottom);
+              ink = lerp(0.98, 0.36, bottom);
+            }
+          }
+          if (v < 0.04) {
+            rad *= 0.90;
+            ink *= 0.94;
+          }
+          var midScatter = scatterMid * Math.pow(Math.max(0, 1 - Math.abs(v - 0.38) * 2.4), 1.1);
+          if (v < 0.12 || v > 0.68 || wingAmt > 0.15) midScatter *= 0.08;
+          var jx = (hash(idx + 1) - 0.5) * (58 * (1 - form) + midScatter * 16);
+          var jy = (hash(idx + 4) - 0.5) * (42 * (1 - form) + midScatter * 12);
+          if (scatterMid > 0.25 && wingAmt === 0 && hash(idx + 12) > 0.88) {
+            jx += (hash(idx + 15) - 0.5) * 28 * scatterMid;
+            jy += (hash(idx + 17) - 0.5) * 10 * scatterMid;
+          }
+          slots[idx] = {
+            x: sx + jx,
+            y: sy + jy,
+            r: rad,
+            ink: ink,
+            a: form > 0.08 ? 1 : form * 8
+          };
+          idx++;
+        }
+      }
+      return slots;
+    }
+
+    var CHECK = [
+      [284.0, 321.3], [275.7, 330.4], [267.4, 339.5], [293.2, 329.6], [285.0, 338.8],
+      [276.7, 347.9], [302.5, 338.0], [294.2, 347.1], [285.9, 356.2], [311.7, 346.3],
+      [303.4, 355.4], [295.1, 364.6], [320.9, 354.7], [312.6, 363.8], [304.3, 372.9],
+      [330.1, 363.0], [321.8, 372.1], [313.5, 381.3], [455.4, 243.7], [447.1, 252.8],
+      [438.8, 261.9], [430.5, 271.1], [422.2, 280.2], [414.0, 289.3], [405.7, 298.4],
+      [397.4, 307.5], [389.1, 316.7], [380.8, 325.8], [372.5, 334.9], [364.2, 344.0],
+      [355.9, 353.1], [339.3, 371.4], [322.8, 389.6], [464.6, 252.1], [456.3, 261.2],
+      [448.0, 270.3], [439.8, 279.4], [431.5, 288.5], [423.2, 297.7], [414.9, 306.8],
+      [406.6, 315.9], [398.3, 325.0], [390.0, 334.1], [381.7, 343.2], [373.4, 352.4],
+      [365.1, 361.5], [348.6, 379.7], [340.3, 388.9], [332.0, 398.0], [473.8, 260.4],
+      [465.6, 269.5], [457.3, 278.6], [449.0, 287.8], [440.7, 296.9], [432.4, 306.0],
+      [424.1, 315.1], [415.8, 324.2], [407.5, 333.4], [399.2, 342.5], [390.9, 351.6],
+      [382.7, 360.7], [374.4, 369.8], [366.1, 379.0], [357.8, 388.1]
+    ];
+
+    function layoutCheck(t) {
+      var slots = emptySlots();
+      var form = t < 11.92 ? smooth((t - 11.42) / 0.5) : 1;
+      var jitter = 0;
+      if (t >= 13.50 && t < 13.82) jitter = smooth((t - 13.50) / 0.22);
+      for (var i = 0; i < CHECK.length; i++) {
+        var p = CHECK[i];
+        var jx = (hash(i + 2) - 0.5) * 28 * (1 - form) + (hash(i + 21) - 0.5) * 14 * jitter;
+        var jy = (hash(i + 6) - 0.5) * 28 * (1 - form) + (hash(i + 27) - 0.5) * 12 * jitter;
+        slots[i] = { x: p[0] + jx, y: p[1] + jy, r: lerp(4.72, 4.25, jitter), ink: 0.98, a: 1 };
+      }
+      if (jitter > 0) {
+        var extra = 0;
+        for (var k = 0; k < CHECK.length && CHECK.length + extra < N; k++) {
+          var src = CHECK[k];
+          slots[CHECK.length + extra] = {
+            x: src[0] + (hash(k + 40) - 0.5) * 20 * jitter,
+            y: src[1] + (hash(k + 55) - 0.5) * 18 * jitter,
+            r: 4.45,
+            ink: 0.95,
+            a: jitter
+          };
+          extra++;
+          if (CHECK.length + extra < N) {
+            slots[CHECK.length + extra] = {
+              x: src[0] + (hash(k + 70) - 0.5) * 12 * jitter,
+              y: src[1] + (hash(k + 85) - 0.5) * 10 * jitter,
+              r: 3.85,
+              ink: 0.90,
+              a: jitter
+            };
+            extra++;
+          }
+        }
+      }
+      return slots;
+    }
+
+    function layoutBreak(t) {
+      if (t < 13.78) return layoutCheck(t);
+      var slots = emptySlots();
+      var check = layoutCheck(13.72);
+      var think = layoutThink(t);
+      var burst = smooth(clamp((t - 13.78) / 0.14, 0, 1));
+      var reform = t > 13.90 ? smooth(clamp((t - 13.90) / 0.18, 0, 1)) : 0;
+      for (var i = 0; i < N; i++) {
+        var a = check[i];
+        var onSphere = i < THINK.length;
+        var b = onSphere ? think[i] : { x: CX, y: CY, r: 0, ink: 0, a: 0 };
+        var ang = hash(i) * Math.PI * 2;
+        var dist = 18 + hash(i + 5) * 62;
+        var sx = a.a > 0.05 ? a.x : CX + (hash(i + 3) - 0.5) * 86;
+        var sy = a.a > 0.05 ? a.y : CY + 10 + (hash(i + 8) - 0.5) * 64;
+        var bx = sx + Math.cos(ang) * dist * burst + 8 * burst;
+        var by = sy + Math.sin(ang) * dist * burst * 0.90 - 10 * burst;
+        if (!onSphere) {
+          bx = CX + (hash(i + 14) - 0.5) * 132;
+          by = CY + 2 + (hash(i + 18) - 0.5) * 108;
+          b = { x: bx, y: by, r: 2.4, ink: 0.42, a: 0 };
+        } else if (i >= CHECK.length) {
+          var target = think[i];
+          bx = lerp(CX + (hash(i + 6) - 0.5) * 96, target.x, burst * 0.22);
+          by = lerp(CY + 2 + (hash(i + 10) - 0.48) * 84, target.y, burst * 0.20);
+        }
+        var startR = a.a > 0.05 ? lerp(a.r, 4.05, burst) : lerp(2.5, 4.0, hash(i));
+        var startInk = a.a > 0.05 ? lerp(0.98, 0.88, burst) : lerp(0.50, 0.86, hash(i + 2));
+        var startA = a.a > 0.05 ? 1 : burst * 0.94;
+        var localReform = reform;
+        if (onSphere) {
+          var uy = clamp((think[i].y - (CY - R)) / (2 * R), 0, 1);
+          localReform = reform * lerp(0.72, 1.0, uy);
+        }
+        slots[i] = {
+          x: lerp(bx, b.x, localReform),
+          y: lerp(by, b.y, localReform),
+          r: lerp(startR, b.r, localReform),
+          ink: lerp(startInk, b.ink, localReform),
+          a: lerp(startA, b.a, localReform)
+        };
+      }
+      var scatterKeep = t < 13.98 ? 1 : clamp(1 - (t - 13.98) / 0.16, 0, 1);
+      for (var s2 = THINK.length; s2 < N; s2++) {
+        var mix = reform;
+        var angS = hash(s2) * Math.PI * 2;
+        var radS = 22 + hash(s2 + 4) * 98;
+        var cloudX = CX + Math.cos(angS) * radS * 0.96 + (hash(s2 + 21) - 0.5) * 16;
+        var cloudY = CY + 2 + Math.sin(angS) * radS * 0.78;
+        if (hash(s2 + 9) > 0.38) cloudY -= 14 + hash(s2 + 12) * 38;
+        if (hash(s2 + 15) > 0.68) cloudX += 16 + hash(s2 + 17) * 28;
+        slots[s2].x = lerp(cloudX, CX + (hash(s2 + 14) - 0.5) * 96, mix * 0.55);
+        slots[s2].y = lerp(cloudY, CY - 52 + (hash(s2 + 18) - 0.5) * 64, mix * 0.50);
+        slots[s2].a = scatterKeep * (0.48 + hash(s2) * 0.40) * (1 - mix * 0.78);
+        slots[s2].r = 2.20 + hash(s2 + 3) * 2.15;
+        slots[s2].ink = 0.50 + hash(s2 + 7) * 0.40;
+      }
+      return slots;
+    }
+
+    function sampleCurve(points, steps) {
+      var out = [];
+      for (var i = 0; i < points.length - 1; i++) {
+        var p0 = points[Math.max(0, i - 1)];
+        var p1 = points[i];
+        var p2 = points[i + 1];
+        var p3 = points[Math.min(points.length - 1, i + 2)];
+        for (var s = 0; s < steps; s++) {
+          var t = s / steps;
+          var t2 = t * t, t3 = t2 * t;
+          var x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+          var y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+          out.push([x, y]);
+        }
+      }
+      out.push(points[points.length - 1]);
+      return out;
+    }
+
+    var SCRIBBLE = sampleCurve([
+      [252, 292], [236, 278], [228, 300], [228, 328], [234, 354],
+      [248, 372], [270, 378], [290, 366], [302, 340], [302, 312],
+      [292, 292], [278, 286], [274, 304], [282, 332], [294, 356],
+      [304, 370], [314, 356], [312, 328], [318, 304], [334, 292],
+      [352, 298], [362, 322], [360, 350], [348, 368], [334, 358],
+      [334, 330], [346, 306], [364, 286], [382, 274], [398, 280],
+      [410, 304], [414, 336], [410, 366], [400, 386], [386, 392],
+      [376, 376], [380, 346], [394, 316], [412, 296], [432, 286],
+      [450, 292], [464, 312], [470, 336], [464, 356], [450, 364],
+      [440, 348], [446, 328], [460, 318], [474, 326], [482, 340]
+    ], 5);
+
+    function scribbleAlpha(t) {
+      if (t < 9.12 || t > 11.58) return 0;
+      if (t < 9.42) return smooth((t - 9.12) / 0.30);
+      if (t > 11.30) return 1 - smooth((t - 11.30) / 0.28);
+      return 1;
+    }
+
+    function scribbleReveal(t) {
+      if (t < 9.16) return 0.08;
+      if (t < 9.54) return lerp(0.08, 1, smooth((t - 9.16) / 0.38));
+      return 1;
+    }
+
+    function drawScribble(alpha, reveal) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 5.85;
+      var n = SCRIBBLE.length;
+      var last = Math.max(2, Math.floor((n - 1) * clamp(reveal, 0, 1)));
+      ctx.beginPath();
+      ctx.moveTo(SCRIBBLE[0][0], SCRIBBLE[0][1]);
+      for (var i = 1; i <= last; i++) ctx.lineTo(SCRIBBLE[i][0], SCRIBBLE[i][1]);
+      ctx.strokeStyle = "rgba(22,22,22," + (alpha * 0.96) + ")";
+      ctx.stroke();
+      var fadeN = Math.min(28, last);
+      for (var f = 1; f <= fadeN; f++) {
+        var u = f / fadeN;
+        ctx.strokeStyle = "rgba(251,251,251," + (alpha * (1 - u) * 0.82) + ")";
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(SCRIBBLE[f - 1][0], SCRIBBLE[f - 1][1]);
+        ctx.lineTo(SCRIBBLE[f][0], SCRIBBLE[f][1]);
+        ctx.stroke();
+        var e = last - fadeN + f;
+        if (e > 1 && e <= last) {
+          ctx.strokeStyle = "rgba(251,251,251," + (alpha * u * 0.78) + ")";
+          ctx.beginPath();
+          ctx.moveTo(SCRIBBLE[e - 1][0], SCRIBBLE[e - 1][1]);
+          ctx.lineTo(SCRIBBLE[e][0], SCRIBBLE[e][1]);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function mixSlots(a, b, u, scatter) {
+      var out = new Array(N);
+      var s = Math.sin(clamp(u, 0, 1) * Math.PI) * scatter;
+      for (var i = 0; i < N; i++) {
+        var pa = a[i], pb = b[i];
+        var jx = (hash(i + 11) - 0.5) * s;
+        var jy = (hash(i + 19) - 0.5) * s;
+        out[i] = {
+          x: lerp(pa.x, pb.x, u) + jx,
+          y: lerp(pa.y, pb.y, u) + jy,
+          r: lerp(pa.r, pb.r, u),
+          ink: lerp(pa.ink, pb.ink, u),
+          a: lerp(pa.a, pb.a, u)
+        };
+      }
+      return out;
+    }
+
+    function pose(t) {
+      t = ((t % LOOP) + LOOP) % LOOP;
+      var slots;
+      var scribble = scribbleAlpha(t);
+      var reveal = scribbleReveal(t);
+      var cursor = null;
+
+      if (t < 0.98) {
+        slots = layoutThink(t);
+      } else if (t < 1.08) {
+        slots = mixSlots(layoutThink(t), layoutGlobe(t), smooth((t - 0.98) / 0.10), 16);
+      } else if (t < 1.48) {
+        slots = layoutGlobe(t);
+      } else if (t < 1.62) {
+        slots = mixSlots(layoutGlobe(1.48), layoutSearch(1.62), smooth((t - 1.48) / 0.14), 10);
+      } else if (t < 3.95) {
+        slots = layoutSearch(t);
+      } else if (t < 4.55) {
+        slots = mixSlots(layoutSearch(3.95), layoutRead(4.55), smooth((t - 3.95) / 0.60), 54);
+      } else if (t < 6.22) {
+        slots = layoutRead(t);
+        cursor = readState(t);
+      } else if (t < 6.95) {
+        slots = mixSlots(layoutRead(6.22), layoutWork(6.95), smooth((t - 6.22) / 0.73), 56);
+      } else if (t < 8.88) {
+        slots = layoutWork(t);
+      } else if (t < 9.52) {
+        var u = smooth((t - 8.88) / 0.64);
+        var base = layoutWork(8.88);
+        for (var i = 0; i < N; i++) {
+          var target = SCRIBBLE[Math.min(SCRIBBLE.length - 1, Math.floor((i / N) * SCRIBBLE.length))];
+          base[i] = {
+            x: lerp(base[i].x, target[0], u),
+            y: lerp(base[i].y, target[1], u),
+            r: lerp(base[i].r, 2.1, u),
+            ink: lerp(base[i].ink, 0.75, u),
+            a: base[i].a * (1 - u)
+          };
+        }
+        slots = base;
+      } else if (t < 11.42) {
+        slots = emptySlots();
+      } else if (t < 13.48) {
+        slots = layoutCheck(t);
+      } else if (t >= 14.32) {
+        slots = layoutThink(t);
+      } else {
+        slots = layoutBreak(t);
+      }
+      return { slots: slots, scribble: scribble, reveal: reveal, cursor: cursor, caption: captionAt(t), icon: iconAt(t) };
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawIcon(kind, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "#1a1a1a";
+      ctx.strokeStyle = "#1a1a1a";
+      var i, a;
+      if (kind === "think") {
+        for (i = 0; i < 26; i++) {
+          a = (i / 26) * Math.PI * 2 - 0.4;
+          ctx.globalAlpha = 0.34 + (i % 3) * 0.18;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 10.6, Math.sin(a) * 10.6, 1.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.95;
+        for (i = 0; i < 9; i++) {
+          var st = i / 8;
+          ctx.beginPath();
+          ctx.arc(lerp(-5.6, 6.4, st), lerp(6.6, -6.2, st), 1.05, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (kind === "search") {
+        for (i = 0; i < 36; i++) {
+          var gy = 1 - (i / 35) * 2;
+          var gr = Math.sqrt(Math.max(0, 1 - gy * gy));
+          a = i * 2.399;
+          var gx = Math.cos(a) * gr * 11.0;
+          ctx.globalAlpha = gx > 1.5 ? 0.92 : 0.28 + (i % 4) * 0.10;
+          ctx.beginPath();
+          ctx.arc(gx, gy * 11.0, gx > 1.5 ? 1.25 : 1.02, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (kind === "read") {
+        for (var row = 0; row < 4; row++) {
+          var n = row === 1 ? 8 : 7;
+          for (i = 0; i < n; i++) {
+            ctx.globalAlpha = row === 1 ? 0.95 : (row === 3 ? 0.28 : 0.40);
+            ctx.beginPath();
+            ctx.arc(-13 + i * 3.7, -7.2 + row * 4.5, 1.05, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (kind === "work") {
+        var workDots = [
+          [-8.4, -7.2], [-3.2, -8.0], [2.4, -6.4], [7.6, -7.6],
+          [-7.2, -2.4], [-1.6, -3.0], [3.8, -1.6], [8.2, -2.8],
+          [-8.0, 2.2], [-2.6, 1.4], [2.8, 3.0], [7.4, 1.8],
+          [-6.4, 6.8], [-1.0, 6.2], [4.2, 7.4], [8.0, 6.0]
+        ];
+        for (i = 0; i < workDots.length; i++) {
+          ctx.globalAlpha = 0.42 + (i % 4) * 0.14;
+          ctx.beginPath();
+          ctx.arc(workDots[i][0], workDots[i][1], 1.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (kind === "write") {
+        ctx.lineWidth = 1.35;
+        ctx.lineCap = "round";
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.moveTo(-13, 4);
+        ctx.bezierCurveTo(-13, -3, -9, -7, -5, -5);
+        ctx.bezierCurveTo(-2, -3, -3, 3, -6, 5);
+        ctx.bezierCurveTo(-8, 6, -4, 7, -2, 3);
+        ctx.bezierCurveTo(0, -1, -1, -6, 3, -6);
+        ctx.bezierCurveTo(7, -6, 6, 2, 3, 6);
+        ctx.bezierCurveTo(1, 8, 6, 7, 8, 3);
+        ctx.bezierCurveTo(10, -1, 9, -5, 12, -4);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else {
+        var checkDots = [
+          [-10.2, -0.2], [-7.4, 2.6], [-4.6, 5.4], [-1.8, 8.0],
+          [1.2, 4.8], [4.2, 1.4], [7.2, -2.0], [10.0, -5.4],
+          [-8.8, 1.4], [-6.0, 4.2], [-3.2, 6.8], [2.6, 3.2],
+          [5.6, -0.2], [8.6, -3.6]
+        ];
+        ctx.globalAlpha = 0.96;
+        for (i = 0; i < checkDots.length; i++) {
+          ctx.beginPath();
+          ctx.arc(checkDots[i][0], checkDots[i][1], 1.18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawCaption(text, icon) {
+      ctx.save();
+      ctx.font = "600 28px Inter, ui-sans-serif, system-ui, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#111";
+      var tw = ctx.measureText(text).width;
+      var iconW = 32;
+      var gap = 16;
+      var total = iconW + gap + tw;
+      var left = CX - total / 2;
+      drawIcon(icon, left + iconW / 2, 566);
+      ctx.fillStyle = "#111";
+      ctx.fillText(text, left + iconW + gap, 567);
+      ctx.restore();
+    }
+
+    function draw(t) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var css = canvas.clientWidth || 720;
+      var px = Math.round(css * dpr);
+      if (canvas.width !== px) {
+        canvas.width = px;
+        canvas.height = px;
+      }
+      ctx.setTransform(px / 720, 0, 0, px / 720, 0, 0);
+      ctx.clearRect(0, 0, 720, 720);
+      ctx.fillStyle = "#ededed";
+      ctx.fillRect(0, 0, 720, 720);
+      roundRect(CARD.x, CARD.y, CARD.s, CARD.s, CARD.r);
+      ctx.fillStyle = "#fbfbfb";
+      ctx.fill();
+
+      var frame = pose(t);
+      var slots = frame.slots.slice().sort(function (a, b) { return a.ink - b.ink; });
+      for (var i = 0; i < slots.length; i++) {
+        var p = slots[i];
+        if (p.a < 0.03 || p.r < 0.3) continue;
+        var g = Math.round(lerp(214, 10, clamp(p.ink, 0, 1)));
+        ctx.fillStyle = "rgba(" + g + "," + g + "," + g + "," + p.a + ")";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (frame.cursor) {
+        var cy = 319;
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.ellipse(frame.cursor.cursor, cy, 12.2, 5.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawScribble(frame.scribble, frame.reveal);
+      if (fontReady) drawCaption(frame.caption, frame.icon);
+
+      if (frame.caption !== lastCaption) {
+        lastCaption = frame.caption;
+        live.textContent = frame.caption;
+      }
+      clock.textContent = t.toFixed(1) + "s";
+      scrub.setAttribute("aria-valuetext", t.toFixed(1) + " seconds");
+      if (document.activeElement !== scrub) scrub.value = String(t);
+    }
+
+    function tick(now) {
+      if (!lastNow) lastNow = now;
+      var dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      if (playing && freezeT === null && !reduced() && onScreen && !document.hidden) {
+        time = (time + dt) % LOOP;
+      }
+      if (onScreen && !document.hidden) draw(time);
+      raf = requestAnimationFrame(tick);
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) {
+        lastNow = 0;
+        raf = requestAnimationFrame(tick);
+      }
+    });
+
+    stage.addEventListener("contentvisibilityautostatechange", function (event) {
+      onScreen = !event.skipped;
+    });
+    if (!("contentVisibility" in document.documentElement.style) && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        onScreen = entries[0] ? entries[0].isIntersecting : true;
+      }, { rootMargin: "80px" });
+      io.observe(stage);
+    }
+
+    pauseBtn.addEventListener("click", function () {
+      if (freezeT !== null || reduced()) return;
+      playing = !playing;
+      pauseBtn.textContent = playing ? "Pause" : "Play";
+    });
+    scrub.addEventListener("input", function () {
+      time = Number(scrub.value);
+      playing = false;
+      pauseBtn.textContent = "Play";
+      draw(time);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.code === "Space" && (e.target === document.body || e.target === pauseBtn)) {
+        e.preventDefault();
+        pauseBtn.click();
+      }
+    });
+
+    function boot() {
+      fontReady = true;
+      if (reduced() && freezeT === null) {
+        playing = false;
+        pauseBtn.textContent = "Play";
+        pauseBtn.disabled = true;
+        time = 0.3;
+      }
+      if (freezeT !== null) {
+        playing = false;
+        time = ((freezeT % LOOP) + LOOP) % LOOP;
+        pauseBtn.textContent = "Play";
+        draw(time);
+        return;
+      }
+      draw(time);
+      raf = requestAnimationFrame(tick);
+    }
+
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load("600 28px Inter").then(boot, boot);
+    } else {
+      boot();
+    }
+
+    window.addEventListener("resize", function () { draw(time); });
+  })();
+  </script>
+  <script src="shared/site-header.js?v=84" defer></script>
+</body>
+</html>

@@ -95,6 +95,7 @@ Multi-page **static** UI kit published on GitHub Pages from the `main` branch ro
 - Onboarding: https://danielwongcx.github.io/ui-kit/onboarding.html (`onboarding.html`) — Motion. Playable motion study of a Letterly-style onboarding: pinned chrome, ink ripples, spring-born letter tiles, a curved role wheel, checklist wake, peek carousel, draft expansion, permission sheet, nudge-to-paywall crossfade, and two confetti bursts. `prefers-reduced-motion` and `?reduce=1` skip springs, punch-in, Ken Burns, and confetti. No build step.
 - Prompt Spec: https://danielwongcx.github.io/ui-kit/prompt-spec.html (`prompt-spec.html`) — Guides. Reference page for copying a rules block and a system prompt that lock spacing, radius, type, and color, then name five interruptible real-UI motion primitives. Not a motion demo. No build step.
 - Atelier Orb: https://danielwongcx.github.io/ui-kit/atelier-orb.html (`atelier-orb.html`) — Motion. Identity and motion study of a Canvas 2D orb: 120 Fibonacci dots, Static / Thinking / Working / Resting / Stuck, Dark and Light, six palettes plus a custom color, and a Neon toggle. `prefers-reduced-motion` freezes the orbit, snaps the morph, and stops the neon pulse. Look persists in `localStorage` (`atelier-orb-look`). Separate from the Motion Atelier page. No build step.
+- Thinking loop: https://danielwongcx.github.io/ui-kit/thinking-loop.html (`thinking-loop.html`) — Motion playground. Recreates the top-left panel of a @stopslopai motion post: a 14.4s dotted loop on an off-white card. Thinking is a tilted meridian sphere. Searching is a full faint globe with a dark band sweeping across it. Reading is nine left-aligned dotted rows and a traveling cursor. Working is a folded dotted sheet with visible thickness. Writing is a continuous handwritten scribble. Done is a check built from a dotted grid about three dots thick. The check then breaks apart and the opening sphere reforms. `prefers-reduced-motion` and `?reduce=1` hold a still sphere; `?motion=1` plays unless `?reduce=1` is also set. `?t=` freezes the loop. No libraries. No build step.
 
 No build step. Plain HTML / CSS / JS.
 
@@ -205,6 +206,7 @@ Playgrounds:
 - Linear vs spring → `linear-vs-spring.html`
 - Smooth interactions → `smooth-interactions.html`
 - Smooth interactions v2 → `smooth-interactions-v2.html`
+- Thinking loop → `thinking-loop.html`
 
 Films:
 
