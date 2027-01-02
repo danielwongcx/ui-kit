@@ -76,6 +76,7 @@ Multi-page **static** UI kit published on GitHub Pages from the `main` branch ro
 - Motion studio: https://danielwongcx.github.io/ui-kit/motion-studio.html (`motion-studio.html`) — Guides. Plain-language page on Movez’s (@0xMovez) X article, a 12-step course for turning a one-line motion prompt into a studio. Light seek(t) hero, a prompt-vs-harness chart, a four-part step diagram, and a without-it / fix table. Numbers are the article’s. No build step.
 - UI aesthetic: https://danielwongcx.github.io/ui-kit/ui-aesthetic.html (`ui-aesthetic.html`) — Guides. Plain-language page on Xian’s (@Xian0063) X article, eight working principles and five AI design skills, with the article’s 15 images. Numbers and install commands are the article’s. No build step.
 - Fix your life: https://danielwongcx.github.io/ui-kit/fix-life.html (`fix-life.html`) — Guides. Plain-language page on Dan Koe’s (@thedankoe) X article about changing identity in a day: first-order change, the identity loop, nine mind stages, a cybernetic steer, the flip, a one-day protocol, and a six-ring game. No build step.
+- Introvert brand: https://danielwongcx.github.io/ui-kit/introvert-brand.html (`introvert-brand.html`) — Guides. Traditional Chinese diagram notes on Dan Koe’s (@thedankoe) X article How to build a personal brand as an introvert: ten sections covering the fear of falling behind, why a brand is worth doing, writing instead of becoming an influencer, brand as the door, intellectual signature, 5–10 big ideas and a topic tree, seven angles, the five yeses, and a three-step writing habit. No libraries. No build step.
 - Design with AI: https://danielwongcx.github.io/ui-kit/design-with-ai.html (`design-with-ai.html`) — Guides. Plain-language page on Matt Dailey’s (@reactiverobot) two X articles about de-slopping AI design: a constraint loop, six craft moves on one surface, and a six-step loop for features that cross many screens. No build step.
 - Grok Bot reel: https://danielwongcx.github.io/ui-kit/grok-bot-showreel.html (`grok-bot-showreel.html`) — Motion. Full-viewport 15s motion showreel for Grok Bot, desktop assistant: cold open, identity spark, wordmark, six easings, morph, Truchet, depth, kinetic type, and fin. One GSAP master timeline (`vendor/gsap.min.js`). `prefers-reduced-motion` holds the fin plate. No build step.
 - Dub promo: https://danielwongcx.github.io/ui-kit/dub-promo-showreel.html (`dub-promo-showreel.html`) — Motion. Full-viewport 15s looping motion study of a Dub short-link promo: long URL, short pill, live clicks, analytics, partners, feature slides, and a fin CTA. One GSAP master timeline (`vendor/gsap.min.js`). `prefers-reduced-motion` holds the fin plate. No build step.
@@ -170,6 +171,7 @@ Notes:
 - One prompt → `one-prompt.html`
 - Motion studio → `motion-studio.html`
 - Fix your life → `fix-life.html`
+- Introvert brand → `introvert-brand.html`
 - Mebius charts → `mebius-free-charts.html`
 - Design sites → `design-sites.html`
 - Dashboards → `dashboards.html`

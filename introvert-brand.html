@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to build a personal brand as an introvert｜圖解整理</title>
+<link rel="stylesheet" href="shared/site-header.css?v=10">
+<style>
+  :root {
+    --bg: #FBFAF5;
+    --surface: #F2EFE6;
+    --surface-2: #E8E4D8;
+    --ink: #1E1F24;
+    --ink-2: #4A4B52;
+    --line: #CFCABB;
+    --accent: #1B3350;
+    --accent-soft: #E3E7EC;
+    --loud: #C2410C;
+    --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem;
+    --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;
+    --hair: 1px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--site-header-h, 56px) + 0.75rem); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-align: left;
+  }
+  .wrap {
+    width: min(100% - 2rem, 68rem);
+    margin-inline: auto;
+  }
+  p, li, dd, figcaption { max-width: 65ch; }
+  a { color: var(--accent); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 0.125rem solid var(--accent); outline-offset: 0.125rem; }
+
+  /* Header */
+  header.hero { padding-block: var(--s8) var(--s7); border-bottom: var(--hair) solid var(--line); }
+  .kicker {
+    display: flex; gap: var(--s3); align-items: baseline;
+    font-size: 0.875rem; letter-spacing: 0.08em; color: var(--ink-2);
+    margin: 0 0 var(--s5);
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--s5);
+    max-width: 18ch;
+  }
+  .lede { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.7; margin: 0 0 var(--s5); }
+  .credit { font-size: 0.9375rem; color: var(--ink-2); margin: 0; }
+
+  /* Contents */
+  nav.toc { padding-block: var(--s6); border-bottom: var(--hair) solid var(--line); }
+  nav.toc ol {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--s2) var(--s5);
+  }
+  nav.toc li { max-width: none; display: grid; grid-template-columns: 2rem 1fr; gap: var(--s2); align-items: baseline; }
+  nav.toc .n { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.875rem; }
+  nav.toc a { text-decoration: none; color: var(--ink); }
+  nav.toc a:hover { text-decoration: underline; }
+
+  /* Sections */
+  section.part { padding-block: var(--s8); border-bottom: var(--hair) solid var(--line); }
+  .part-head {
+    display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--s4);
+    align-items: baseline; margin-bottom: var(--s6);
+  }
+  .part-head .num {
+    font-family: Georgia, serif; font-size: 1.5rem; color: var(--ink-2);
+    font-variant-numeric: tabular-nums; line-height: 1.2;
+  }
+  h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); line-height: 1.3; margin: 0; font-weight: 600; max-width: 24ch; }
+  h3 { font-size: 1.125rem; line-height: 1.5; margin: var(--s6) 0 var(--s3); font-weight: 600; }
+  .body { display: grid; gap: var(--s4); }
+  .body > * { margin: 0; }
+  .body p, .body ul, .body ol { margin-left: 4.5rem; }
+  .muted { color: var(--ink-2); }
+
+  figure { margin: var(--s7) 0 0; }
+  figure > figcaption {
+    font-size: 0.875rem; color: var(--ink-2); margin-top: var(--s4);
+    display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: baseline;
+  }
+  figcaption .tag { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--accent); border: var(--hair) solid var(--line); padding: 0 var(--s2); border-radius: 0.25rem; white-space: nowrap; }
+
+  /* Big statement */
+  .big {
+    margin: var(--s6) 0 0 4.5rem;
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+    line-height: 1.3; font-weight: 600; max-width: 20ch;
+    letter-spacing: 0.01em;
+  }
+  .big small { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--ink-2); letter-spacing: 0.08em; margin-bottom: var(--s3); }
+
+  /* 1. Claim vs view */
+  .contrast { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .contrast > div { padding: var(--s5); border-radius: 0.5rem; }
+  .contrast .shout { background: var(--surface); border: var(--hair) dashed var(--line); }
+  .contrast .view { background: var(--accent); color: #F7F5EE; }
+  .contrast .lbl { font-size: 0.8125rem; letter-spacing: 0.1em; display: block; margin-bottom: var(--s3); }
+  .contrast .shout .lbl { color: var(--ink-2); }
+  .contrast .view .lbl { color: #C9D1DC; }
+  .contrast .txt { font-size: 1.25rem; line-height: 1.5; font-weight: 600; margin: 0; max-width: 22ch; }
+  .contrast .shout .txt { text-decoration: line-through; text-decoration-thickness: 0.0625rem; color: var(--ink-2); }
+
+  /* Numbered reason list as aligned rows */
+  .rows { list-style: none; padding: 0; margin: 0; display: grid; border-top: var(--hair) solid var(--line); }
+  .rows li {
+    max-width: none;
+    display: grid; grid-template-columns: 2.5rem minmax(0, 11rem) minmax(0, 1fr);
+    gap: var(--s4); padding-block: var(--s4);
+    border-bottom: var(--hair) solid var(--line); align-items: baseline;
+  }
+  .rows .n { font-family: Georgia, serif; font-size: 1.25rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .rows .k { font-weight: 600; }
+  .rows .v { color: var(--ink-2); max-width: 48ch; }
+
+  /* 3. Not needed */
+  .notneed { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+  .notneed div {
+    background: var(--surface); border-radius: 0.5rem; padding: var(--s4);
+    display: grid; gap: var(--s2);
+  }
+  .notneed .x { color: var(--loud); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.1em; }
+  .notneed .t { font-weight: 600; text-decoration: line-through; text-decoration-thickness: 0.0625rem; }
+  .enough {
+    margin-top: var(--s4); padding: var(--s5); border-radius: 0.5rem;
+    background: var(--accent-soft); display: grid; gap: var(--s3);
+  }
+  .enough .lbl { font-size: 0.8125rem; letter-spacing: 0.1em; color: var(--accent); }
+  .plats { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .plats span { border: var(--hair) solid var(--accent); color: var(--accent); border-radius: 62.5rem; padding: 0 var(--s3); font-size: 0.9375rem; }
+
+  /* 4. Brand is the door */
+  .door { display: grid; grid-template-columns: 1fr auto 1.1fr auto 1.3fr; gap: var(--s3); align-items: stretch; }
+  .door .box { border: var(--hair) solid var(--line); border-radius: 0.5rem; padding: var(--s4); background: var(--bg); display: grid; align-content: center; gap: var(--s1); }
+  .door .box.mid { background: var(--accent); color: #F7F5EE; border-color: var(--accent); }
+  .door .box b { font-size: 1.0625rem; }
+  .door .box span { font-size: 0.875rem; color: var(--ink-2); }
+  .door .box.mid span { color: #C9D1DC; }
+  .door .arrow { align-self: center; color: var(--ink-2); font-size: 1.25rem; }
+  .door .outs { display: grid; gap: var(--s2); }
+  .door .outs div { background: var(--surface); border-radius: 0.375rem; padding: var(--s2) var(--s4); font-weight: 600; }
+
+  /* 6. Signature */
+  .sig { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s4); }
+  .sig .is, .sig .isnot { padding: var(--s5); border-radius: 0.5rem; }
+  .sig .is { background: var(--accent); color: #F7F5EE; }
+  .sig .isnot { background: var(--surface); }
+  .sig .lbl { font-size: 0.8125rem; letter-spacing: 0.1em; display: block; margin-bottom: var(--s3); }
+  .sig .is .lbl { color: #C9D1DC; }
+  .sig .isnot .lbl { color: var(--ink-2); }
+  .sig p { margin: 0; font-size: 1.125rem; line-height: 1.6; }
+  .sig .isnot p { color: var(--ink-2); }
+  .qs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); counter-reset: q; }
+  .qs li {
+    max-width: none; counter-increment: q;
+    background: var(--surface); border-radius: 0.5rem; padding: var(--s5);
+    display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s3); align-items: start;
+  }
+  .qs li::before {
+    content: "Q" counter(q); font-family: Georgia, serif; font-size: 1.25rem; color: var(--accent); line-height: 1.4;
+  }
+  .qs b { display: block; font-size: 1.0625rem; line-height: 1.5; }
+  .qs span { display: block; color: var(--ink-2); font-size: 0.9375rem; margin-top: var(--s2); }
+  .lens { margin-top: var(--s4); display: grid; grid-template-columns: 1fr auto 1.2fr auto 1fr; gap: var(--s3); align-items: center; }
+  .lens .box { padding: var(--s4); border-radius: 0.5rem; border: var(--hair) solid var(--line); text-align: left; }
+  .lens .box.mid { border: 0.125rem solid var(--accent); background: var(--accent-soft); }
+  .lens .box small { display: block; font-size: 0.8125rem; color: var(--ink-2); letter-spacing: 0.08em; }
+  .lens .box b { font-size: 1.0625rem; }
+  .lens .arrow { color: var(--ink-2); font-size: 1.25rem; }
+
+  /* 7. Big ideas + tree */
+  .bigideas { display: grid; grid-template-columns: auto 1fr; gap: var(--s6); align-items: center; background: var(--surface); border-radius: 0.5rem; padding: var(--s6); }
+  .bigideas .formula { display: flex; align-items: baseline; gap: var(--s3); white-space: nowrap; }
+  .bigideas .formula b { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.5rem, 1.5rem + 3vw, 4rem); line-height: 1; color: var(--accent); }
+  .bigideas .formula span { font-size: 0.9375rem; color: var(--ink-2); }
+  .bigideas .formula i { font-style: normal; font-size: 1.5rem; color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chips span { background: var(--bg); border: var(--hair) solid var(--line); border-radius: 62.5rem; padding: 0 var(--s3); font-size: 0.9375rem; }
+
+  .tree { --tl: var(--line); }
+  .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree .root, .tree .branch > .lbl, .tree .leaf {
+    display: block; border-radius: 0.375rem; padding: var(--s2) var(--s3); line-height: 1.45;
+  }
+  .tree .root { background: var(--accent); color: #F7F5EE; font-weight: 600; font-size: 1.125rem; }
+  .tree .branch > .lbl { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tree .leaf { background: var(--surface); font-size: 0.9375rem; }
+  .tree .leaf + .leaf, .tree .leaves li + li { margin-top: var(--s2); }
+  .tree .lvl { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--ink-2); display: block; margin-bottom: var(--s2); }
+
+  /* desktop horizontal tree */
+  @media (min-width: 48rem) {
+    .tree .cols { display: grid; grid-template-columns: 9rem 1fr; align-items: center; }
+    .tree .branches { display: grid; gap: var(--s5); padding-left: var(--s6); position: relative; }
+    .tree .branch { display: grid; grid-template-columns: 11rem 1fr; align-items: center; position: relative; }
+    .tree .leaves { display: grid; gap: var(--s2); padding-left: var(--s6); position: relative; }
+    .tree .leaves li { max-width: none; position: relative; }
+    /* connectors */
+    .tree .branches::before {
+      content: ""; position: absolute; left: var(--s5); top: 0; bottom: 0;
+      border-left: var(--hair) solid var(--tl);
+    }
+    .tree .branch::before {
+      content: ""; position: absolute; left: calc(-1 * var(--s3)); width: var(--s3);
+      border-top: var(--hair) solid var(--tl); top: 50%;
+    }
+    .tree .branch::after {
+      content: ""; position: absolute; left: 11rem; width: var(--s6);
+      border-top: var(--hair) solid var(--tl); top: 50%;
+    }
+    .tree .leaves::before {
+      content: ""; position: absolute; left: var(--s5); top: 1rem; bottom: 1rem;
+      border-left: var(--hair) solid var(--tl);
+    }
+    .tree .leaves li::before {
+      content: ""; position: absolute; left: calc(-1 * var(--s3)); width: var(--s3);
+      border-top: var(--hair) solid var(--tl); top: 50%;
+    }
+    .tree .rootwrap { position: relative; }
+    .tree .rootwrap::after {
+      content: ""; position: absolute; right: calc(-1 * var(--s3)); width: var(--s3);
+      border-top: var(--hair) solid var(--tl); top: 50%;
+    }
+    .tree .lvls { display: grid; grid-template-columns: 9rem 13rem 1fr; margin-bottom: var(--s3); }
+    .tree .lvls span:nth-child(2) { padding-left: var(--s6); }
+    .tree .lvls span:nth-child(3) { padding-left: var(--s6); }
+  }
+  @media (max-width: 47.99rem) {
+    .tree .lvls { display: none; }
+    .tree .branches { margin-left: var(--s4); padding-left: var(--s4); border-left: var(--hair) solid var(--tl); display: grid; gap: var(--s5); margin-top: var(--s4); }
+    .tree .branch > .lbl { margin-bottom: var(--s2); }
+    .tree .leaves { margin-left: var(--s4); padding-left: var(--s4); border-left: var(--hair) solid var(--tl); display: grid; gap: var(--s2); }
+    .tree .leaves li { max-width: none; }
+  }
+
+  /* 8. Angles */
+  .angles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--s3); }
+  .angles div { background: var(--surface); border-radius: 0.5rem; padding: var(--s4); display: grid; gap: var(--s1); align-content: start; }
+  .angles .n { font-family: Georgia, serif; color: var(--accent); font-size: 1.125rem; }
+  .angles b { font-size: 1.0625rem; }
+  .angles .en { font-size: 0.875rem; color: var(--ink-2); }
+  .angles .fx { margin-top: var(--s2); font-size: 0.9375rem; }
+  .angles .fx::before { content: "→ "; color: var(--accent); }
+  .idea-src { display: inline-block; background: var(--accent); color: #F7F5EE; border-radius: 0.375rem; padding: var(--s2) var(--s4); font-weight: 600; margin-bottom: var(--s4); }
+
+  /* 9. Staircase */
+  .stairs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  .stairs li { max-width: none; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--s3); align-items: end; }
+  .stairs .n { font-family: Georgia, serif; font-size: 1.25rem; color: var(--accent); padding-bottom: var(--s2); }
+  .stairs .step { border-top: 0.125rem solid var(--accent); padding: var(--s3) var(--s4) var(--s3); background: var(--surface); border-radius: 0 0 0.375rem 0.375rem; display: grid; gap: var(--s1); }
+  .stairs .yes { font-size: 1.125rem; font-weight: 600; }
+  .stairs .what { font-size: 0.9375rem; color: var(--ink-2); }
+  @media (min-width: 48rem) {
+    .stairs { grid-template-columns: repeat(5, 1fr); gap: 0; align-items: end; }
+    .stairs li { grid-template-columns: 1fr; gap: var(--s2); align-items: end; }
+    .stairs .n { padding: 0 0 0 var(--s4); }
+    .stairs .step { border-radius: 0; min-height: calc(5rem + var(--h) * 3.5rem); align-content: start; border-left: var(--hair) solid var(--bg); }
+    .stairs li:nth-child(1) .step { --h: 0; border-radius: 0.375rem 0 0 0.375rem; }
+    .stairs li:nth-child(2) .step { --h: 1; }
+    .stairs li:nth-child(3) .step { --h: 2; }
+    .stairs li:nth-child(4) .step { --h: 3; }
+    .stairs li:nth-child(5) .step { --h: 4; background: var(--accent); }
+    .stairs li:nth-child(5) .yes { color: #F7F5EE; }
+    .stairs li:nth-child(5) .what { color: #C9D1DC; }
+  }
+  @media (max-width: 47.99rem) {
+    .stairs li:nth-child(2) { padding-left: 4%; }
+    .stairs li:nth-child(3) { padding-left: 8%; }
+    .stairs li:nth-child(4) { padding-left: 12%; }
+    .stairs li:nth-child(5) { padding-left: 16%; }
+    .stairs li:nth-child(5) .step { background: var(--accent); }
+    .stairs li:nth-child(5) .yes { color: #F7F5EE; }
+    .stairs li:nth-child(5) .what { color: #C9D1DC; }
+  }
+
+  /* 10. Writing steps */
+  .steps3 { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); counter-reset: s; }
+  .steps3 > li { max-width: none; counter-increment: s; border: var(--hair) solid var(--line); border-radius: 0.5rem; padding: var(--s5); display: grid; gap: var(--s2); align-content: start; }
+  .steps3 > li::before { content: "0" counter(s); font-family: Georgia, serif; font-size: 2rem; color: var(--accent); line-height: 1; }
+  .steps3 b { font-size: 1.0625rem; }
+  .steps3 ul { margin: var(--s2) 0 0; padding-left: 1.25rem; font-size: 0.9375rem; color: var(--ink-2); }
+  .eq { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); font-size: 1.125rem; font-weight: 600; }
+  .eq span { background: var(--surface); border-radius: 0.375rem; padding: var(--s1) var(--s3); }
+  .eq span.res { background: var(--accent); color: #F7F5EE; }
+  .morning { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-top: var(--hair) solid var(--line); counter-reset: m; }
+  .morning li { max-width: none; counter-increment: m; display: grid; grid-template-columns: 2rem 5.5rem 1fr; gap: var(--s3); padding-block: var(--s3); border-bottom: var(--hair) solid var(--line); align-items: baseline; }
+  .morning .t { white-space: nowrap; font-size: 0.875rem; color: var(--ink-2); letter-spacing: 0.06em; }
+  .morning li::before { content: counter(m); font-family: Georgia, serif; color: var(--accent); font-size: 1.125rem; }
+  .checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+  .checks div { background: var(--surface); border-radius: 0.5rem; padding: var(--s4); }
+  .checks b { display: block; }
+  .checks .en { font-size: 0.875rem; color: var(--ink-2); }
+  .checks p { margin: var(--s2) 0 0; font-size: 0.9375rem; }
+
+  footer { padding-block: var(--s7) var(--s8); color: var(--ink-2); font-size: 0.9375rem; }
+  footer p { margin: 0 0 var(--s2); }
+
+  @media (max-width: 47.99rem) {
+    .wrap { width: min(100% - 2rem, 68rem); }
+    .part-head { grid-template-columns: 2.5rem 1fr; gap: var(--s2); }
+    .body p, .body ul, .body ol, .big { margin-left: 0; }
+    .contrast, .sig, .qs, .steps3, .checks { grid-template-columns: 1fr; }
+    .notneed { grid-template-columns: 1fr 1fr; }
+    .rows li { grid-template-columns: 2rem 1fr; }
+    .rows .v { grid-column: 2; }
+    .door { grid-template-columns: 1fr; }
+    .door .arrow { justify-self: start; transform: rotate(90deg); margin-left: var(--s4); }
+    .lens { grid-template-columns: 1fr; }
+    .lens .arrow { transform: rotate(90deg); justify-self: start; margin-left: var(--s4); }
+    .bigideas { grid-template-columns: 1fr; gap: var(--s4); padding: var(--s5); }
+    .morning li { grid-template-columns: 2rem 1fr; }
+    .morning .t { grid-column: 2; }
+    .morning .d { grid-column: 2; }
+    section.part { padding-block: var(--s7); }
+    header.hero { padding-block: var(--s7) var(--s6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body data-page="introvert-brand">
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker"><span>圖解整理</span><span>Dan Koe</span></p>
+    <h1 lang="en">How to build a personal brand as an introvert</h1>
+    <p class="lede">內向的人也能建立個人品牌。重點不是變成網紅，而是找到自己的 intellectual signature，再用文字把平凡的想法說得有趣。</p>
+    <p class="credit">內容整理自 Dan Koe 的文章 <a href="https://x.com/thedankoe/status/2138661934849540135" rel="noopener">〈How to build a personal brand as an introvert〉</a>。本頁是摘要與圖解，不是原文轉載。</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目錄">
+  <div class="wrap">
+    <ol>
+      <li><span class="n">01</span><a href="#p1">不必被「落後」嚇到</a></li>
+      <li><span class="n">02</span><a href="#p2">為什麼值得做</a></li>
+      <li><span class="n">03</span><a href="#p3">不必當網紅</a></li>
+      <li><span class="n">04</span><a href="#p4">品牌不是事業本身</a></li>
+      <li><span class="n">05</span><a href="#p5">「我太無聊了」</a></li>
+      <li><span class="n">06</span><a href="#p6">Intellectual signature</a></li>
+      <li><span class="n">07</span><a href="#p7">5–10 個大想法與 topic tree</a></li>
+      <li><span class="n">08</span><a href="#p8">同一個想法的七種角度</a></li>
+      <li><span class="n">09</span><a href="#p9">95% 是內容：五個 yes</a></li>
+      <li><span class="n">10</span><a href="#p10">寫作三步驟</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+  <section class="part" id="p1">
+    <div class="wrap">
+      <div class="part-head"><span class="num">01</span><h2>不必被「落後」嚇到</h2></div>
+      <div class="body">
+        <p>社群上很多做個人品牌的人會大聲說：不開始做，你就會被拋在後面。Dan 承認自己有時也這樣講，但他不認為這是最好或唯一的路。</p>
+        <p>他把它看成一種方式：讓一個人靠自己的興趣與熱情，賺到一份很合理的收入。他從小就想這樣生活，所以自然開始經營個人品牌，雖然他其實不喜歡這個詞。</p>
+      </div>
+      <figure>
+        <div class="contrast">
+          <div class="shout"><span class="lbl">大家在喊</span><p class="txt">不做個人品牌，就會被時代拋下。</p></div>
+          <div class="view"><span class="lbl">Dan 的看法</span><p class="txt">不是唯一的路，而是一個人靠興趣過上合理生活的方式。</p></div>
+        </div>
+        <figcaption><span class="tag">對照</span><span>把恐嚇式的說法，換成他自己的理由。</span></figcaption>
+      </figure>
+      <p class="big"><small>核心提醒</small>你是一個人，不是一個「content creator」。</p>
+    </div>
+  </section>
+
+  <section class="part" id="p2">
+    <div class="wrap">
+      <div class="part-head"><span class="num">02</span><h2>為什麼值得做</h2></div>
+      <div class="body">
+        <p>他列出六個理由。重點不在「每個人都該做」，而在說明為什麼有人選擇這條路。他也提到，在職時就能開始，等於替自己留一個備案。</p>
+      </div>
+      <figure>
+        <ol class="rows">
+          <li><span class="n">1</span><span class="k">人的價值</span><span class="v">AI 會取代大量工作，留下來的多半是市場仍希望由真人來做的事。讓你因「你是誰」而有價值。</span></li>
+          <li><span class="n">2</span><span class="k">信任更值錢</span><span class="v">內容大量湧入，人們更容易懷疑，也更願意靠近真正能信任的人。這正是個人品牌的支柱。</span></li>
+          <li><span class="n">3</span><span class="k">注意力有限</span><span class="v">內容可以無限增加，眼睛卻有限。最好、最真誠的內容仍然會勝出。</span></li>
+          <li><span class="n">4</span><span class="k">自己掌握分發</span><span class="v">失去工作，生存來源可能一起消失。品牌則分散在社群平台、電子報名單與產品上。</span></li>
+          <li><span class="n">5</span><span class="k">作品會累積</span><span class="v">上班是用時間換錢，薪水每月歸零。貼文、電子報、作品與名聲會持續帶來回報，而且越來越多。</span></li>
+          <li><span class="n">6</span><span class="k">可以轉向</span><span class="v">工作是一組固定任務。品牌可以在顧問、產品、合作、演講之間調整，跟上每週都在變的價值。</span></li>
+        </ol>
+        <figcaption><span class="tag">六個理由</span><span>編號、理由名稱與說明各自對齊成一欄。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" id="p3">
+    <div class="wrap">
+      <div class="part-head"><span class="num">03</span><h2>不必當網紅</h2></div>
+      <div class="body">
+        <p>常見的反對意見是：難道大家都得變成網紅或名人嗎？Dan 認為這是對個人品牌很窄的理解。多數人以為要有幾百萬追蹤者才有用，也以為一定要露臉、拍影片、會剪輯。</p>
+        <p>其實當一個寫作者就夠了。Instagram 和 YouTube 很好，但 X、Threads、Substack、LinkedIn 的機會一樣多。他舉 Justin Welsh 為例：主要以電子報和在 LinkedIn、X 上發文，加上幾個數位產品，建立起大型的一人事業，而且重視每天只工作幾小時、把時間留給家人。</p>
+        <p>Dan 自己從 Twitter 開始，因為當時還沒準備好拍影片，後來才用那裡的觀眾帶動其他平台。他說自己非常內向，寫這篇文章時就待在全黑的房間裡，而且很享受每天早上這樣做。</p>
+      </div>
+      <figure>
+        <div class="notneed">
+          <div><span class="x">不需要</span><span class="t">當網紅或名人</span></div>
+          <div><span class="x">不需要</span><span class="t">幾百萬追蹤者</span></div>
+          <div><span class="x">不需要</span><span class="t">露臉</span></div>
+          <div><span class="x">不需要</span><span class="t">拍影片</span></div>
+        </div>
+        <div class="enough">
+          <span class="lbl">寫作就夠了</span>
+          <div class="plats"><span>X</span><span>Threads</span><span>Substack</span><span>LinkedIn</span></div>
+        </div>
+        <figcaption><span class="tag">迷思</span><span>四個常見假設，以及以文字為主的平台。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" id="p4">
+    <div class="wrap">
+      <div class="part-head"><span class="num">04</span><h2>品牌不是事業本身</h2></div>
+      <div class="body">
+        <p>另一個常見說法是：「我不想做個人品牌，我只想過自己的生活。」Dan 的回應是，如果你想全心追求興趣，那正是在過自己的生活。</p>
+        <p>更關鍵的是：個人品牌不是事業。它是讓別人找到你想開始的事業、想創作的作品，或想做的工作的方式。所以想過自己的生活，就去過，同時把它寫出來，讓一群人能支持你，不必只依賴單一、不穩的收入來源。</p>
+      </div>
+      <figure>
+        <div class="door">
+          <div class="box"><b>你</b><span>一個有興趣的人</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="box mid"><b>個人品牌</b><span>別人認識你、找到你的方式</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="outs">
+            <div>你想開始的事業</div>
+            <div>你想創作的作品</div>
+            <div>你想做的工作</div>
+          </div>
+        </div>
+        <figcaption><span class="tag">關係</span><span>品牌是入口，不是終點。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" id="p5">
+    <div class="wrap">
+      <div class="part-head"><span class="num">05</span><h2>「我太無聊了」</h2></div>
+      <div class="body">
+        <p>第三個常見說法是：我太無聊，沒有人會在乎我說什麼。Dan 的回答很直接：每個人都很無聊。</p>
+      </div>
+      <p class="big"><small>真正要學的</small>把平凡的事，用有趣的方式說出來。</p>
+      <div class="body" style="margin-top:1.5rem">
+        <p>差別不在你的生活夠不夠精彩，而在你有沒有學會表達。接下來他要談的，就是怎麼找出屬於你的獨特性。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="p6">
+    <div class="wrap">
+      <div class="part-head"><span class="num">06</span><h2>Intellectual signature</h2></div>
+      <div class="body">
+        <p>你其實已經有個人品牌。品牌是別人聽到你的名字時，自動浮現的一組聯想：他們想到什麼、感覺什麼、期待什麼。</p>
+        <p>目標是讓自己和觀眾已經在乎或信任的東西連在一起，例如感受、成果、原則、想法、價值觀、興趣、影響過你的思想家，以及具體經驗。</p>
+      </div>
+      <figure>
+        <div class="sig">
+          <div class="is"><span class="lbl">品牌是</span><p>存在觀眾腦中的聯想。</p></div>
+          <div class="isnot"><span class="lbl">品牌不是</span><p>logo、字體、顏色或標語。那些只是幫助聯想更快被喚起的記憶觸發點。</p></div>
+        </div>
+        <figcaption><span class="tag">定義</span><span>有些沒有頭像、沒有簡介的帳號，品牌反而比制式的帳號更鮮明。</span></figcaption>
+      </figure>
+      <h3>用四個問題找出你的 intellectual signature</h3>
+      <div class="body"><p>網路上很多內容聽起來都一樣，因為大家照著流行寫。但也有一種人，每次出現都讓人想看下去。Dan 把這種難以忽視的特質稱為 intellectual signature，並把它拆成可以回答的問題。你的貼文、產品、電子報都從這裡長出來。</p></div>
+      <figure>
+        <ol class="qs">
+          <li><div><b>誰塑造了你的思考方式？</b><span>影響你的作者、創作者、Podcast 主持人、思想家與創業者。你的核心想法常和他們重疊。</span></div></li>
+          <li><div><b>你想幫人們避開哪一種生活？</b><span>好的品牌需要一個要對抗的「敵人」。Dan 想幫人避開人生的預設路徑。</span></div></li>
+          <li><div><b>你發現自己一再向別人解釋什麼？</b><span>可能是某個觀念、一種心態轉變，或做事的方法。對你很明顯，對別人未必。</span></div></li>
+          <li><div><b>你最想幫人們做到、成為或理解的一件事是什麼？</b><span>這是你的使命，不是特定主題或目標族群。</span></div></li>
+        </ol>
+        <figcaption><span class="tag">練習</span><span>把答案寫下來，之後創作時隨時回頭參照。</span></figcaption>
+      </figure>
+      <h3>用同一個透鏡過濾每個主題</h3>
+      <div class="body"><p>Dan 想幫人成為 future-proof（面向未來、不容易被取代）。這個框架夠寬，事業、心理學、哲學、科技都能放進來。任何主題經過這個透鏡，就會變成你的版本，而不是一般的建議。</p></div>
+      <figure>
+        <div class="lens">
+          <div class="box"><small>任何主題</small><b>例如：深度工作</b></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="box mid"><small>你的透鏡</small><b>想避開的生活 ＋ future-proof</b></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="box"><small>結果</small><b>屬於你的觀點，不再是通用建議</b></div>
+        </div>
+        <figcaption><span class="tag">過濾</span><span>同一個題目，經過你的使命，就有了辨識度。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" id="p7">
+    <div class="wrap">
+      <div class="part-head"><span class="num">07</span><h2>5–10 個大想法與 topic tree</h2></div>
+      <div class="body">
+        <p>最受喜愛的個人品牌，通常有 5–10 個大想法，並用一千種方式反覆說。想到 James Clear，多數人會想到習慣、系統比目標重要、從最小的行動開始。</p>
+        <p>這些想法不能是誰都會講的話。它們要能引起分歧、改變觀點，或帶點反主流；如果能放進你的個人故事，或說明你為什麼得到這個想法，會更好。人們記住了這個想法，也記住了提出它的人。</p>
+      </div>
+      <figure>
+        <div class="bigideas">
+          <div class="formula"><b>5–10</b><span>個大想法</span><i>×</i><b>1000</b><span>種說法</span></div>
+          <div class="chips"><span>引起分歧</span><span>改變觀點</span><span>反主流</span><span>加上個人故事</span></div>
+        </div>
+        <figcaption><span class="tag">記憶</span><span>品牌是一組聯想，人們會把你和你一再談論的核心想法連在一起。</span></figcaption>
+      </figure>
+      <h3>Topic tree：把能寫的東西畫出來</h3>
+      <div class="body">
+        <p>Topic tree 只是腦力激盪的工具，不是規定，你也可以寫這些主題以外的內容。</p>
+        <p>先選 2–3 個你真正有興趣或擅長、而且很多人也可能有興趣的大主題，不要窄到只有一種人會看。再從每個主題分出 2–3 個以上你最有力的信念、故事與觀點。最後，每個再分出 5–7 個可以書寫的角度。</p>
+      </div>
+      <figure class="tree">
+        <div class="lvls" aria-hidden="true"><span class="lvl">使命框架</span><span class="lvl">2–3 個大主題</span><span class="lvl">信念、故事、觀點</span></div>
+        <div class="cols">
+          <div class="rootwrap"><span class="root" lang="en">future-proof</span></div>
+          <ul class="branches">
+            <li class="branch">
+              <span class="lbl" lang="en">human potential</span>
+              <ul class="leaves">
+                <li class="leaf" lang="en">problems are the path</li>
+                <li class="leaf" lang="en">take on challenges just above your skill</li>
+                <li class="leaf" lang="en">become a deep generalist</li>
+              </ul>
+            </li>
+            <li class="branch">
+              <span class="lbl" lang="en">the mind &amp; psychology</span>
+              <ul class="leaves">
+                <li class="leaf" lang="en">focus is attention with intention</li>
+                <li class="leaf" lang="en">most suffering is a threatened identity</li>
+                <li class="leaf" lang="en">you can rebuild the self on purpose</li>
+              </ul>
+            </li>
+            <li class="branch">
+              <span class="lbl" lang="en">philosophy for the modern world</span>
+              <ul class="leaves">
+                <li class="leaf" lang="en">choose your goals or be assigned them</li>
+                <li class="leaf" lang="en">your purpose is your most pressing problem</li>
+                <li class="leaf" lang="en">meet life at one, not at war</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <figcaption><span class="tag">重繪</span><span>Dan 自己的 topic tree。左邊是使命 future-proof，中間三個大主題，右邊是各主題下的核心想法。手機上改為由上而下排列。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" id="p8">
+    <div class="wrap">
+      <div class="part-head"><span class="num">08</span><h2>同一個想法的七種角度</h2></div>
+      <div class="body">
+        <p>角度是一種情緒透鏡，是看同一個想法的不同方式。Dan 用這句話示範：<span lang="en">“Most people spend their entire day on tasks that don’t actually matter.”</span>（多數人一整天都花在其實不重要的事情上。）</p>
+      </div>
+      <figure>
+        <div class="idea-src">一個想法</div>
+        <div class="angles">
+          <div><span class="n">1</span><b>問題</b><span class="en" lang="en">Problem</span><span class="fx">先講哪裡出了錯，製造急迫感</span></div>
+          <div><span class="n">2</span><b>重要性</b><span class="en" lang="en">Importance</span><span class="fx">先講為什麼重要，引發渴望</span></div>
+          <div><span class="n">3</span><b>經驗</b><span class="en" lang="en">Experience</span><span class="fx">先講你身上發生的事，建立信任</span></div>
+          <div><span class="n">4</span><b>觀察</b><span class="en" lang="en">Observation</span><span class="fx">先講你注意到的模式，引起好奇</span></div>
+          <div><span class="n">5</span><b>做法</b><span class="en" lang="en">How-to</span><span class="fx">一步一步、可操作，給立即的價值</span></div>
+          <div><span class="n">6</span><b>清單</b><span class="en" lang="en">List</span><span class="fx">把相關想法歸在一起，最好寫也最可靠</span></div>
+          <div><span class="n">7</span><b>殘酷真相</b><span class="en" lang="en">Harsh truth</span><span class="fx">說出沒人想聽的話，製造張力</span></div>
+        </div>
+        <figcaption><span class="tag">七種角度</span><span>每張卡片是一種寫法，以及它在讀者心中產生的效果。</span></figcaption>
+      </figure>
+      <h3>新手還需要一段建立權威的階段</h3>
+      <div class="body">
+        <p>這些角度都很好，但對新手來說，多數還不足以讓人記住你。一開始要先讓人覺得你值得追蹤：談你是誰、你的故事、你完成過什麼，或把你的小眾興趣講得寬一點、讓人聽得懂。</p>
+        <p>很多人整天丟出聰明的句子，卻不懂為什麼沒人追蹤。原因是讀者還不在乎你，再聰明的想法也只會被滑過去。如果還沒有成就可談，就談你正在打造什麼、正在幫誰。重點是提供最好的內容，而不是照抄 AI 給的文字。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="p9">
+    <div class="wrap">
+      <div class="part-head"><span class="num">09</span><h2>95% 是內容：五個 yes</h2></div>
+      <div class="body">
+        <p>Dan 說，建立個人品牌有 95% 歸結到你的內容。不是某個讓你一篇爆紅的演算法技巧。每個大型個人品牌的基礎，都是持續產出內容，並思考哪些想法最有影響力。</p>
+        <p>視覺設計能幫助喚起品牌聯想，也比較能讓人停下滑動，但真正讓人改變的是內容裡的想法。開頭的 hook 有多重要，取決於後面的想法有多好。</p>
+      </div>
+      <p class="big"><small>比例</small>95% 的個人品牌，是人們想讀的內容。</p>
+      <h3>信任是一步一步建立的</h3>
+      <div class="body"><p>陌生人從時間軸上看到你的一篇貼文開始，慢慢多看到你、追蹤你，接著讀你的長內容，認同你的價值與使命，最後購買產品或更深入的服務。原文用一座階梯畫出讀者一路說出的五個 yes。</p></div>
+      <figure>
+        <ol class="stairs">
+          <li><span class="n">1</span><div class="step"><span class="yes" lang="en">“I’ll stop for this”</span><span class="what">社群貼文 · social posts</span></div></li>
+          <li><span class="n">2</span><div class="step"><span class="yes" lang="en">“send it to me”</span><span class="what">免費下載 · free download</span></div></li>
+          <li><span class="n">3</span><div class="step"><span class="yes" lang="en">“I believe you”</span><span class="what">電子郵件與電子報 · emails and newsletter</span></div></li>
+          <li><span class="n">4</span><div class="step"><span class="yes" lang="en">“I’ll try it”</span><span class="what">小型產品 · small product</span></div></li>
+          <li><span class="n">5</span><div class="step"><span class="yes" lang="en">“take me further”</span><span class="what">課程或教練 · course or coaching</span></div></li>
+        </ol>
+        <figcaption><span class="tag">重繪</span><span>The five yeses：從願意停下來，到願意被帶得更遠。手機上由上而下，逐級往右。</span></figcaption>
+      </figure>
+      <h3>接著要做的三件事</h3>
+      <figure>
+        <ol class="rows">
+          <li><span class="n">1</span><span class="k">寫人們想讀的內容</span><span class="v">並把你是誰的一部分織進去。另外也要加入討論：引用轉發別人、用自己的角度談大家正在關注的話題。這才是把你推到新讀者面前的方式。</span></li>
+          <li><span class="n">2</span><span class="k">準備長內容</span><span class="v">通常是免費下載或電子報，用來取得 email。這是建立信任的地方。偶爾上 Podcast 也值得。</span></li>
+          <li><span class="n">3</span><span class="k">做出可以付費的東西</span><span class="v">多數人等到很晚才開始變現，Dan 認為應該一開始就做。免費產品很好，但它的目的是帶向付費產品。</span></li>
+        </ol>
+        <figcaption><span class="tag">路徑</span><span>成果是讓品牌變強的東西。人們會記得是誰幫他們得到成果。</span></figcaption>
+      </figure>
+      <div class="body" style="margin-top:2rem"><p>但他不想讓人被「打造一整個事業」嚇住。接下來先縮小範圍：寫出一篇你自己覺得驕傲的貼文。</p></div>
+    </div>
+  </section>
+
+  <section class="part" id="p10">
+    <div class="wrap">
+      <div class="part-head"><span class="num">10</span><h2>寫作三步驟</h2></div>
+      <div class="body"><p>目標是讀完後能寫出一篇有信心的貼文，而不是一套大到讓人什麼都不做的系統。每天重複，就會變成習慣。</p></div>
+      <figure>
+        <ol class="steps3">
+          <li>
+            <b>找到一個一句話的想法</b>
+            <span class="muted">想法不是一篇完整的貼文，可以只是幾個字、一句喜歡的引言，或別人的貼文引發的意見。</span>
+            <ul>
+              <li>你的 topic tree</li>
+              <li>回顧這一週的對話與收穫</li>
+              <li>你不同意的建議或貼文</li>
+              <li>你會給一年前的自己的建議</li>
+              <li>搜尋紀錄裡讀過、看過的東西帶給你的想法</li>
+              <li>表現好的貼文所談的主題</li>
+            </ul>
+          </li>
+          <li>
+            <b>找出 3–4 個可重複的結構</b>
+            <span class="muted">多數創作者在固定框架裡工作，而不是隨機發揮。</span>
+            <ul>
+              <li>找一篇你希望是自己寫的貼文</li>
+              <li>問它為什麼有效，濃縮成一件你記得住的事</li>
+              <li>反向拆解：替每個句子標上角色，整理成自己的框架</li>
+            </ul>
+          </li>
+          <li>
+            <b>寫三個草稿，發出最好的一篇</b>
+            <span class="muted">草稿可以丟掉，重點是比較之後選出最好的。</span>
+            <ul>
+              <li>好點子加上經過驗證的結構</li>
+              <li>對新手來說，這是很好的起點</li>
+            </ul>
+          </li>
+        </ol>
+        <figcaption><span class="tag">三步驟</span><span>想法的來源、結構的找法，以及最後的取捨。</span></figcaption>
+      </figure>
+      <div class="body" style="margin-top:2rem"><p>好內容的根本習慣是研究，不是消費。滑手機不是為了多巴胺，而是主動尋找想法、觀點的轉變與知識。所以從書或整理過的來源找想法，通常比從動態消息裡找更好。</p></div>
+
+      <h3>每天早上的三件事</h3>
+      <figure>
+        <div class="eq" style="margin-bottom:1.5rem"><span>好點子</span><span aria-hidden="true">＋</span><span>經過驗證的結構</span><span aria-hidden="true">＝</span><span class="res">好貼文</span></div>
+        <ol class="morning">
+          <li><span class="t">收集</span><span class="d">把想法、貼文與洞見存在同一個地方，寫作時打得開。</span></li>
+          <li><span class="t">10 分鐘</span><span class="d">研究哪些內容表現得好，訓練自己辨認模式。</span></li>
+          <li><span class="t">寫一篇</span><span class="d">拿一個想法，套進一個結構，稍微修一下，然後發出去。</span></li>
+        </ol>
+        <figcaption><span class="tag">日常</span><span>最好在早上完成。</span></figcaption>
+      </figure>
+
+      <h3>發文前檢查三件事</h3>
+      <figure>
+        <div class="checks">
+          <div><b>有共鳴嗎？</b><span class="en" lang="en">Relatable</span><p>有沒有碰到讀者本來就有的問題或渴望？</p></div>
+          <div><b>有新意嗎？</b><span class="en" lang="en">Novel</span><p>不必全新，但不該是大家都在說的話。</p></div>
+          <div><b>夠簡單嗎？</b><span class="en" lang="en">Simple</span><p>簡單不等於淺薄。把話說到最容易懂。</p></div>
+        </div>
+        <figcaption><span class="tag">最後</span><span>用一個正在滑手機、完全不認識你的陌生人的眼光，再讀一次。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>原文作者：Dan Koe。〈<a href="https://x.com/thedankoe/status/2138661934849540135" rel="noopener" lang="en">How to build a personal brand as an introvert</a>〉</p>
+    <p>本頁為繁體中文摘要與重新繪製的圖解，觀點屬於原作者。</p>
+  </div>
+</footer>
+<script src="shared/site-header.js?v=83" defer></script>
+</body>
+</html>
