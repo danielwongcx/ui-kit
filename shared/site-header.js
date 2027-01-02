@@ -107,6 +107,7 @@
         { id: 'linear-vs-spring', label: 'Linear vs spring', href: 'linear-vs-spring.html', group: 'Playgrounds' },
         { id: 'smooth-interactions', label: 'Smooth interactions', href: 'smooth-interactions.html', group: 'Playgrounds' },
         { id: 'smooth-interactions-v2', label: 'Smooth interactions v2', href: 'smooth-interactions-v2.html', group: 'Playgrounds' },
+        { id: 'thinking-loop', label: 'Thinking loop', href: 'thinking-loop.html', group: 'Playgrounds' },
         { id: 'onboarding', label: 'Onboarding', href: 'onboarding.html', group: 'Films' },
         { id: 'grok-bot-showreel', label: 'Grok Bot reel', href: 'grok-bot-showreel.html', group: 'Films' },
         { id: 'dub-promo-showreel', label: 'Dub promo', href: 'dub-promo-showreel.html', group: 'Films' },
